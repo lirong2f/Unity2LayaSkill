@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>泛洪完整性测试</title></head>
+<body>
+<script src="./libs/laya.core.js"></script>
+<script src="./libs/laya.d3.js"></script>
+<script src="./libs/laya.webgl_2D.js"></script>
+<script src="./libs/laya.webgl_3D.js"></script>
+<script src="./libs/laya.ui2.js"></script>
+<script type="module">
+import { Vars } from './build/Vars.js';
+import { TileColor } from './build/TileColor.js';
+import { NearbyTilesWithSameColor } from './build/NearbyTilesWithSameColor.js';
+import { ArrangeColumns } from './build/ArrangeColumns.js';
+import { AvailableMoves } from './build/AvailableMoves.js';
+import { Score } from './build/Score.js';
+import { AddNewTiles } from './build/AddNewTiles.js';
+import { CreateTiles, setTag, setLogicalPos, getLogicalPos, findNodesByTag } from './build/CreateTiles.js';
+
+const config = {
+  "resolution": { "designWidth": 1334, "designHeight": 750, "scaleMode": "fixedheight", "alignV": "top", "alignH": "left", "screenMode": "none", "backgroundColor": "#222222" },
+  "2D": { "FPS": 60, "isAntialias": true, "useRetinalCanvas": false, "isAlpha": false, "defaultFont": "Arial", "defaultFontSize": 20 },
+  "3D": { "enableDynamicBatch": true, "defaultPhysicsMemory": 16, "pixelRatio": 1, "enableMultiLight": true, "maxLightCount": 32, "lightClusterCount": { "x": 12, "y": 12, "z": 12 }, "maxMorphTargetCount": 32 },
+  "UI": { "alwaysIncludeDefaultSkin": true, "horizontalScrollBar": "internal/UI/ScrollBarH.lh", "verticalScrollBar": "internal/UI/ScrollBarV.lh", "popupMenu": "internal/UI/PopupMenu.lh", "tooltipsWidget": "internal/UI/Tooltips.lh", "defaultTooltipsShowDelay": 100, "defaultComboBoxVisibleItemCount": 20 },
+};
+try {
+  if (Laya.PlayerConfig) Object.assign(Laya.PlayerConfig, config);
+  if (Laya.Config) Object.assign(Laya.Config, config["2D"]);
+  if (Laya.Config3D) { Object.assign(Laya.Config3D, config["3D"]); const v3 = Laya.Config3D.lightClusterCount; if (v3) Laya.Config3D.lightClusterCount = new Laya.Vector3(v3.x, v3.y, v3.z); }
+  if (Laya.UIConfig2) Object.assign(Laya.UIConfig2, config["UI"]);
+  await Laya.init(750, 1334);
+
+  CreateTiles.tileFactory = () => {
+    const sp = new Laya.Sprite(); sp.size(92, 92); sp.mouseEnabled = true;
+    sp.addComponent(TileColor); sp.addComponent(NearbyTilesWithSameColor); setTag(sp, "tile");
+    return sp;
+  };
+  CreateTiles.bottomColliderFactory = () => new Laya.Sprite();
+  CreateTiles.borderFactory = () => new Laya.Sprite();
+
+  // 一次完整建场景 + 设布局 + 点击 + 验证(每次调 __run 都全新重建,隔离干扰)
+  window.__run = async () => {
+    Laya.stage.removeChildren();
+    const board = new Laya.Sprite(); Laya.stage.addChild(board);
+    const gm = new Laya.Sprite(); gm.name = "GameManager"; Laya.stage.addChild(gm);
+    const ct = gm.addComponent(CreateTiles); ct.boardRoot = board;
+    gm.addComponent(ArrangeColumns); gm.addComponent(Score); gm.addComponent(AvailableMoves);
+    gm.addNewTiles = new AddNewTiles();
+    NearbyTilesWithSameColor.searchRoot = Laya.stage;
+    ArrangeColumns.searchRoot = Laya.stage; AvailableMoves.searchRoot = Laya.stage; AddNewTiles.searchRoot = Laya.stage;
+
+    Vars.mode = 0; Vars.pause = 0; Vars.restart = 0; Vars.canDestoryTiles = true;
+    Vars.score = 0; Vars.combo = 0; Vars.level = 0; Vars.color = 4;
+    ct.Init(5, 5);   // 5×5
+
+    await new Promise(r => setTimeout(r, 400));
+
+    // 确定布局:中间 3×3(x∈[-1,1], y∈[-1,1])同色0,其余色1 → 点击中心应消除 9 个连通
+    for (const t of findNodesByTag(board, "tile")) {
+      if (t.destroyed) continue;
+      const p = getLogicalPos(t); const tc = t.getComponent(TileColor);
+      if (tc) tc.tileColor = (Math.abs(Math.round(p.x)) <= 1 && Math.abs(Math.round(p.y)) <= 1) ? 0 : 1;
+    }
+
+    // 期望:用纯函数(L1验过)算点击 (0,0) 的连通消除集合大小
+    const tilesData = findNodesByTag(board, "tile").filter(t => !t.destroyed).map(t => {
+      const p = getLogicalPos(t); return { x: Math.round(p.x), y: Math.round(p.y), tileColor: t.getComponent(TileColor).tileColor };
+    });
+    const expected = NearbyTilesWithSameColor.computeEliminatedRegion(tilesData, 0, 0).length;
+    const before = Vars.numberOfTiles;
+
+    const target = findNodesByTag(board, "tile").find(t => !t.destroyed && Math.round(getLogicalPos(t).x) === 0 && Math.round(getLogicalPos(t).y) === 0);
+    target.getComponent(NearbyTilesWithSameColor).onMouseDown();
+    await new Promise(r => setTimeout(r, 400));
+
+    const actualEliminated = before - Vars.numberOfTiles;
+    const liveTiles = findNodesByTag(board, "tile").filter(t => !t.destroyed).length;
+    return { expected, actualEliminated, complete: expected === actualEliminated, before, after: Vars.numberOfTiles, liveTiles };
+  };
+  window.__ready = true;
+} catch (e) {
+  window.__err = String(e && e.stack ? e.stack : e).slice(0, 500);
+}
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "epsilon": 1e-4,
+  "fields": {
+    "index": { "type": "scalar", "epsilon": 1e-9 },
+    "r": { "type": "scalar", "epsilon": 1e-4 },
+    "g": { "type": "scalar", "epsilon": 1e-4 },
+    "b": { "type": "scalar", "epsilon": 1e-4 }
+  },
+  "frameAlign": { "maxShift": 0 },
+  "comment": "TileColor-core L1 真值表:index 为整数字段 epsilon=1e-9;r/g/b 为 0..1 浮点 epsilon=1e-4(C# float32 字面量量化 vs TS double,固有差 ~3e-9 远小于容差)。真值表按 index 一一对应,禁止错帧对齐(maxShift=0)。"
+}

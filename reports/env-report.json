@@ -1,0 +1,41 @@
+{
+  "tool": "port-doctor@1.0.0",
+  "checkedAt": "2026-06-17T10:52:51.651Z",
+  "unity": {
+    "status": "ok",
+    "editors": [
+      "D:/work/UnityEngine/Unity6.3"
+    ],
+    "batchmode": "untested",
+    "projectVersion": "6000.3.17f1",
+    "matchedEditor": null,
+    "testFramework": true,
+    "batchmodeNote": "能否 -batchmode -nographics 取决于许可证激活,首次采集(阶段1)实测;失败则采集降级为人值守半自动"
+  },
+  "laya": {
+    "status": "ok",
+    "node": "v22.12.0",
+    "projectOk": true,
+    "ideProject": true,
+    "engineVersion": "3.3.11",
+    "pixelRenderAuto": false,
+    "renderNote": "无 Playwright:E2 渲染项无半自动像素比对,直接进人工清单"
+  },
+  "dotnet": {
+    "status": "ok",
+    "version": "10.0.300"
+  },
+  "git": {
+    "status": "ok",
+    "version": "git version 2.47.1.windows.1"
+  },
+  "disk": {
+    "status": "ok",
+    "freeGB": 206.6
+  },
+  "verdict": {
+    "canAutoVerify": true,
+    "renderToHuman": true,
+    "note": "双端可用:A/B/C/D/E1 走自动闭环;E2/F 进人工清单"
+  }
+}

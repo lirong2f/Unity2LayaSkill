@@ -1,0 +1,16 @@
+{
+  "epsilon": 1e-9,
+  "frameAlign": { "maxShift": 0 },
+  "fields": {
+    "caseId": { "type": "scalar", "epsilon": 1e-9 },
+    "hasAvailableMove": { "type": "scalar", "epsilon": 1e-9 },
+    "branch": { "type": "scalar", "epsilon": 1e-9 },
+    "level": { "type": "scalar", "epsilon": 1e-9 },
+    "color": { "type": "scalar", "epsilon": 1e-9 },
+    "canDestory": { "type": "scalar", "epsilon": 1e-9 },
+    "initRows": { "type": "scalar", "epsilon": 1e-9 },
+    "initCols": { "type": "scalar", "epsilon": 1e-9 }
+  },
+  "whitelist": [],
+  "note": "L1 真值表:全部字段为整数(布尔归一化 0/1;level/color/canDestory 即观测字段 static:Vars.* 的 case 末态),epsilon=1e-9 即精确相等;坐标只作输入不进观测,无坐标系/PPU 转换;maxShift=0 禁止错帧对齐。canDestory 保留原拼写(Vars.canDestoryTiles)。"
+}

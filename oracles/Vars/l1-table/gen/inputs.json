@@ -1,0 +1,26 @@
+{
+  "card": "Vars",
+  "entry": "static Vars.RestartVariables(): void + 12 静态字段读写",
+  "sequence": [
+    { "frame": 0, "action": "none", "covers": "criteria#1 初始默认值全等" },
+    {
+      "frame": 1,
+      "action": "mutate-all-12",
+      "values": {
+        "currentMenu": 2, "mode": 1, "pause": 1, "numberOfRows": 7, "numberOfColumns": 3,
+        "numberOfTiles": 42, "canDestoryTiles": false, "combo": 5, "score": 99,
+        "level": 4, "color": 5, "restart": 1
+      },
+      "covers": "criteria#2 样例(score=99/combo=5/mode=1/numberOfRows=7/numberOfTiles=42)+ 补满 12 字段使重置/保留全集可判"
+    },
+    { "frame": 2, "action": "invoke Vars.RestartVariables()", "covers": "criteria#2 八字段回默认 + criteria#3 currentMenu/mode/numberOfTiles/restart 保留改写值" },
+    { "frame": 3, "action": "none", "covers": "criteria#4 两帧间无自发突变" },
+    { "frame": 4, "action": "invoke Vars.RestartVariables()", "covers": "幂等:复位态重复调用值不变" }
+  ],
+  "fields": [
+    "static:Vars.currentMenu", "static:Vars.mode", "static:Vars.pause",
+    "static:Vars.numberOfRows", "static:Vars.numberOfColumns", "static:Vars.numberOfTiles",
+    "static:Vars.canDestoryTiles", "static:Vars.combo", "static:Vars.score",
+    "static:Vars.level", "static:Vars.color", "static:Vars.restart"
+  ]
+}

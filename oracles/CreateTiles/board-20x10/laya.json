@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "captureTool": "capture-laya@1.0.0",
+    "runtime": "node-degraded",
+    "degraded": true,
+    "determinism": {
+      "fixedDelta": 0.0166667,
+      "seed": 12345
+    },
+    "fields": [
+      "startPosRows",
+      "startPosColumn",
+      "oddNumber",
+      "oddNumberColumn",
+      "static:Vars.numberOfTiles",
+      "static:UnityEngine.Camera.main.orthographicSize",
+      "static:UnityEngine.Camera.main.transform.position"
+    ],
+    "layaVersion": "3.3.11",
+    "capturedAt": "2026-06-11T08:20:24.235Z"
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "time": 0.0166667,
+      "fields": {
+        "startPosRows": 10,
+        "startPosColumn": 5,
+        "oddNumber": 0,
+        "oddNumberColumn": 0,
+        "static:Vars.numberOfTiles": 200,
+        "static:UnityEngine.Camera.main.orthographicSize": 11,
+        "static:UnityEngine.Camera.main.transform.position": [
+          -0.5,
+          0,
+          -10
+        ]
+      }
+    },
+    {
+      "frame": 1,
+      "time": 0.0333334,
+      "fields": {
+        "startPosRows": 10,
+        "startPosColumn": 5,
+        "oddNumber": 0,
+        "oddNumberColumn": 0,
+        "static:Vars.numberOfTiles": 200,
+        "static:UnityEngine.Camera.main.orthographicSize": 11,
+        "static:UnityEngine.Camera.main.transform.position": [
+          -0.5,
+          0,
+          -10
+        ]
+      }
+    }
+  ]
+}

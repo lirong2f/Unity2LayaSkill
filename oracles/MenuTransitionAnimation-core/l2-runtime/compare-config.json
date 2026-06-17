@@ -1,0 +1,11 @@
+{
+  "epsilon": 1e-5,
+  "noiseBand": 1e-4,
+  "frameAlign": { "maxShift": 1 },
+  "whitelist": [],
+  "fields": {
+    "color": { "type": "scalar" },
+    "timer": { "type": "scalar" },
+    "up": { "type": "scalar" }
+  }
+}

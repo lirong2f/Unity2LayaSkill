@@ -1,0 +1,87 @@
+[
+  {
+    "frame": 0,
+    "fields": {
+      "static:Vars.currentMenu": 0,
+      "static:Vars.mode": 0,
+      "static:Vars.pause": 0,
+      "static:Vars.numberOfRows": 20,
+      "static:Vars.numberOfColumns": 10,
+      "static:Vars.numberOfTiles": 0,
+      "static:Vars.canDestoryTiles": true,
+      "static:Vars.combo": 0,
+      "static:Vars.score": 0,
+      "static:Vars.level": 0,
+      "static:Vars.color": 3,
+      "static:Vars.restart": 0
+    }
+  },
+  {
+    "frame": 1,
+    "fields": {
+      "static:Vars.currentMenu": 2,
+      "static:Vars.mode": 1,
+      "static:Vars.pause": 1,
+      "static:Vars.numberOfRows": 7,
+      "static:Vars.numberOfColumns": 3,
+      "static:Vars.numberOfTiles": 42,
+      "static:Vars.canDestoryTiles": false,
+      "static:Vars.combo": 5,
+      "static:Vars.score": 99,
+      "static:Vars.level": 4,
+      "static:Vars.color": 5,
+      "static:Vars.restart": 1
+    }
+  },
+  {
+    "frame": 2,
+    "fields": {
+      "static:Vars.currentMenu": 2,
+      "static:Vars.mode": 1,
+      "static:Vars.pause": 0,
+      "static:Vars.numberOfRows": 20,
+      "static:Vars.numberOfColumns": 10,
+      "static:Vars.numberOfTiles": 42,
+      "static:Vars.canDestoryTiles": true,
+      "static:Vars.combo": 0,
+      "static:Vars.score": 0,
+      "static:Vars.level": 0,
+      "static:Vars.color": 3,
+      "static:Vars.restart": 1
+    }
+  },
+  {
+    "frame": 3,
+    "fields": {
+      "static:Vars.currentMenu": 2,
+      "static:Vars.mode": 1,
+      "static:Vars.pause": 0,
+      "static:Vars.numberOfRows": 20,
+      "static:Vars.numberOfColumns": 10,
+      "static:Vars.numberOfTiles": 42,
+      "static:Vars.canDestoryTiles": true,
+      "static:Vars.combo": 0,
+      "static:Vars.score": 0,
+      "static:Vars.level": 0,
+      "static:Vars.color": 3,
+      "static:Vars.restart": 1
+    }
+  },
+  {
+    "frame": 4,
+    "fields": {
+      "static:Vars.currentMenu": 2,
+      "static:Vars.mode": 1,
+      "static:Vars.pause": 0,
+      "static:Vars.numberOfRows": 20,
+      "static:Vars.numberOfColumns": 10,
+      "static:Vars.numberOfTiles": 42,
+      "static:Vars.canDestoryTiles": true,
+      "static:Vars.combo": 0,
+      "static:Vars.score": 0,
+      "static:Vars.level": 0,
+      "static:Vars.color": 3,
+      "static:Vars.restart": 1
+    }
+  }
+]

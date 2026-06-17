@@ -1,0 +1,15 @@
+{
+  "probe": "dotnet真值表重生成,见 gen/ 说明(Program.cs 原样抄入 AddNewTiles.cs:13-19 公式 + inputs.json 确定性用例;laya.json 由 gen/runner.cjs 跑移植后 computeRefillPlacements 同输入采得)",
+  "cardId": "AddNewTiles-core",
+  "layer": "L1",
+  "generatedAt": "2026-06-12",
+  "oracleSource": "E:/unityProject/projectColorBlock/Assets/Color Blocks/Scripts/AddNewTiles.cs (lines 11-21, verbatim)",
+  "layaSource": "D:/work/LayaAirGameProject/ColorBlock/src/ColorBlocks/AddNewTiles.ts (static computeRefillPlacements)",
+  "regen": [
+    "1) node gen/gen-inputs.mjs  → gen/inputs.json",
+    "2) %TEMP%/tilecolor-l1-oracle/addnewtiles-core: dotnet new console; copy gen/Program.cs; dotnet run -- gen/inputs.json oracle.json",
+    "3) npx tsc --target es2017 --module commonjs --moduleResolution node --ignoreDeprecations 6.0 --experimentalDecorators --skipLibCheck --outDir <tmp>/js <AddNewTiles.ts> <LayaAir.d.ts>",
+    "4) node gen/runner.cjs <tmp>/js/AddNewTiles.js gen/inputs.json laya.json",
+    "5) node tools/compare/compare.mjs --unity oracle.json --laya laya.json --config compare-config.json"
+  ]
+}

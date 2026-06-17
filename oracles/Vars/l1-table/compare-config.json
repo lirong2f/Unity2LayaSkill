@@ -1,0 +1,20 @@
+{
+  "epsilon": 1e-9,
+  "noiseBand": 1e-9,
+  "frameAlign": { "maxShift": 0 },
+  "whitelist": [],
+  "fields": {
+    "static:Vars.currentMenu": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.mode": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.pause": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.numberOfRows": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.numberOfColumns": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.numberOfTiles": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.canDestoryTiles": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.combo": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.score": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.level": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.color": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.restart": { "type": "scalar", "epsilon": 1e-9 }
+  }
+}

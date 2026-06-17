@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>ColorBlock — Laya 移植 demo(纯色方块)</title>
+<style>body{margin:0;background:#222;overflow:hidden}</style></head>
+<body>
+<script src="./libs/laya.core.js"></script>
+<script src="./libs/laya.d3.js"></script>
+<script src="./libs/laya.webgl_2D.js"></script>
+<script src="./libs/laya.webgl_3D.js"></script>
+<script src="./libs/laya.ui2.js"></script>
+<script type="module">
+import { Vars } from './build/Vars.js';
+import { TileColor } from './build/TileColor.js';
+import { NearbyTilesWithSameColor } from './build/NearbyTilesWithSameColor.js';
+import { ArrangeColumns } from './build/ArrangeColumns.js';
+import { AvailableMoves } from './build/AvailableMoves.js';
+import { Score } from './build/Score.js';
+import { AddNewTiles } from './build/AddNewTiles.js';
+import { CreateTiles, setTag, setLogicalPos, getLogicalPos, findNodesByTag } from './build/CreateTiles.js';
+
+const config = {
+  "resolution": { "designWidth": 1334, "designHeight": 750, "scaleMode": "fixedheight", "alignV": "top", "alignH": "left", "screenMode": "none", "backgroundColor": "#222222" },
+  "2D": { "FPS": 60, "isAntialias": true, "useRetinalCanvas": false, "isAlpha": false, "defaultFont": "Arial", "defaultFontSize": 20 },
+  "3D": { "enableDynamicBatch": true, "defaultPhysicsMemory": 16, "pixelRatio": 1, "enableMultiLight": true, "maxLightCount": 32, "lightClusterCount": { "x": 12, "y": 12, "z": 12 }, "maxMorphTargetCount": 32 },
+  "UI": { "alwaysIncludeDefaultSkin": true, "horizontalScrollBar": "internal/UI/ScrollBarH.lh", "verticalScrollBar": "internal/UI/ScrollBarV.lh", "popupMenu": "internal/UI/PopupMenu.lh", "tooltipsWidget": "internal/UI/Tooltips.lh", "defaultTooltipsShowDelay": 100, "defaultComboBoxVisibleItemCount": 20 },
+};
+
+const CELL = 100;     // 一格 = CreateTiles.PPU 像素
+const TILE = 92;      // 方块边长(留缝)
+
+function hex(rgb) {   // {r,g,b} 0..1 → "#rrggbb"
+  const h = v => ('0' + Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16)).slice(-2);
+  return '#' + h(rgb.r) + h(rgb.g) + h(rgb.b);
+}
+
+try {
+  if (Laya.PlayerConfig) Object.assign(Laya.PlayerConfig, config);
+  if (Laya.Config) Object.assign(Laya.Config, config["2D"]);
+  if (Laya.Config3D) { Object.assign(Laya.Config3D, config["3D"]); const v3 = Laya.Config3D.lightClusterCount; if (v3) Laya.Config3D.lightClusterCount = new Laya.Vector3(v3.x, v3.y, v3.z); }
+  if (Laya.UIConfig2) Object.assign(Laya.UIConfig2, config["UI"]);
+  await Laya.init(750, 1334);   // 与 L3 测试一致:0,0+WebGL 会让组件系统/帧循环不正常(组件 onDestroy 不触发)
+  Laya.stage.scaleMode = "showall";
+  Laya.stage.alignH = "center"; Laya.stage.alignV = "middle";
+  Laya.stage.bgColor = "#222222";
+
+  // ===== 渲染 tile 方块:tileFactory 注入(对应 -ui 卡:把裸 Sprite 换成可见可点的方块)=====
+  CreateTiles.tileFactory = () => {
+    const sp = new Laya.Sprite();
+    sp.size(TILE, TILE);
+    sp.pivot(TILE / 2, TILE / 2);     // 锚点居中,逻辑坐标对准方块中心
+    sp.mouseEnabled = true;           // 引擎点击此 tile 时自动调 NearbyTilesWithSameColor.onMouseDown
+    sp.addComponent(TileColor);       // onStart 随机设 tileColor + color
+    sp.addComponent(NearbyTilesWithSameColor);
+    setTag(sp, "tile");
+    return sp;
+  };
+  // 地板/边框 demo 里不渲染(逻辑用),用裸 Sprite
+  CreateTiles.bottomColliderFactory = () => new Laya.Sprite();
+  CreateTiles.borderFactory = () => new Laya.Sprite();
+
+  // ===== GameManager + 棋盘容器 =====
+  const board = new Laya.Sprite(); Laya.stage.addChild(board);
+  const gm = new Laya.Sprite(); gm.name = "GameManager"; Laya.stage.addChild(gm);
+  const ct = gm.addComponent(CreateTiles);
+  ct.boardRoot = board;
+  gm.addComponent(ArrangeColumns);
+  gm.addComponent(Score);
+  gm.addComponent(AvailableMoves);
+  gm.addNewTiles = new AddNewTiles();
+  // searchRoot 必须同时覆盖棋盘(tile)和 GameManager —— 两者都在 stage 下,故用 stage
+  // (真实游戏里也是场景根;之前误设 board 导致 onMouseDown 找不到 GameManager,列压缩/补块/飘分都不触发)
+  NearbyTilesWithSameColor.searchRoot = Laya.stage;
+  if ('searchRoot' in ArrangeColumns) ArrangeColumns.searchRoot = Laya.stage;
+  if ('searchRoot' in AddNewTiles) AddNewTiles.searchRoot = Laya.stage;
+  if ('searchRoot' in AvailableMoves) AvailableMoves.searchRoot = Laya.stage;
+
+  // 标准模式初值 + 建棋盘(用 10×8 便于 demo 显示;标准是 20×10)
+  Vars.mode = 0; Vars.pause = 0; Vars.restart = 0; Vars.canDestoryTiles = true;
+  Vars.score = 0; Vars.combo = 0; Vars.level = 0; Vars.color = 4;
+  const ROWS = 8, COLS = 6;
+  ct.Init(ROWS, COLS);
+
+  // 用 computeViewTransform 把棋盘缩放居中进屏幕
+  const vt = CreateTiles.computeViewTransform(Laya.stage.width, Laya.stage.height);
+  board.scale(vt.scale, vt.scale);
+  board.pos(vt.offsetX, vt.offsetY);
+
+  // ===== HUD:分数 =====
+  const scoreLabel = new Laya.Text();
+  scoreLabel.color = "#fff"; scoreLabel.fontSize = 36; scoreLabel.pos(20, 20);
+  Laya.stage.addChild(scoreLabel);
+  const hint = new Laya.Text();
+  hint.color = "#888"; hint.fontSize = 22; hint.pos(20, 70);
+  hint.text = "点击相邻同色方块消除(2 个以上连通)";
+  Laya.stage.addChild(hint);
+
+  // ===== 渲染 + 状态刷新循环 =====
+  const drawn = new WeakSet();
+  Laya.timer.frameLoop(1, {}, () => {
+    for (const t of findNodesByTag(board, "tile")) {
+      if (t.destroyed) continue;
+      const sp = t;
+      const tc = sp.getComponent(TileColor);
+      const col = tc ? hex(TileColor.colorForIndex(tc.tileColor)) : "#fff";
+      if (!drawn.has(sp) || sp._lastColor !== col) {
+        sp.graphics.clear();
+        sp.graphics.drawRect(0, 0, TILE, TILE, col, "#1a1a1a", 2);
+        sp._lastColor = col; drawn.add(sp);
+      }
+    }
+    scoreLabel.text = "SCORE: " + Vars.score + "    剩余: " + Vars.numberOfTiles;
+  });
+
+  window.__demoReady = true;
+  window.__clickTileAt = (x, y) => {   // 测试用:程序化点击逻辑坐标 (x,y) 的 tile
+    const live = () => findNodesByTag(board, "tile").filter(n => !n.destroyed).length;
+    for (const t of findNodesByTag(board, "tile")) {
+      if (t.destroyed) continue;
+      const p = getLogicalPos(t);
+      if (Math.round(p.x) === x && Math.round(p.y) === y) {
+        const c = t.getComponent(NearbyTilesWithSameColor);
+        const before = { canDestory: Vars.canDestoryTiles, live: live(), hasComp: !!c, hasOMD: !!(c && c.onMouseDown) };
+        if (c && c.onMouseDown) c.onMouseDown();
+        return { clicked: true, before, after: { canDestory: Vars.canDestoryTiles, live: live(), combo: Vars.combo, targetDestroyed: t.destroyed } };
+      }
+    }
+    return { clicked: false };
+  };
+  window.__state = () => ({ score: Vars.score, combo: Vars.combo, tiles: Vars.numberOfTiles });
+  window.__scoreNodeCount = () => findNodesByTag(Laya.stage, "score").filter(n => !n.destroyed).length;
+  window.__playStep = async () => {   // 自动找连通域点击一步,验证消除是否完整(连续玩,自然触发列压缩)
+    const td = findNodesByTag(board, "tile").filter(t => !t.destroyed).map(t => {
+      const p = getLogicalPos(t); return { x: Math.round(p.x), y: Math.round(p.y), tileColor: t.getComponent(TileColor).tileColor, node: t,
+        worldX: Math.round(t.x + (t.parent ? t.parent.x : 0)) };   // tile 世界 x(含 column 位移)
+    });
+    const grid = new Map(td.map(t => [t.x + "," + t.y, t]));
+    let target = null;
+    for (const t of td) for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const n = grid.get((t.x+dx)+","+(t.y+dy));
+      if (n && n.tileColor === t.tileColor) { target = t; break; }
+    }
+    if (!target) return { noMove: true };
+    // 逻辑坐标 vs 世界坐标错位检查:tile 世界 x 是否 == 逻辑 x*100(列压缩后会偏离)
+    const misaligned = td.filter(t => t.worldX !== t.x * 100).length;
+    const expected = NearbyTilesWithSameColor.computeEliminatedRegion(td.map(({x,y,tileColor})=>({x,y,tileColor})), target.x, target.y).length;
+    const before = Vars.numberOfTiles;
+    Vars.canDestoryTiles = true;
+    target.node.getComponent(NearbyTilesWithSameColor).onMouseDown();
+    await new Promise(r => setTimeout(r, 450));
+    const actual = before - Vars.numberOfTiles;
+    return { expected, actual, complete: expected === actual, misalignedTiles: misaligned, totalTiles: td.length };
+  };
+  window.__renderDiag = () => {
+    const t = findNodesByTag(board, "tile").filter(n => !n.destroyed)[0];
+    if (!t) return { noTile: true };
+    const g = t.graphics;
+    return {
+      boardScale: board.scaleX, boardPos: [Math.round(board.x), Math.round(board.y)],
+      tileVisible: t.visible, tileAlpha: t.alpha, tileSize: [t.width, t.height],
+      tileLocalPos: [t.x, t.y],
+      graphicsCmdCount: g && g.cmds ? g.cmds.length : (g && g._one ? 1 : 0),
+      boardVisible: board.visible, boardAlpha: board.alpha,
+    };
+  };
+  window.__diagActivation = async () => {   // 隔离测:引擎是否激活了 tile 组件(destroy→onDestroy 是否触发)
+    const dt = CreateTiles.tileFactory(); board.addChild(dt);
+    await new Promise(r => setTimeout(r, 500));   // 等引擎激活
+    Vars.combo = 0; Vars.restart = 0;
+    dt.destroy();
+    await new Promise(r => setTimeout(r, 120));
+    return { comboAfterDestroy: Vars.combo, note: "1=onDestroy触发(组件激活), 0=未触发(没激活)" };
+  };
+  window.__tiles = () => findNodesByTag(board, "tile").filter(t => !t.destroyed).map(t => {
+    const p = getLogicalPos(t); const tc = t.getComponent(TileColor);
+    return { x: Math.round(p.x), y: Math.round(p.y), color: tc ? tc.tileColor : -1 };
+  });
+} catch (e) {
+  window.__demoError = String(e && e.stack ? e.stack : e).slice(0, 600);
+  document.body.innerHTML = '<pre style="color:#f88;padding:20px">' + window.__demoError + '</pre>';
+}
+</script>
+</body></html>

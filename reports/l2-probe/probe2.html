@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Laya L2 init 探针</title></head>
+<body>
+<!-- 完整库加载顺序,与 release/web/index.html 一致(d3 必须在 webgl_3D 之前) -->
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.core.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.d3.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.webgl_2D.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.webgl_3D.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.ui2.js"></script>
+<script>
+window.__probeInit = async function () {
+  const r = { steps: [], errors: [] };
+  const T = (name, v) => r.steps.push([name, v]);
+  try {
+    // 照搬 release/web/js/index.js 的启动配置(否则 ui2/Config 缺字段在 init 时崩)
+    const config = {
+      "resolution": { "designWidth": 1334, "designHeight": 750, "scaleMode": "fixedheight", "alignV": "top", "alignH": "left", "screenMode": "none", "backgroundColor": "#888888" },
+      "2D": { "FPS": 60, "isAntialias": true, "useRetinalCanvas": false, "isAlpha": false, "defaultFont": "Arial", "defaultFontSize": 20 },
+      "3D": { "enableDynamicBatch": true, "defaultPhysicsMemory": 16, "pixelRatio": 1, "enableMultiLight": true, "maxLightCount": 32, "lightClusterCount": { "x": 12, "y": 12, "z": 12 }, "maxMorphTargetCount": 32 },
+      "UI": { "alwaysIncludeDefaultSkin": true, "horizontalScrollBar": "internal/UI/ScrollBarH.lh", "verticalScrollBar": "internal/UI/ScrollBarV.lh", "popupMenu": "internal/UI/PopupMenu.lh", "tooltipsWidget": "internal/UI/Tooltips.lh", "defaultTooltipsShowDelay": 100, "defaultComboBoxVisibleItemCount": 20 },
+    };
+    if (Laya.PlayerConfig) Object.assign(Laya.PlayerConfig, config);
+    if (Laya.Config) Object.assign(Laya.Config, config["2D"]);
+    if (Laya.Config3D) { Object.assign(Laya.Config3D, config["3D"]); const v3 = Laya.Config3D.lightClusterCount; if (v3) Laya.Config3D.lightClusterCount = new Laya.Vector3(v3.x, v3.y, v3.z); }
+    if (Laya.UIConfig2) Object.assign(Laya.UIConfig2, config["UI"]);
+    T('config 已注入', true);
+    // Laya 3.x:Laya.init 返回 Promise
+    const ret = Laya.init(750, 1334);
+    T('Laya.init 返回类型', ret && typeof ret.then === 'function' ? 'Promise' : typeof ret);
+    if (ret && ret.then) await ret;
+    T('init 完成', true);
+    T('Laya.timer', typeof Laya.timer);
+    T('Laya.stage', typeof Laya.stage);
+    T('timer.delta 初值', Laya.timer ? Laya.timer.delta : 'no timer');
+    // 固定步长驱动可行性:能否手动设/读 timer 内部状态
+    if (Laya.timer) {
+      Laya.timer.scale = 1;
+      T('timer.scale 写后读', Laya.timer.scale);
+      // 探测固定步长接口:Laya.Timer 实例上推进一帧的方法
+      T('timer._update 类型', typeof Laya.timer._update);
+      T('timer.currTimer', typeof Laya.timer.currTimer);
+      T('timer.delta(getter)', Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Laya.timer), 'delta') ? '有原型descriptor' : '实例属性或无');
+    }
+    // Sprite 渲染对象
+    const sp = new Laya.Sprite();
+    sp.alpha = 0.5;
+    T('new Sprite + alpha', 'ok ' + sp.alpha);
+    sp.active = false;
+    T('Sprite.active', sp.active);
+    Laya.stage.addChild(sp);
+    T('stage.addChild + numChildren', Laya.stage.numChildren);
+    // 帧时间步长控制探测:Laya.timer.once 注册 + 手动推进
+    let fired = 0;
+    Laya.timer.once(100, sp, () => { fired++; });
+    T('timer.once 注册成功', true);
+  } catch (e) {
+    r.errors.push(String(e && e.stack ? e.stack : e).slice(0, 400));
+  }
+  return r;
+};
+</script>
+</body></html>

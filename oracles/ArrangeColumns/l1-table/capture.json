@@ -1,0 +1,25 @@
+{
+  "probe": "L1 纯函数真值表(无 capture-unity/capture-laya 探针;dotnet 抽离 C# 原版位移算法对照移植端 compactColumns)。Program.cs 原样抄入 ArrangeColumns.cs:14-21 的 MoveCol i/j 双层位移循环(GameObject[]/transform.childCount/Destroy/position.x-1 → 纯数组模拟,Destroy 帧末延迟语义=空列不出数组、继续参与内层 j 递减、最后只输出 childCount!=0 存活列 x);laya.json 由 gen/run-laya.cjs 跑移植后 ArrangeColumns.compactColumns 同输入采得。",
+  "cardId": "ArrangeColumns",
+  "layer": "L1",
+  "generatedAt": "2026-06-16",
+  "oracleSource": "E:/unityProject/projectColorBlock/Assets/Color Blocks/Scripts/ArrangeColumns.cs (lines 14-21, verbatim; 场景/物理 API → 纯数组模拟映射见 gen/Program.cs 文件头)",
+  "layaSource": "D:/work/LayaAirGameProject/ColorBlock/src/ColorBlocks/ArrangeColumns.ts (static compactColumns)",
+  "caseCoverage": {
+    "case0 no-empty(无空列)": "childCounts=[2,2,2,2,2] → survivorXs=[0,1,2,3,4]",
+    "case1 first-empty(首列空)": "childCounts=[0,2,2,2,2] → survivorXs=[0,1,2,3]",
+    "case2 middle-empty(中间空,卡 canonical column2 空)": "childCounts=[2,2,0,2,2] → survivorXs=[0,1,2,3](column3/4 由 3/4→2/3)",
+    "case3 last-empty(末列空)": "childCounts=[2,2,2,2,0] → survivorXs=[0,1,2,3]",
+    "case4 two-consecutive(连续两空 col1,2)": "childCounts=[2,0,0,2,2] → survivorXs=[0,1,2](叠加 -2)",
+    "case5 two-spaced(间隔两空 col1,3)": "childCounts=[2,0,2,0,2] → survivorXs=[0,1,2](中间存活列被夹,叠加)"
+  },
+  "verdict": "pass (framesCompared=6, epsilon=1e-9, alignShift=0, maxAbsErr=0)",
+  "regen": [
+    "1) node oracles/ArrangeColumns/l1-table/gen/gen-inputs.mjs  → gen/inputs.json(6 个确定性 case)",
+    "2) %TEMP%/tilecolor-l1-oracle/arrangecolumns: dotnet new console --force(csproj 改 <Nullable>disable</Nullable>);删默认 Program.cs 后 copy gen/Program.cs;dotnet run -v q -- gen/inputs.json oracle.json(注:net10 SDK 下勿加 --nologo,会被当应用参数透传 — cand-dotnet-run-nologo-net10)",
+    "3) npx tsc --target es2017 --module commonjs --moduleResolution node --experimentalDecorators --skipLibCheck --strictNullChecks false --ignoreDeprecations 6.0 --outDir %TEMP%/tilecolor-l1-laya/arrangecolumns/js <ArrangeColumns.ts 绝对路径> <LayaAir.d.ts 绝对路径>(在技能仓根目录跑,tsc 6.0.3;单文件入口会自动拉入 AvailableMoves/CreateTiles/Vars/TileColor 依赖)",
+    "4) node oracles/ArrangeColumns/l1-table/gen/run-laya.cjs %TEMP%/tilecolor-l1-laya/arrangecolumns/js gen/inputs.json laya.json",
+    "5) node tools/compare/compare.mjs --unity oracle.json --laya laya.json --config compare-config.json --out verdict.json"
+  ],
+  "notes": "survivorXs 是逻辑列号序列(非空间像素坐标)→ compare-config type=scalar、epsilon=1e-9,不套 PPU/坐标系转换;字段命名避开 compare.mjs 的 SPATIAL_HINT 正则(position/pos/scale/...)防误判 missing_mapping(详 cand-compare-index-array-scalar-field)。L2/L3 为运行时批(hasAvailableMove 翻转时序 + Laya demo 场景列节点 x 断言),本轮 pending-runtime。"
+}

@@ -1,0 +1,953 @@
+{
+  "generatedBy": "surveyor-workflow wf_47c3c500-4fa + 确定性后处理",
+  "generatedAt": "2026-06-12T02:53:03.709Z",
+  "cards": [
+    {
+      "id": "AddNewTiles-core",
+      "what": "时间模式补块的纯计算契约:对每个列容器,补至子块数 == Vars.numberOfRows + Vars.level;第 i 列第 k 个新块坐标为 x = i - trunc(columnCount/2),y = trunc((numberOfRows + odd + level)/2) - (numberOfRows + level - childCount_before),其中 odd = numberOfRows%2!=0?1:0,childCount_before 为加入该块之前的列子块数(随循环递增)。全部为 C# 整数截断除法。",
+      "codeType": "A",
+      "lane": "auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L1"
+      ],
+      "observeFields": [
+        "static:Vars.numberOfRows",
+        "static:Vars.level"
+      ],
+      "publicApi": [
+        "static computeRefillPlacements(numberOfRows: number, level: number, columnCount: number, childCounts: number[]): Array<{columnIndex: number, x: number, y: number}>"
+      ],
+      "dependsOn": [
+        "Vars"
+      ],
+      "sourceFile": "AddNewTiles.cs",
+      "output": "src/ColorBlocks/AddNewTiles.ts",
+      "expected": "给定 (numberOfRows, level, columnCount, 各列初始 childCounts),返回的补块清单与 C# 原公式逐项相等:每列补 (numberOfRows+level-childCount) 块(已满列补 0),坐标按整数除法公式。默认局 20x10、level=0、某列 childCount=18 时应补 2 块,y 依次为 10-(20-18)=8 与 10-(20-19)=9。",
+      "criteria": [
+        "L0:tsc 编译零错,publicApi 签名对齐,含 // ported from AddNewTiles.cs:11-21 溯源注释",
+        "L1:用 dotnet 抽离 C# 原公式生成真值表,覆盖 rows∈{19,20,21}、level∈{0,1,3}、childCount∈{0,部分,满} 组合,compare verdict=pass(整数精确相等,epsilon=0)",
+        "已满列(childCount >= rows+level)输出空集,不生成负数量"
+      ],
+      "notes": "拆分理由:AddNewTiles 类自身无任何可观测字段(无实例字段、不写任何 Vars 静态量),输出全是场景图实例化副作用,Unity 侧 auto 探针无数值观测点 → 按硬约束把可计算纯逻辑抽成 computeRefillPlacements 走 auto(L1 真值来自 dotnet 抽离公式,observeFields 仅列真实静态输入字段,输出走 L1 配方的函数返回值比对);场景副作用进 -interaction 卡。Laya 语义差异:(1) C# 整数除法 column.Length/2 与 (rows+odd+level)/2 是截断除法,TS 必须 Math.trunc(本场景非负,trunc==floor,仍统一用 trunc 防御);(2) y 公式中 childCount 取「本块加入前」的值——源码先算 position 再 setParent,移植时 addChild 时序必须一致;(3) 行为怪癖必须保留:补块不增加 Vars.numberOfTiles(原版剩余指示器不计入补块),不要顺手修复。",
+      "reproSteps": "",
+      "state": "passed",
+      "progress": "L0+L1 pass(验证层全过)"
+    },
+    {
+      "id": "AddNewTiles-interaction",
+      "what": "补块的运行时壳:NewTiles() 经 0.25s 延迟(Unity Invoke → Laya.timer.once(250))后,查找全部 tag=column 的列容器,按 -core 公式实例化 Resources 中的 tile 预制并挂为列子节点,直至每列满 numberOfRows+level。仅时间模式(Vars.mode==1)由 NearbyTilesWithSameColor.OnMouseDown 触发。",
+      "codeType": "F",
+      "lane": "semi-auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L3",
+        "L4"
+      ],
+      "observeFields": [
+        "static:Vars.mode",
+        "static:Vars.numberOfRows",
+        "static:Vars.level"
+      ],
+      "publicApi": [
+        "NewTiles(): void"
+      ],
+      "dependsOn": [
+        "Vars",
+        "CreateTiles-core",
+        "TileColor-core"
+      ],
+      "sourceFile": "AddNewTiles.cs",
+      "output": "src/ColorBlocks/AddNewTiles.ts",
+      "expected": "时间模式下每次消除后约 250ms(±1 帧),所有列子块数恢复为 numberOfRows+level;新块出现在列顶部、网格对齐、无重叠无空洞、坐标与 -core 公式一致;延迟窗口内不提前生成;标准模式(mode=0)点击消除不触发补块;剩余块指示器数值不因补块回升。",
+      "criteria": [
+        "Laya demo(Playwright 驱动)进时间模式消除一对同色块后,调试日志打印的各列 numChildren 全部 == numberOfRows+level,且抽查 3 列日志坐标与 computeRefillPlacements 输出逐项相等(子块数+坐标双核对)",
+        "补块发生帧与点击帧间隔 ≈ 250ms(±1 帧容差)",
+        "mode=0 重复同操作,列子块数不回升",
+        "人工目测:新块从顶部出现、颜色随机正常、无视觉错位/闪烁,清单签收全绿"
+      ],
+      "reproSteps": "1) 启动 Laya demo,经菜单进入时间模式(或调试入口设 Vars.mode=1 后 CreateTiles.Init(20,10));2) 点击一对相邻同色块触发消除(NearbyTilesWithSameColor.OnMouseDown 链路调用 AddNewTiles.NewTiles);3) 观察约 0.25s 后顶部补入新块,日志核对各列子块数与坐标;4) 设 Vars.level=1 重复,确认每列目标数变为 21;5) 切回标准模式重复步骤 2,确认不补块。",
+      "notes": "codeType 终审改 B→F:原 B 与 [L0,L3,L4] 违反矩阵(B 行 L1/L2 必跑而本卡全缺、L4 不适用);本卡实质是 0.25s 延迟触发+场景实例化壳+人工视觉签收的交互壳,F 行(L0✅/L2○/L3○/L4✅)恰好覆盖本卡三层。lane:F 默认 human,因 L3 配方明文允许『F 可脚本部分』走 Playwright 脚本化(列子块数/坐标日志断言),有据上调 semi-auto。动态挂载影响:AddNewTiles 自身零 Inspector 注入字段,无动态挂载问题;但若用 CreateTiles.Init 搭建 Unity 采集场景,其 tilesLeftIndicatiorSlider 注入字段在 batchmode 为 null,会在 Init 第 66 行抛 NRE(此时列与瓦片已创建完毕,borders 未建但不影响本卡)——采集脚手架应直接按 tag 造列或容忍该异常。输出是场景实例化(子节点数/位置),Unity 探针无真实字段可观测,无法两端 auto 比对,故走 Laya 端 L3 脚本化跑通 + 日志比对 -core 公式 + L4 人工签收视觉。Laya 注意:(1) Invoke(0.25f) 受 Unity timeScale 影响,Laya.timer 受 Laya.timer.scale 影响,本游戏暂停走 Vars.pause 标志不动 timeScale,语义可对齐但要确认暂停期间 timer 行为一致;(2) FindGameObjectsWithTag 返回顺序 Unity 未定义,源码拿数组下标 i 当列号算 x,实际依赖创建顺序碰巧对齐——Laya 侧必须按列容器名 column0..N 解析索引显式排序,契约固定为「列索引→x」,不复刻未定义顺序;(3) Resources.Load 同步加载 tile 预制 → Laya 预加载 prefab 或复用 CreateTiles 的瓦片工厂;(4) 与 MoveTileDown/MoveColumns 同为 0.25s 延迟,存在帧级竞争,L3 脚本固定点击节奏规避抖动。",
+      "state": "running",
+      "progress": "L0 pass(semi-auto);L3/L4 pending-runtime"
+    },
+    {
+      "id": "ArrangeColumns",
+      "what": "消除产生空列后的列压缩:MoveColumns() 经 0.25s 延迟触发 MoveCol,扫描所有 tag=column 的列对象,销毁无子节点的空列,并将其后(数组序)所有列 x 坐标各左移 1(多个空列效果叠加),最后调用 GameManager 上 AvailableMoves.Moves() 重新检测可行步。",
+      "codeType": "B",
+      "lane": "auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "observeFields": [
+        "hasAvailableMove",
+        "static:Vars.numberOfTiles"
+      ],
+      "publicApi": [
+        "MoveColumns(): void",
+        "static compactColumns(cols: {x: number, childCount: number}[]): number[]  // test-export:返回存活列 x 序列,MoveCol 内部复用"
+      ],
+      "dependsOn": [
+        "AvailableMoves-core",
+        "CreateTiles-core"
+      ],
+      "sourceFile": "ArrangeColumns.cs",
+      "output": "src/ColorBlocks/ArrangeColumns.ts",
+      "reproSteps": "Unity 探针(动态挂载):1) 程序化创建 GameManager(挂 ArrangeColumns+AvailableMoves)与 5 个 tag=column 的列(x=0..4,名 column0..4),其中 column2 无子节点,其余各挂 2 个子 tile(GameObject+SpriteRenderer+CircleCollider2D+TileColor,首帧后显式覆写 tileColor 保证存在相邻同色对,规避 Random 不确定性与 game-over 分支);2) 探针配置双组件目标:ArrangeColumns 为 invoke 入口,AvailableMoves 为 hasAvailableMove 裸字段采集目标(同一 GameManager);3) invoke MoveColumns();4) 以 Update tick 采 120 帧。Laya 端同 determinism 复刻同一场景脚本。",
+      "expected": "调用后约 0.25s(60fps 下第 15±2 帧):column2 被销毁;column3/column4 的 x 由 3/4 变为 2/3(column0/1 不动);随后 AvailableMoves.hasAvailableMove 由 false 重算为 true;Vars.numberOfTiles 全程不变。",
+      "criteria": [
+        "L0: tsc 零错;MoveColumns(): void 与 static compactColumns(...) 签名对齐;@upstream 注释齐全",
+        "L1: 纯函数 compactColumns(cols:{x:number,childCount:number}[]) 对 6 组真值(无空列/首列空/中间空/末列空/连续两空/间隔两空)输出的存活列 x 序列逐项相等(epsilon=1e-4);真值按源码语义手推:第 i 列空 → j∈[i,len) 全部 x-1,含已标记销毁列,效果可叠加",
+        "L2: 两端 120 帧采集 compare verdict=pass;hasAvailableMove 翻转帧两端相差 ≤2 帧(0.25s≈15帧)",
+        "L3: Laya demo 场景跑完无报错,列节点 x 与解析期望逐列相等,空列节点已从场景树移除"
+      ],
+      "notes": "不拆卡:本类无序列化注入字段、无 UI/音频/视觉壳,纯场景状态逻辑,单卡 auto。观测接线(终审修订):hasAvailableMove 是 AvailableMoves.cs:10 的私有实例字段,不是 ArrangeColumns 成员链也非静态量,故 observeFields 用裸字段名并在 probe-config 配双组件目标——同一 GameManager 上 ArrangeColumns(invoke 入口)与 AvailableMoves(采 hasAvailableMove)各一个探针目标,与 availablemoves-core 卡的裸名约定一致,Laya 端同法;若采集器不支持多组件目标,则该观测项移交 availablemoves-core 卡采集结果做交叉断言,本卡 observeFields 退化为仅 static:Vars.numberOfTiles。compactColumns 以 static test-export 进 publicApi(MoveCol 内部复用),使 L0 签名检查覆盖 L1 入口,与 AddNewTiles-core 列 computeRefillPlacements 的做法一致。动态挂载影响:列对象与 tile 全部可由探针程序化构造(CreateTiles 在 batchmode 因 tilesLeftIndicatiorSlider=null 不可用,故不借 Init 造列,探针自建);MoveCol 尾调用 Moves() 要求场景中必须有 GameManager+AvailableMoves 且存在相邻同色带碰撞体的 tile,否则走 game-over/升级分支引发 batchmode NPE。位置位移本身在两边源码中都不是字段,无法做 L2 跨引擎字段对比 → 用 L1 抽离纯函数压真值 + L3 Laya 侧自由读取节点 x 解析断言双保险;L2 只对比 hasAvailableMove 翻转时序(证明 0.25s 延迟链路)与 numberOfTiles 平线(防串扰)。Laya 语义差异:1) Invoke(\"MoveCol\",0.25f) → Laya.timer.once(250,this,this.moveCol,null,false)——必须 coverBefore=false,Unity Invoke 在 0.25s 窗口内重复调用会堆叠多次执行,Laya 默认 coverBefore=true 会合并;2) FindGameObjectsWithTag 返回序无文档保证(实测为创建序),且位移按数组序而非空间序执行 → Laya 端钉死为创建序注册表(无 tag 系统,维护 column 节点数组或按 columnN 名前缀查找),L1 真值同样按创建序生成;3) Unity Destroy 延迟到帧末,循环内对已 Destroy 的列继续写 position 不抛错且 j 从 i 自身起跳 → Laya destroy 即时生效,需循环内仅标记、循环后统一 removeSelf/destroy,保持中间态位移轨迹一致;4) transform.position 赋 Vector2 隐含 z=0,列本就在 z=0,Laya 2D 无影响;5) GameObject.Find(\"GameManager\") 服务定位 → Laya 用 GameManager 单例/场景引用注入。坐标系注意:Unity y 向上、本逻辑只动 x,无翻转问题。",
+      "state": "running",
+      "progress": "L0+L1 pass;demo端到端列压缩验证通过(坐标一致修复)"
+    },
+    {
+      "id": "AvailableMoves-core",
+      "what": "无可消除步检测 + 关卡推进核心逻辑:Moves() 遍历全部 tile,对每个 tile 的上下左右四邻(±1 单位、半径0 的物理点查询,Default 层)做 TileColor.tileColor 同色比对(排除名为 bottomCollider 的碰撞体),任一同色邻接即 hasAvailableMove=true 并提前退出;若无可消步:场上仍有 tile → 判定游戏结束(进入延迟回调分支);场上无 tile → Vars.level++,level==5 时 Vars.color=4、level==10 时 Vars.color=5,Vars.canDestoryTiles=true,销毁四边 border 与 bottomCollider,调 CreateTiles.Init(20+Vars.level, 10+Vars.level) 开新关。",
+      "codeType": "B",
+      "lane": "auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [
+        "hasAvailableMove",
+        "static:Vars.level",
+        "static:Vars.color",
+        "static:Vars.canDestoryTiles"
+      ],
+      "publicApi": [
+        "Moves(): void"
+      ],
+      "dependsOn": [
+        "Vars",
+        "TileColor-core",
+        "CreateTiles-core"
+      ],
+      "sourceFile": "AvailableMoves.cs",
+      "output": "src/ColorBlocks/AvailableMoves.ts",
+      "expected": "三个分支契约:1) 存在同色邻接 → hasAvailableMove=true 且 Vars 不变;2) 无同色邻接且 tile 数>0 → hasAvailableMove=false 且 Vars 不变(延迟回调属 -interaction 卡);3) 无 tile → Vars.level 自增、color 在 5/10 级阈值跳变(4/5)、canDestoryTiles=true,并以 Init(20+level,10+level) 重建棋盘。",
+      "criteria": [
+        "L0: tsc 零错,Moves() 签名对齐",
+        "L1/L2: 桩护栏齐备后 invoke CreateTiles.Init(20,10) 铺板、harness 首帧后显式覆写各 tile 的 tileColor 固定布局(Laya 端复刻同一布局脚本),再 invoke Moves() 采 2 帧,hasAvailableMove 与 Vars.level/color/canDestoryTiles 两端逐帧一致(compare pass)"
+      ],
+      "notes": "拆分理由:机械分类 F 被推翻为 B+F 两卡 —— 检测/升级是纯状态逻辑可全自动,音频与 GameOverMenu UI 是交互壳。动态挂载影响:public GameObject GameOverMenu 批处理采集时为 null,game-over 分支的 Invoke(\"ShowGameOverMenu\",1f) 触发会 NRE —— Unity 侧采集只采 2 帧(在 0.5s/1s 延迟回调触发前结束),且优先构造分支1/3用例;分支2只观测 hasAvailableMove=false 的判定本身。探针需 invoke 显式调用:Moves() 是事件驱动(由 ArrangeColumns 在列整理后调用),非 Update 驱动,采集前先 invoke CreateTiles.Init(20,10) 铺板。采集护栏(终审补,分支1/3 必备,否则 NRE 打断):1) invoke Init 前由探针动态 new 一个挂 Slider 组件的 GameObject 赋给 CreateTiles.tilesLeftIndicatiorSlider(复用 CreateTiles-core 卡的保命做法;分支3 的 Init(20+level,10+level) 在 CreateTiles.cs:66 同样依赖该桩);2) 探针场景须有名为 GameManager 的对象并同挂 CreateTiles+AvailableMoves+Menus(分支3 经 GameObject.Find(\"GameManager\") 调 Init,AvailableMoves.cs:45);3) 创建名为 LevelClearSound 的桩对象并挂 AudioSource(静音即可,AvailableMoves.cs:46)。若桩不全,分支3 退化为只验 NRE 前已写入的 Vars.level/color/canDestoryTiles 并显式声明容忍异常(降级方案,不默认)。两端同板方案(终审改):不用统一 seed——Unity Random 与 JS Math.random 序列跨引擎无法对齐(与 TileColor-core 结论一致),由 harness 首帧后显式覆写各 tile 的 tileColor 固定布局(与 arrange-columns 卡做法对齐),Laya 端复刻同一布局脚本。Laya 语义差异:a) Physics2D.OverlapCircle 半径0 + 层掩码1(仅Default层)本质是网格邻居查找,Laya 侧建议用 位置取整→Map 的网格索引替代物理查询,行为契约只是『存在同色四邻』,与遍历顺序无关(FindGameObjectsWithTag 顺序不保证,但结果是布尔 any,无字典序风险);b) 邻居命中 bottomCollider(按节点名)须同样排除;c) Unity Destroy 是帧末延迟销毁、Laya destroy 立即生效,此处 border 销毁后才 Init,立即销毁语义安全;d) 20+Vars.level / 10+Vars.level 为整数加法,无除法精度问题。",
+      "state": "running",
+      "progress": "L0+L1 pass;L2 pending-runtime"
+    },
+    {
+      "id": "AvailableMoves-interaction",
+      "what": "游戏结束交互壳:无可消步且场上有 tile 时,Invoke 延迟 0.5s 播 GameOverSound、1s 后激活 GameOverMenu 面板,面板内 Score/BestScore 两个 Text 显示 \"YOUR SCORE: \"+Vars.score 与 \"BEST SCORE: \"+PlayerPrefs.GetInt(\"bestScoreStandard\"),并调 Menus.ClearTheScene() 清场;过关分支播 LevelClearSound。",
+      "codeType": "F",
+      "lane": "human",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [
+        "static:Vars.score",
+        "static:Vars.level"
+      ],
+      "publicApi": [
+        "GameOverMenu: GameObject(Inspector 注入,Laya 侧为场景面板引用)"
+      ],
+      "dependsOn": [
+        "Vars",
+        "Menus-core"
+      ],
+      "sourceFile": "AvailableMoves.cs",
+      "output": "src/ColorBlocks/AvailableMoves.ts",
+      "reproSteps": "1) 标准模式开局,刻意只消到剩若干互不同色、互不相邻同色的 tile(或用调试入口铺一块无可消步的小板);2) 等待最后一次列整理结束触发 Moves();3) 观察约 0.5s 后是否播放 GameOver 音效、约 1s 后 GameOverMenu 是否弹出,核对两行文案与数值;4) 过关分支调试兜底(20x10 随机板手工消空不可达):调试面板设 Vars.color=1(全部 tile 同色)后 invoke CreateTiles.Init(4,2) 铺小板,点击 2-3 次清空全板触发过关分支,确认播放 LevelClear 音效且新棋盘以 (20+level)x(10+level) 重建(level 为自增后的值);或使用『清空全板』调试命令。",
+      "expected": "游戏结束:先闻 GameOverSound(约0.5s),后见面板(约1s),Score 行=\"YOUR SCORE: \"+当前 Vars.score,BestScore 行=\"BEST SCORE: \"+本地存储 bestScoreStandard,场景 tile 被清除;过关:LevelClearSound 可闻,新关棋盘出现,尺寸=(20+level)x(10+level)(level 为自增后的值)。",
+      "criteria": [
+        "音效在约 0.5s 时间点可闻、顺序先于面板出现",
+        "面板 1s 出现且两行文案前缀与数值与 observeFields 中 Vars.score / LocalStorage(bestScoreStandard) 完全一致",
+        "面板出现时旧 tile 已清场(ClearTheScene 生效)",
+        "清空全板(经调试兜底)后 LevelClearSound 可闻且新板尺寸=(20+level)x(10+level)(level 已自增)"
+      ],
+      "notes": "动态挂载影响:GameOverMenu 为 Inspector 注入的 public GameObject,batchmode 下为 null,故面板激活/文案/音频全部不可 auto 观测,整支路进 human;但文案背后的数值(Vars.score、LocalStorage bestScoreStandard)是 auto 可测的,已留在 observeFields 供人工核对时取数。Laya 侧注意:a) Invoke(\"x\",0.5f) → Laya.timer.once(500,...),Unity Invoke 在对象销毁时自动取消,Laya timer 不会 —— ClearTheScene/重开局时需 clearTimer 防止幽灵回调;b) PlayerPrefs.GetInt(\"bestScoreStandard\") → Laya.LocalStorage.getItem 返回 string,需 parseInt 且空值兜底 0;c) Text.text 拼接保持完全相同前缀字符串;d) AudioSource.Play → Laya.SoundManager.playSound,实际发声仅 L4 人工签收。",
+      "state": "queued"
+    },
+    {
+      "id": "CreateTiles-core",
+      "what": "Init(rows, cols) 棋盘构建核心逻辑:相机取景计算(orthographicSize 取 rows/2+1 或 cols+1,整除分支)、奇偶行列分支(oddNumber/oddNumberColumn/startPosRows/startPosColumn/borderAddX/Y)、相机 x 偏移(偶数列 -0.5 / 奇数列 0)、按列生成 rows*cols 个 tile(世界坐标 (x,y),父节点 columnN,tag=column)并累计 Vars.numberOfTiles、生成 bottomCollider(0, -startPosRows-1) 与四面 border 的位置/缩放纯数学。",
+      "codeType": "B",
+      "lane": "auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [
+        "static:UnityEngine.Camera.main.orthographicSize",
+        "static:UnityEngine.Camera.main.transform.position",
+        "static:Vars.numberOfTiles",
+        "startPosRows",
+        "startPosColumn",
+        "oddNumber",
+        "oddNumberColumn",
+        "borderAddXPosition",
+        "borderAddYPosition",
+        "instance.transform.position",
+        "instance.transform.localScale"
+      ],
+      "publicApi": [
+        "Init(numberOfRows: number, numberOfColumns: number): void"
+      ],
+      "dependsOn": [
+        "Vars"
+      ],
+      "sourceFile": "CreateTiles.cs",
+      "output": "src/ColorBlocks/CreateTiles.ts",
+      "criteria": [
+        "invoke Init(20,10)(Menus 默认路径)与 Init(21,11)(双奇)、Init(30,10)(命中 rows/2>cols 分支)三组参数,采 2 帧,11 个观测字段全部 epsilon=1e-4 内一致",
+        "Init(20,10) 后 Vars.numberOfTiles==200,orthographicSize==11,相机位置==(-0.5,0,-10)",
+        "Init(21,11) 后 oddNumber==1、oddNumberColumn==1、startPosRows==10、startPosColumn==5、borderAddX/Y==0、相机位置 x==0",
+        "instance.*(末次实例=borderBottom)位置==(0, -rows-borderAddY)、缩放==(rows*10, rows)"
+      ],
+      "notes": "拆分理由:类内既有可全自动比对的纯数值棋盘/相机/边界数学,又有 Inspector 注入的 Slider/Sprite 视觉壳,按规则拆 -core/-ui 共用 src/CreateTiles.ts。动态挂载影响(关键):tilesLeftIndicatiorSlider 在 batchmode 动态挂载时为 null,Init 第 66 行会 NRE——NRE 发生在 tile 循环与相机赋值之后、bottomCollider/border 之前;故 Unity 探针 invoke Init 前必须先动态 new 一个挂 Slider 组件的 GameObject 赋给该字段(仅保命,不观测它),否则只能验前 9 个字段、必须弃用 instance.* 两项。observeFields 中 instance 为私有成员,Init 跑完后指向最后实例化的 borderBottom,用作边界数学抽检;四 border 完整几何在 Laya 侧 L1 用同公式断言。Laya 语义差异:1) C# 整除——numberOfRows/2、(numberOfRows-1)/2 在 TS 必须 Math.floor,否则奇数行全错(这是本卡最大坑);2) Laya 2D 无 Camera.main/orthographicSize,建议移植为可比对的纯数值取景状态(orthoSize、camPos)再换算 stage 缩放偏移,观测值 1:1 对齐;3) Unity Y 轴向上、Laya 向下,tile (x,y) 与 border/bottomCollider 的 y 需统一翻转,但被观测的逻辑坐标保持 Unity 语义存储;4) tag column/border 与节点名 bottomCollider/columnN 被 Menus/AddNewTiles/ArrangeColumns/AvailableMoves/NearbyTilesWithSameColor 按名/按 tag 查找,Laya 无 tag 系统,需用 name 前缀或自定义属性并全插件统一;5) columns 数组源码故意开 numberOfColumns+1 长度只用前 cols 个,照抄以保形;6) transform.position 赋 Vector2 时 z 隐式归 0,相机 z=-10 仅存值不参与 2D 渲染;7) tile/border/bottomCollider 来自 Resources.Load 预制体,Laya 侧用对应预制/工厂函数。",
+      "state": "running",
+      "progress": "L0+L1 pass;demo端到端建棋盘+渲染验证(get/setLogicalPos累加父链修复)"
+    },
+    {
+      "id": "CreateTiles-ui",
+      "what": "Init 的视觉/UI 壳:tilesLeftIndicatiorSlider(剩余方块进度条)在棋盘生成后 maxValue=Vars.numberOfTiles、value=0 的绑定与显示;棋盘 tile 网格、四面 border、bottomCollider 的实际场景视觉呈现(居中、间距、出界遮挡)。含未使用的 public tileSprite 字段处置。",
+      "codeType": "F",
+      "lane": "human",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [
+        "static:Vars.numberOfTiles"
+      ],
+      "publicApi": [
+        "tilesLeftIndicatiorSlider: Laya.Slider"
+      ],
+      "dependsOn": [
+        "Vars"
+      ],
+      "sourceFile": "CreateTiles.cs",
+      "output": "src/ColorBlocks/CreateTiles.ts",
+      "reproSteps": "0) 前置(参考基准制作):Unity 编辑器内用调试调用 Init(21,11) 与 Init(30,10) 各截取一张参考截图(游戏内无『选棋盘尺寸』菜单,升级路径手工不可达,只能调试触达);1) 启动 Laya demo,从主菜单进入标准模式(走 Menus 路径触发 Init(20,10));2) 目视棋盘:应出现 20 行 x 10 列方块,整体在视口水平居中、上下留边一致;3) 查看『剩余方块』Slider:开局应显示空(value=0),悬停/调试面板确认 max=200;4) 消除一组方块(交给 NearbyTilesWithSameColor 卡联动),确认 Slider 前进且比例正确;5) Laya 侧调试入口直接 invoke CreateTiles.Init(21,11)(及 Init(30,10) 验相机 rows/2>cols 分支),确认相机缩放后棋盘仍完整可见、无方块被裁切,并与步骤 0 的 Unity 参考截图对照;6) 确认四周看不到 border 贴图穿帮(border 应在可视区外或不可见),底部无 bottomCollider 视觉残留。",
+      "expected": "Init 后棋盘网格与 Unity 原版截图布局一致(居中、奇偶行列时偏移正确);Slider max 等于本局方块总数、初值 0,随消除单调增长;放大关卡时整盘可见无裁切;border/bottomCollider 无视觉穿帮。",
+      "criteria": [
+        "20x10 开局 Slider max==200 且初值 0(数值可由 -core 卡 auto 交叉佐证)",
+        "棋盘居中:偶数列时整体左移半格与 Unity 截图一致",
+        "Init(21,11)/Init(30,10)(调试调用)布局与步骤 0 的 Unity 参考截图逐项对齐",
+        "border 四面均不产生可见贴图穿帮"
+      ],
+      "notes": "拆分理由:Slider 与 tile 视觉依赖 Inspector 注入字段(tilesLeftIndicatiorSlider/tileSprite),batchmode 动态挂载下为 null,不能作 auto 观测点,UI 视觉本身也属 L4;其背后数值(Vars.numberOfTiles、max/value 应取的值)已在 -core 卡 auto 覆盖,本卡只验『绑定与呈现』。终审修订:大棋盘用例(21x11/30x10)两端均无游戏内路径,统一改调试入口 invoke,Unity 参考截图同法取得,保证 criteria 第3条基准可获得。Laya 差异:Laya Slider 属性是 max/value(非 maxValue),且 NearbyTilesWithSameColor 也会读写同一 Slider(sliderMaxValue-numberOfTiles),两卡须共用同一访问方式;tileSprite 在源码中声明却从未使用(死字段),tile 外观实际来自 Resources 的 tile 预制体——建议 Laya 侧保留同名属性但标注 @unused,或在 rationale 评审时决定删除;Unity Slider 方向/锚点与 Laya Slider 皮肤差异需用截图对照而非数值。",
+      "state": "queued"
+    },
+    {
+      "id": "DestroyParticle",
+      "what": "爆炸粒子节点的定时自毁:节点首次激活(Start 触发)后 1 秒整体销毁自身 GameObject,防止被 NearbyTilesWithSameColor 解父(parent=null)的 explosion 粒子节点泄漏。契约 = 节点存活窗口恰好 ≈1s(60fps 下约第 60 帧消失)。",
+      "codeType": "C",
+      "lane": "auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L2",
+        "L3"
+      ],
+      "observeFields": [
+        "gameObject.activeInHierarchy"
+      ],
+      "publicApi": [
+        "onStart(): void"
+      ],
+      "dependsOn": [],
+      "sourceFile": "DestroyParticle.cs",
+      "output": "src/ColorBlocks/DestroyParticle.ts",
+      "expected": "两端以 fixedDelta=0.0166667 采集 120 帧:前 ~60 帧 gameObject.activeInHierarchy=true;约第 60 帧(1s)起探针目标销毁、字段缺失/null;销毁帧号两端一致(允许 ±1 帧边界容差)。",
+      "criteria": [
+        "L0: tsc 编译零错,publicApi 含 onStart(): void,带 ported-from 注释",
+        "L2: 销毁前各帧 activeInHierarchy 两端一致为 true;销毁发生帧 Unity 与 Laya 差 ≤1 帧;销毁后节点及其子粒子不再存在于场景树",
+        "L3: 走真实消除流程(同色相邻方块匹配→explosion 解父激活)后 1s,场景内无残留 explosion 节点(无泄漏)"
+      ],
+      "notes": "不拆分(终审修订:id 由 destroy-particle-core 改为 destroy-particle——单卡不加 -core 后缀,避免汇总面板误判存在配对 -ui 卡;sourceFile 统一为绝对路径):类体仅 Start 内一行 Destroy(gameObject,1f),零状态、零视觉/交互代码,粒子的视觉表现属于 explosion 预制体资产层,归 NearbyTilesWithSameColor 的视觉/人工卡或全局 L4 清单,不在本卡。动态挂载影响:本类无任何序列化注入字段,batchmode 动态挂载采集完全不受 null 注入约束,可全自动。观测点说明:类无自有字段,选继承链 gameObject.activeInHierarchy 作存活信号——Destroy 生效后探针目标缺失/读 null,『字段从有到缺失的帧号』即销毁帧,这是该契约的最小观测集合;采集需在第 0 帧由 harness 实例化并激活节点(Start 仅在首次激活时触发,原游戏中 explosion 初始 inactive、被 SetActive(true) 后才开始计时)。Laya 语义差:1) Unity Destroy(go,1f) 延迟按游戏时间计且在帧末统一执行,Laya 推荐 onStart 里累计 deltaTime≥1s 后 this.owner.destroy()(帧驱动、与确定性采集对齐);若用 Laya.timer.once(1000,...) 注意单位是毫秒、回调内立即销毁,边界帧允许 ±1 帧容差;2) timeScale/暂停:Unity 延迟受 Time.timeScale 影响,Laya 侧勿用真实时间 setTimeout,需走 Laya.timer/帧累计以保持暂停时不计时;3) Laya 节点 removeSelf() 不等于销毁,必须调 destroy() 释放,否则泄漏;若后续做对象池优化,回收时必须重置计时器。",
+      "state": "running",
+      "progress": "L0 pass;L2 Unity侧不适用(C#无Update,引擎延迟Destroy)→运行时验证归L3集成"
+    },
+    {
+      "id": "Menus-core",
+      "what": "菜单状态机核心:模式选择/开局/暂停恢复/重开/返回主菜单 各入口对全局静态状态(Vars.mode/score/currentMenu/pause/restart/numberOfRows/numberOfColumns)与时间缩放(Time.timeScale 0↔1)的确定性写入,以及向 CreateTiles.Init(20,10) 与 TimeModeTimer.timer=61 的委派、Vars.RestartVariables() 的调用时机。",
+      "codeType": "B",
+      "lane": "semi-auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [
+        "static:Vars.mode",
+        "static:Vars.score",
+        "static:Vars.currentMenu",
+        "static:Vars.pause",
+        "static:Vars.restart",
+        "static:Vars.numberOfRows",
+        "static:Vars.numberOfColumns",
+        "static:UnityEngine.Time.timeScale"
+      ],
+      "publicApi": [
+        "StandardMode(): void",
+        "TimeMode(): void",
+        "StartTheGame(): void",
+        "ShowPauseMenu(): void",
+        "HidePauseMenu(): void",
+        "ReplayTransition(): void",
+        "Replay(): void",
+        "BackToMainMenuTransition(): void",
+        "BackToMainMenu(): void"
+      ],
+      "dependsOn": [
+        "Vars",
+        "CreateTiles-core",
+        "TimeModeTimer-core"
+      ],
+      "sourceFile": "Menus.cs",
+      "output": "src/ColorBlocks/Menus.ts",
+      "reproSteps": "Laya 端:加载 demo 场景,前置节点清单(缺一即链路中断,Menus.cs:52/55/99/117 实际触达):GameManager(挂 Menus+CreateTiles)、ScoreText(带文本组件,Replay/BackToMainMenu 写 \"SCORE: 0\")、timer 节点(挂 TimeModeTimer)、levelIndicatorSlider、tilesLeftIndicatiorSlider 引用就绪(StartTheGame→Init 链路)、pauseMenu/GameOverMenu/transitionAnimation/mainMenuUI/gameplayUI/scoreMenu 占位节点、ButtonClickSound 音效节点。按序 invoke 并在每步后采 2 帧:1) onAwake/Start → restart=0;2) StandardMode() → mode=0,score=0,currentMenu=1;3) TimeMode() → mode=1,score=0,currentMenu=1;4) StartTheGame()(mode=1)→ numberOfRows=20,numberOfColumns=10,且 TimeModeTimer.timer=61、CreateTiles.Init(20,10) 被调;5) ShowPauseMenu() → pause=1,timeScale=0;HidePauseMenu() → pause=0,timeScale=1;6) ReplayTransition() → currentMenu=2;Replay() → RestartVariables 生效(score=0,combo=0,level=0,color=3),restart=1,pause=0,timeScale=1;7) BackToMainMenuTransition() → currentMenu=0,BackToMainMenu() 同 Replay 的状态复位。Unity 真值侧:batchmode 动态挂载下仅能 invoke 采到 Start 的 restart=0 及 StandardMode/TimeMode 的 mode/score(这两处 Vars 写在 SetActive 之前);其余路径(pause/replay 系)首行即触碰 null 注入对象,无法采集 —— 以源码常量为对照真值,最后由人在 Unity 编辑器内点按钮复核一遍状态面板。",
+      "expected": "每个入口方法调用后,上述 8 个观测字段精确等于源码中写入的整数常量(无容差);StartTheGame 在 mode=1 时额外令 TimeModeTimer.timer=61;Replay/BackToMainMenu 调用后 Vars 处于 RestartVariables 复位态且 restart=1。",
+      "criteria": [
+        "入口路由:StandardMode→mode=0、score=0;TimeMode→mode=1、score=0(两者 currentMenu=1);ReplayTransition→currentMenu=2;BackToMainMenuTransition→currentMenu=0",
+        "StartTheGame: numberOfRows=20、numberOfColumns=10,并以 (20,10) 调用 CreateTiles.Init;mode=1 时 timer 被置 61",
+        "暂停对偶与复位:ShowPauseMenu/HidePauseMenu 的 pause/timeScale 成对翻转 (1,0)↔(0,1);Replay/BackToMainMenu 后 RestartVariables 生效(score=0)且 restart=1、pause=0、timeScale=1",
+        "人工复核:Unity 编辑器内逐按钮触发一次,状态与 Laya 自动断言值一致即签收"
+      ],
+      "notes": "拆分理由:Menus 同时含「纯数值状态机」与「UI/音频壳」,按规则拆 -core/-ui 共用 src/Menus.ts。lane 取 semi-auto 而非 auto 的原因(动态挂载硬约束):所有 public GameObject 注入字段在 batchmode 为 null,且多数方法首行即 buttonClick.Play()/GameOverMenu.SetActive(...) 触 NPE,Unity 侧无法全量自动采真值;但全部写入皆为源码字面常量,Laya 侧可全自动断言,人只需在编辑器复核一次。Laya 语义差异:(1) Time.timeScale=0 是 Unity 全局暂停,Laya 用 Laya.timer.scale=0 只冻结 timer/缓动,物理与自驱 update 循环需显式同步暂停,移植时把「暂停」收敛为单一入口;(2) Application.targetFrameRate=300 在浏览器受 vsync 限制,不承诺等效,仅保留注释;(3) buttonClick 经 GameObject.Find(\"ButtonClickSound\") 运行时查找,Laya 改为场景节点名查找或导出引用,core 逻辑不得依赖其非空。无 int 除法/字典序/协程问题。",
+      "state": "running",
+      "progress": "L0+L1 pass(12/12帧);L2 pending-runtime"
+    },
+    {
+      "id": "Menus-ui",
+      "what": "菜单视觉/交互壳:主菜单↔游戏 UI 面板显隐、暂停/结算/最高分弹窗显隐、过场动画(transitionAnimation)触发、按钮点击音效、最高分文本读 PlayerPrefs 拼串、ClearTheScene 按 tag 批量销毁(tile/column/border/score + bottomCollider)、ExitTheGame/OnApplicationQuit 平台退出清理。",
+      "codeType": "F",
+      "lane": "human",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L3",
+        "L4"
+      ],
+      "observeFields": [],
+      "publicApi": [
+        "ShowHighScoreMenu(): void",
+        "HideHighScoreMenu(): void",
+        "ExitTheGame(): void",
+        "ClearTheScene(): void"
+      ],
+      "dependsOn": [
+        "Vars"
+      ],
+      "sourceFile": "Menus.cs",
+      "output": "src/ColorBlocks/Menus.ts",
+      "reproSteps": "Laya demo 运行:1) 主菜单点 STANDARD/TIME → 过场动画播放,主菜单隐藏、游戏 UI 显示;STANDARD 下关卡进度条(levelIndicatorSlider)可见、计时器隐藏,TIME 下相反;2) 点最高分按钮 → 弹窗显示两行文本「STANDARD MODE: <n>」「TIME MODE: <n>」(n 来自本地存储 bestScoreStandard/bestScoreTime),关闭按钮隐藏弹窗,两次操作均有按钮音;3) 游戏中点暂停 → 暂停面板出现且场上方块/计时静止,点继续恢复;4) 点重开 → 过场动画后场上旧 tile/列/边框/飘分全部清除并重新生成 20x10 棋盘,ScoreText 显示「SCORE: 0」(零残留由 L3 Playwright 脚本断言);5) 点返回主菜单 → 场景清空、回到主菜单;6) 点退出 → 桌面端退出,Web/小游戏端无动作(预期)。",
+      "expected": "面板显隐矩阵与 Unity 原版一致;最高分文本格式与键名一致;暂停时画面冻结;ClearTheScene 后场上无残留方块节点(L3 脚本断言);每个按钮触发一次点击音。",
+      "criteria": [
+        "STANDARD/TIME 入口的 levelIndicatorSlider/timer 显隐互斥正确,且每次按钮点击伴随一次 ButtonClickSound(逐个可闻)",
+        "最高分弹窗文本为 \"STANDARD MODE: \"+bestScoreStandard、\"TIME MODE: \"+bestScoreTime,数据持久化跨刷新有效",
+        "暂停面板出现时玩法完全静止,恢复后无跳帧异常",
+        "L3 脚本断言:Replay/BackToMainMenu 后 tile/column/border/score/bottomCollider 对应容器 numChildren==0 零残留;Web 端 ExitTheGame 静默不报错"
+      ],
+      "notes": "动态挂载影响:9 个 public GameObject 注入字段(mainMenuUI/gameplayUI/scoreMenu/timer/levelIndicatorSlider/pauseMenu/GameOverMenu/Timer/transitionAnimation)在 batchmode 采集全为 null,任何依赖它们的显隐/动画行为均不可作 auto 观测点 → 壳入 human 卡(背后的数值状态已由 Menus-core 覆盖),故 observeFields 留空。终审修订:增补 L3(F 行 ○ 允许,『F 可脚本部分』)——ClearTheScene 零残留是场景树节点计数断言,Playwright 驱动 Replay/BackToMainMenu 后自动断言各容器 numChildren==0,从人工清单移交脚本;L4 保留面板显隐矩阵、动画、音效等真感知项。Laya 侧注意:(1) PlayerPrefs.GetInt → Laya.LocalStorage 存的是字符串,需 parseInt 且缺省取 0;(2) Unity 按 tag(FindGameObjectsWithTag)批量销毁,Laya 无 tag 系统,改为把 tile/column/border/score 分别挂到专用容器节点下整容器 destroyChildren,语义等价但实现不同;(3) Application.Quit 在浏览器/小游戏无效,做平台分支空实现;(4) OnApplicationQuit 的销毁清理在 Web 无生命周期对应,可省略(页面卸载即释放);(5) 源码同时存在 timer 与 Timer 两个字段,Timer 未被使用,移植时保留注释说明、不映射;(6) transitionAnimation 激活后由 Animator 驱动并回调 StartTheGame/Replay/BackToMainMenu,Laya 用补间动画+完成回调复刻,回调指向哪一个由 Vars.currentMenu(0/1/2)决定,该路由值在 core 卡已可测。",
+      "state": "queued"
+    },
+    {
+      "id": "MenuTransitionAnimation-core",
+      "what": "全屏过渡黑幕的帧驱动淡入淡出状态机:Update 内 timer 累加 deltaTime,每满 0.01s 步进一次(timer 归零而非减 0.01),up 阶段 color+=0.05 至 >=1 时翻转并按 Vars.currentMenu 分发 ChangeMenu;down 阶段 color-=0.05 至 <=0 时复位 up 并 SetActive(false);每步把 alpha 写入 Image.color;OnEnable 时 Time.timeScale=1(解除暂停)。",
+      "codeType": "C",
+      "lane": "auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L2",
+        "L3"
+      ],
+      "observeFields": [
+        "color",
+        "timer",
+        "up",
+        "transitionImage.color.a",
+        "gameObject.activeSelf",
+        "static:UnityEngine.Time.timeScale"
+      ],
+      "publicApi": [
+        "MenuTransitionAnimation.onEnable(): void",
+        "MenuTransitionAnimation.onStart(): void",
+        "MenuTransitionAnimation.onUpdate(): void"
+      ],
+      "dependsOn": [
+        "Vars",
+        "Menus-core"
+      ],
+      "sourceFile": "MenuTransitionAnimation.cs",
+      "output": "src/ColorBlocks/MenuTransitionAnimation.ts",
+      "criteria": [
+        "120 帧逐帧对比 color/timer/up/alpha 全部在 epsilon=1e-4 内一致(determinism: fixedDelta=0.0166667)",
+        "在 fixedDelta=0.0166667 下每帧都触发一次步进(deltaTime>0.01 ⇒ 帧率依赖语义被原样复刻):第 20 个步进帧 color>=1 且 up 翻转为 false",
+        "淡出结束帧 color<=0、up 复位 true、gameObject.activeSelf 变 false,且之后不再有状态变化",
+        "启用当帧 Time.timeScale==1(Laya 端 Laya.timer.scale==1)",
+        "L3:Laya demo 场景中 Vars.currentMenu=0/1/2 三种值各跑一轮,峰值帧分别调用 Menus.BackToMainMenu/StartTheGame/Replay 恰一次"
+      ],
+      "notes": "拆分理由:本类=可全自动逐帧比对的淡入淡出数值状态机(core)+ Canvas Image 全屏黑幕视觉与真实换菜单流程(ui),按拆卡规则分两张,共用 src/MenuTransitionAnimation.ts。动态挂载影响:(1) transitionImage 来自 Start 的 GetComponent<Image>(),非序列化注入,但探针动态挂载时宿主节点默认无 Image —— 采集前必须 AddComponent<Image>(batchmode 可用),否则第 40 行每步进帧 NPE;(2) ChangeMenu 经 GameObject.Find(\"GameManager\").GetComponent<Menus>() 分发,batchmode 下无该对象会在峰值帧(约第 20 步进)抛 NPE —— auto 采集场景必须先置 static:Vars.currentMenu=-1(0/1/2 之外)使 ChangeMenu 为 no-op,分发正确性留给 L3(Laya demo 自建场景无注入空引用问题)与 -ui 卡 L4。Laya 语义差异:(a) Time.deltaTime 为秒、Laya.timer.delta 为毫秒,须 /1000;(b) Time.timeScale=1 → Laya.timer.scale=1;(c) SetActive(false) → this.owner.active=false,注意 Laya onDisable 后 onUpdate 停跑与 Unity 一致但再次激活会重走 onEnable(timeScale 重置语义要保留);(d) 浮点精度:C# float(32位)累加 0.05f 与 TS double 累加 0.05 在 >=1 / <=0 阈值附近可能差 ±1 步进帧(淡出末尾残差 ~1e-7 时尤甚),TS 端每次累加后用 Math.fround 镜像 float32 以保证逐帧一致;(e) timer 满 0.01 后归零(丢弃溢出量)而非减 0.01,这个帧率依赖的原始 quirk 必须原样保留,不要『优化』成补偿式计时;(f) Update 中先翻转 up 再调 ChangeMenu 的顺序保持一致(Unity 端若 ChangeMenu 抛异常该帧第 40 行不执行,Laya 复刻不依赖此异常语义,auto 场景已用 currentMenu=-1 规避)。",
+      "expected": "Unity/Laya 双端 120 帧 capture:alpha 0→1(20 步进帧)→回 0(约 20–21 步进帧)→节点失活,逐帧数值一致;启用帧 timeScale==1。",
+      "state": "running",
+      "progress": "L0+L2 pass(真实双端运行时60帧 alignShift=0 逐帧对齐);L3 pending-集成"
+    },
+    {
+      "id": "MenuTransitionAnimation-ui",
+      "what": "过渡黑幕的视觉与真实换菜单流程:全屏黑色 Image 平滑淡入至全黑时切换目标菜单(currentMenu 0→主菜单 / 1→开局 / 2→重开),再淡出并隐藏自身;由暂停态进入过渡时游戏恢复(timeScale=1)。",
+      "codeType": "F",
+      "lane": "human",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [
+        "transitionImage.color.a",
+        "static:Vars.currentMenu"
+      ],
+      "publicApi": [
+        "MenuTransitionAnimation.onEnable(): void",
+        "MenuTransitionAnimation.onUpdate(): void"
+      ],
+      "dependsOn": [
+        "Vars",
+        "Menus-core"
+      ],
+      "sourceFile": "MenuTransitionAnimation.cs",
+      "output": "src/ColorBlocks/MenuTransitionAnimation.ts",
+      "reproSteps": "1) Laya demo 启动至主菜单,点击开始游戏(Menus 置 Vars.currentMenu=1 并激活过渡节点);2) 观察全屏黑幕约 1/3 秒淡入,全黑瞬间界面已切换为游戏局内;3) 观察黑幕约 1/3 秒淡出后完全消失(节点隐藏,不再拦截点击);4) 局内触发重开(currentMenu=2)重复观察,确认全黑时棋盘已重置;5) 局内返回主菜单(currentMenu=0)重复观察,确认全黑时回到主菜单;6) 暂停游戏后触发任一过渡,确认过渡开始即恢复运行(timeScale=1,动画不冻结)。",
+      "expected": "黑幕始终覆盖全屏且层级在所有菜单 UI 之上;淡入淡出平滑无闪烁/突变;菜单切换发生在恰好全黑那一刻(玩家看不到切换瞬间);淡出结束黑幕彻底消失且不影响后续交互;从暂停态进入过渡时动画正常播放、游戏恢复。",
+      "criteria": [
+        "三种 currentMenu(0/1/2)各自切到正确目标菜单,且切换时机在全黑帧",
+        "黑幕覆盖与退场完整性:全屏覆盖、zOrder 在所有菜单之上无露边/闪烁;淡出完成后节点隐藏且不拦截点击",
+        "淡入+淡出全程平滑,总时长与 Unity 原版目测一致(60fps 下各约 0.33s)",
+        "暂停状态下触发过渡,timeScale 恢复 1,过渡动画不冻结"
+      ],
+      "notes": "进 human 的原因:全屏黑幕的视觉平滑度、层级覆盖与『恰在全黑帧换菜单』属感知项(L4);且换菜单依赖 Menus 的 Inspector 注入 UI 引用(批模式动态挂载下为 null),Unity 侧无法 auto 观测真实换菜单效果。背后的数值(alpha 曲线、currentMenu 分发、timeScale)已由 -core 卡全自动覆盖,本卡只签收视觉与端到端流程。Laya 侧注意:黑幕 Image 需自建为全屏、黑色、置顶 zOrder 的 UI 节点(Unity 场景里该配置在预制体上,移植时要在 demo 场景手工还原)。",
+      "state": "queued"
+    },
+    {
+      "id": "NearbyTilesWithSameColor-core",
+      "what": "消除核心链:点击入口(OnMouseDown 语义)→ 四邻同色检测(CheckNearbyTiles,±1 格点查询)→ 级联销毁(OnDestroy 内 combo++ / numberOfTiles-- / 递归 CheckNearbyTiles)→ 延迟 0.25s 的瞬时下落(MoveTileDown→Move 的 while 逐格下移)→ combo² 计分、canDestoryTiles 解锁、按 mode 写最高分(bestScoreStandard/bestScoreTime)。",
+      "codeType": "B",
+      "lane": "auto",
+      "judge": "short-window",
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "observeFields": [
+        "static:Vars.score",
+        "static:Vars.combo",
+        "static:Vars.numberOfTiles",
+        "static:Vars.canDestoryTiles",
+        "transform.position.y",
+        "isTileActive"
+      ],
+      "publicApi": [
+        "CheckNearbyTiles(): void",
+        "MoveTileDown(): void",
+        "onMouseDown(): void  // 对应 Unity OnMouseDown,Laya 侧暴露为可显式调用的点击入口",
+        "onDestroy(): void  // 对应 Unity OnDestroy:Vars.restart==1 守卫 → combo++ / numberOfTiles-- / 滑条推进 / 递归 CheckNearbyTiles"
+      ],
+      "dependsOn": [
+        "Vars",
+        "TileColor-core",
+        "AddNewTiles-core",
+        "ArrangeColumns",
+        "Score-core"
+      ],
+      "sourceFile": "NearbyTilesWithSameColor.cs",
+      "output": "src/ColorBlocks/NearbyTilesWithSameColor.ts",
+      "notes": "拆分理由:该类是消除玩法心脏,数值状态(score/combo/numberOfTiles/canDestoryTiles/位置)全部 auto 可测;音效/粒子/UI 视觉拆到 -interaction 卡。采集驱动:OnMouseDown 是输入回调,auto 链路用探针 invoke 显式调用 OnMouseDown() 或 CheckNearbyTiles()+MoveTileDown(),不依赖真实鼠标;Input.mousePosition 只喂给 Score.ShowScore 的飘字位置,不影响核心数值。动态挂载影响:本类无 Inspector 注入字段,但 Start() 的 GameObject.Find(\"ExplosionSound\")、Move() 中 combo>0 时无空判的 GameObject.Find(\"ScoreText\").GetComponent<Text>()、OnMouseDown 的 GameObject.Find(\"GameManager\") 在采集场景缺失会 NPE 直接打断计分路径——采集 harness 必须创建同名桩对象(ScoreText 需带 Text 组件;LevelIndicatorSlider 源码有判空可省)。Laya 语义差异:1) Physics2D.OverlapCircle(±1, radius=0, layerMask=1) 实为格点存在性查询,Laya 用网格 Map(取整坐标→tile)替代,禁用物理引擎;注意 Unity 依赖 autoSyncTransforms 使 Move 的 while 循环每步立即看到新位置,Laya 网格须每步同步更新占位;bottomCollider 以名字跳过、同时作为下落地板,网格实现要保留底边界。2) Unity Destroy 延迟到帧末才触发 OnDestroy 级联,Laya destroy 是立即的——最终 score/combo/numberOfTiles 与销毁顺序无关,但逐帧中间态必然错位,故 judge 预写死为 short-window(终审修订,不发 per-frame 等 L2 失败后临场降级):比对窗 = 点击帧之前严格逐帧 + Invoke(Move) 落定后(约第 15 帧起)N 帧稳态窗口,比对 score/combo/numberOfTiles/canDestoryTiles/position.y 稳态值;销毁级联中间帧明确排除在比对窗外,窗口定义写入 compare-config。3) Invoke(\"Move\",0.25f)→Laya.timer.once(250),fixedDelta=0.0166667 下约第 15 帧,两端须同帧触发。4) OnDestroy 有 Vars.restart==1 守卫(重开局不计 combo),Laya 销毁钩子须保留同守卫;且 Unity 场景卸载也触发 OnDestroy,Laya 对应清场路径要走同一守卫。5) PlayerPrefs.GetInt/SetInt(bestScoreStandard/bestScoreTime)→localStorage,缺省值 0,读出须 parseInt。6) combo*combo 为 int 乘法,TS 数值安全。7) TileColor.Start 用 Random.Range 着色,L2/L3 对比前一律由 harness 首帧后显式覆写各 tile 的 tileColor 固定颜色布局(跨引擎 RNG 序列不可对齐,不采用 seed 方案)。L1 可单测:combo² 累加、最高分按 mode 分键比较。L3:点击链串起 AddNewTiles(mode==1)/ArrangeColumns/Score,作为集成场景跑通。",
+      "state": "running",
+      "progress": "L0+L1 pass;L3集成他证pass;demo端到端泛洪+列压缩后再点击验证(修了列容器坐标bug)"
+    },
+    {
+      "id": "NearbyTilesWithSameColor-interaction",
+      "what": "交互与视听壳:真实鼠标点击命中 tile(碰撞热区)、ExplosionSound 爆炸音效播放(isPlaying 防叠播)、explosion 粒子脱离父节点并以 TileColor.color 着色播放、ScoreText 文本刷新视觉、LevelIndicatorSlider 进度视觉推进、pause==1 时点击无响应。",
+      "codeType": "F",
+      "lane": "human",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [
+        "tileExplosion.isPlaying"
+      ],
+      "publicApi": [
+        "onMouseDown(): void  // 真实指针事件绑定路径"
+      ],
+      "dependsOn": [
+        "Vars",
+        "TileColor-core",
+        "Score-core"
+      ],
+      "sourceFile": "NearbyTilesWithSameColor.cs",
+      "output": "src/ColorBlocks/NearbyTilesWithSameColor.ts",
+      "reproSteps": "1) 启动游戏进入标准模式(mode=0),等棋盘生成完毕。2) 点击一个有同色相邻块的方块。3) 观察粒子、声音、SCORE 文本与关卡滑条。4) 暂停(pause=1)后再点击任意方块。5) 点击一个四邻无同色的孤立方块。6) 切到时间模式(mode=1)重复步骤 2。",
+      "expected": "步骤2-3:被消除的每个方块处播放与该方块颜色一致的粒子爆炸,爆炸音效播放且连锁消除时不叠音(单实例),SCORE 文本在落定后更新为新分值,滑条按剩余方块数前进,点击位置出现得分飘字(Score 卡覆盖具体样式);步骤4:暂停中点击完全无反应(无声音/无粒子/无消除);步骤5:孤立方块不被消除、无音效粒子;步骤6:时间模式下消除后顶部补入新行(AddNewTiles 卡覆盖),其余视听表现同标准模式。",
+      "criteria": [
+        "点击热区与方块视觉边界一致,无错位命中",
+        "消除视听反馈:粒子颜色与被消方块一致、脱离父节点后完整播完;爆炸音效可闻且连锁时不叠播",
+        "UI 数值视觉同步:SCORE 文本与探针读到的 Vars.score 一致(数值正确性由 -core 卡保证,此处只验视觉同步);滑条推进量 = 本次消除的方块数",
+        "pause==1 时点击零响应"
+      ],
+      "notes": "拆分理由:OnMouseDown 真实命中、AudioSource 发声、ParticleSystem 视觉、Text/Slider 视觉均属 L4 人工项(verify-matrix F 行)。动态挂载影响:tileExplosion 由 GameObject.Find 运行时获取而非 Inspector 注入,但采集场景无音频对象,故发声只能人工验;tileExplosion.isPlaying 仅作真机半自动参考读数。Laya 注意:OnMouseDown 依赖 Collider2D 热区,Laya 改用节点 mouseDown 事件并确保 hitArea 与精灵尺寸一致;粒子 expl.transform.parent=null 的脱父+变色语义,Laya 用 removeSelf 后挂到场景根并改粒子 startColor;音效防叠播用单一 SoundChannel 判 isStopped 等价实现。",
+      "state": "queued"
+    },
+    {
+      "id": "PlayButtonOptions-core",
+      "what": "Play 按钮展开/收起状态机的纯数值核心:onPlayClick() 切换 start 布尔;Update 中 start=true 时 scale 每帧 +0.07(条件 scale<1f,故最终停在 ~1.05,不截断),start=false 时每帧 -0.07 直至 ≤0;playClose() 立即重置 start=false、scale=0。scale 同步驱动两根装饰线 alpha 与两个按钮 localScale。",
+      "codeType": "C",
+      "lane": "semi-auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L2",
+        "L3"
+      ],
+      "observeFields": [
+        "start",
+        "scale"
+      ],
+      "publicApi": [
+        "onPlayClick(): void",
+        "playClose(): void"
+      ],
+      "dependsOn": [],
+      "sourceFile": "PlayButtonOptions.cs",
+      "output": "src/ColorBlocks/PlayButtonOptions.ts",
+      "reproSteps": "Laya demo 加载主菜单场景,单次连续 capture 120 帧(fixedDelta=0.0166667)覆盖全序列:帧0 invoke onPlayClick()(展开,≈15 帧到顶 1.05)→ 静置至帧40 → invoke onPlayClick()(收起,≈15 帧落底,验证 start 纯切换回 false)→ 静置至帧80 → invoke playClose() → 静置至帧120。自动脚本将 Laya 采集曲线与按源码语义生成的解析真值曲线(float32 累加 ±0.07,Math.fround 镜像)逐帧比对(epsilon=1e-4),人复核展开/收起首尾帧及按钮显隐时机。",
+      "expected": "首次 onPlayClick 后 start=true,scale 序列为 0.07,0.14,…,0.98,1.05(第15帧后停增,保留 1.05 不钳位);再次 onPlayClick 后 start=false,scale 每帧 -0.07 回落,降至 ≤0 后两按钮隐藏;playClose() 当帧 start=false、scale=0、按钮隐藏。",
+      "criteria": [
+        "展开段(首次 onPlayClick,start 置 true)scale 逐帧 +0.07,终值 ≈1.05(±1e-4)后不再变化——禁止在 Laya 侧'好心'钳位到 1.0",
+        "收起段(再次 onPlayClick,验证 start 纯切换回 false)scale 逐帧 -0.07,scale≤0 后 standard/time 两按钮 active=false",
+        "playClose() 立即(不经过渐变)置 scale=0、start=false 并隐藏两按钮",
+        "L2 逐帧比对 verdict=pass(单次连续 120 帧,fixedDelta=0.0166667,真值=float32 解析曲线)"
+      ],
+      "notes": "拆分理由:机械分类 F,但该类的核心是 Update 驱动的 start/scale 帧状态机(C 类可逐帧自动比对),视觉/音频壳另立 -ui 卡。动态挂载影响:standard/time/leftLine/rightLine 为 Inspector 注入,batchmode 下全为 null,Start() 第一行即 NPE,onPlayClick 里 buttonClick(GameObject.Find 取得)也为 null——Unity 侧真值无法实采,故 lane 降为 semi-auto:L2 真值改用按源码语义生成的解析曲线(Laya 侧自动采集比对 + 人确认),observeFields 只取不依赖注入引用的 start/scale。终审修订:采集长度统一为单次连续 120 帧(原 20+20+2 帧与 L2 判据 120 帧自相矛盾)。Laya 语义注意:1) 增量是『每帧 +0.07』而非 deltaTime 制,动画时长随帧率变,Laya 必须挂 onUpdate 每帧等量累加并锁 60fps;2) C# float(float32) 累加 vs JS double 有微小漂移,建议每步 Math.fround 包裹以贴近 0.98/1.05 序列(1e-4 容差内可吸收);3) scale 无上钳位(终值 1.05)与下越界(可短暂为负)均须忠实复刻;4) Unity SetActive ↔ Laya node.active;start=true 期间每帧重复 SetActive(true) 是幂等的,可保留。",
+      "state": "running",
+      "progress": "L0 pass;L2 Unity侧采不到(注入字段NPE早于scale更新)→运行时验证归L3集成"
+    },
+    {
+      "id": "PlayButtonOptions-ui",
+      "what": "交互/视觉/音频壳:点击 Play 时播放 ButtonClickSound 音效;Standard/Time 两按钮以 scale 渐显放大(localScale 0→1.05)并显隐;leftLine/rightLine 两条装饰线 Image alpha 随 scale 同步渐变(Color(1,1,1,scale));playClose 时整组立即消失。",
+      "codeType": "F",
+      "lane": "human",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [
+        "leftLineImage.color",
+        "storyRect.localScale"
+      ],
+      "publicApi": [
+        "onPlayClick(): void",
+        "playClose(): void"
+      ],
+      "dependsOn": [],
+      "sourceFile": "PlayButtonOptions.cs",
+      "output": "src/ColorBlocks/PlayButtonOptions.ts",
+      "reproSteps": "并排打开 Unity 原版与 Laya 版主菜单 → 1) 点击 Play 按钮:听到一次按钮音效,Standard/Time 按钮与左右装饰线在约 0.25s(60fps×15帧)内同步淡入放大;2) 再次点击 Play:再响一次音效,整组在约 15 帧内淡出缩小至消失;3) 展开状态下触发 playClose:经实查 Game.unity,playClose 未绑定到任何按钮 onClick(死接口;场景中仅 Play 按钮绑定 onPlayClick,Standard/Time 按钮绑定 StandardMode/TimeMode+onPlayClick),故本步改用调试入口 invoke playClose():整组无渐变立即消失;4) 对照终态:按钮停留尺寸略大于设计原始尺寸(1.05 倍)且线条全亮。",
+      "expected": "音效每次点击都触发(展开与收起均响);淡入淡出节奏、按钮缩放与线条 alpha 三者完全同步,终态按钮为 1.05 倍尺寸;playClose 是瞬时隐藏而非反向动画;两端观感一致。",
+      "criteria": [
+        "每次点击 Play 均播放一次 ButtonClickSound(收起时也响)",
+        "Standard/Time 按钮缩放动画与左右线 alpha 渐变逐帧同步,节奏与 Unity 端肉眼无差",
+        "终态怪癖保真:按钮停留 1.05 倍尺寸(不被'修正'回 1.0);alpha 瞬时值可 >1(scale=1.05),Laya 显示端钳位到 1 即可,观感为全不透明",
+        "playClose(调试入口)立即隐藏整组、无残留帧/闪烁,且收起完成后两按钮 active=false 不可再被点中"
+      ],
+      "notes": "动态挂载影响:本卡全部观测对象(Button/GameObject/Image/RectTransform 注入引用 + GameObject.Find 的 AudioSource)在 batchmode 下为 null,无任何 auto 观测点,纯 L4 人验;observeFields 仅作为人工核对的源码参照(注入依赖,不可自动采集)。场景接线事实(终审实查 Game.unity):playClose 无任何 onClick 绑定(死接口),onPlayClick 共 3 处绑定——Play 按钮单独绑定,Standard/Time 按钮各自在 StandardMode/TimeMode 之外同时绑定 onPlayClick(点选模式即收起按钮组);Laya 复刻保留 playClose 公开方法但默认不接线,人工验证走调试入口。Laya 侧注意:UnityEngine.UI.Image.color ↔ Laya UIComponent 的 alpha/color(Unity 此处 RGB 恒为 1,只动 alpha,Laya 用 sprite.alpha 即可);RectTransform.localScale ↔ scaleX/scaleY(注意锚点/pivot 居中,否则放大方向不一致);AudioSource.Play ↔ Laya.SoundManager.playSound,资源由场景引用而非按名 Find;音效在 Start 中按名查找 'ButtonClickSound',Laya 场景需保证等价节点/资源存在。",
+      "state": "queued"
+    },
+    {
+      "id": "Score-core",
+      "what": "Score 核心状态逻辑:ShowScore(x,y) 缓存点击屏幕坐标到私有字段 x/y,并以 0.1s 延迟(Invoke)触发生成流程;生成前以 Vars.combo==0 守卫(为 0 则不生成);显示串公式 = \"+\" + Vars.combo * Vars.combo(整数乘法),且本类不重置 combo(源码 line 23 的 Vars.combo=0 已被注释)。",
+      "codeType": "B",
+      "lane": "auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [
+        "x",
+        "y",
+        "static:Vars.combo"
+      ],
+      "publicApi": [
+        "ShowScore(x: number, y: number): void",
+        "static scoreText(combo: number): string  // 返回 \"+\" + combo*combo;InstantiateScoreGameObject 内部调用,score-ui 卡复用为文本契约"
+      ],
+      "dependsOn": [
+        "Vars"
+      ],
+      "sourceFile": "Score.cs",
+      "output": "src/ColorBlocks/Score.ts",
+      "criteria": [
+        "L1:invoke ShowScore(160,240) 后字段 x==160、y==240(epsilon=1e-4)",
+        "L2:连续采帧期间 x/y 保持不变;static:Vars.combo 在延迟触发前后均不被本类修改(line 23 注释掉的重置不得『顺手恢复』)",
+        "L1:对 combo∈{1,2,3,5} 断言 Score.scoreText(combo) === \"+\" + combo*combo(显示串纯函数真值比对)"
+      ],
+      "notes": "拆分理由:本类同时含可计算的纯逻辑(坐标缓存、combo 守卫、combo² 显示串、0.1s 延迟)与视觉壳(实例化 ScoreTxt 预制体 + TextMesh 显示),按规则拆 -core/-ui 两卡共用 src/Score.ts。跨卡边界(终审补,防双重计分):分数累加 Vars.score += combo*combo 唯一归属 NearbyTilesWithSameColor-core(NearbyTilesWithSameColor.cs:65),Score 类只读不写 score/combo——combo² 在 Score.cs 中仅出现于 line 22 的文本拼串,移植者严禁在 Score.ts 里实现加分。动态挂载影响:本类无 Inspector 序列化注入字段(好消息),但 InstantiateScoreGameObject 依赖 Camera.main 与 Resources.Load 预制体,且生成物 scoreTxt 是局部变量、不是字段,无法进 observeFields——故生成结果全部划入 -ui 人工卡;auto 侧采集时建议置 Vars.combo=0 走守卫早退路径(或由探针预建相机),避免 batchmode 下 Camera.main 空引用。Laya 语义差异:Invoke(\"...\",0.1f) → Laya.timer.once(100, this, ...),Unity Invoke 受 Time.timeScale 缩放,Laya 对应 timer.scale,需对齐;注意 C# 运算优先级 \"+\" + Vars.combo * Vars.combo 等价于 \"+\" + (combo*combo)(乘法先算),TS 写 `\"+\" + combo * combo` 同优先级、结果一致,但建议显式加括号防误改;combo² 为 int 乘法,JS number 在安全整数范围内无差异。竞态语义必须保留:延迟 0.1s 后才读 Vars.combo,期间 NearbyTilesWithSameColor(line 64-67)可能把 combo 清零导致不显示——这是原版既有行为,不许『修复』。探针入口:invoke ShowScore(160,240)。",
+      "state": "running",
+      "progress": "L0+L1 pass(l0-failed已修:null→undefined+setTag契约);L2 pending-runtime"
+    },
+    {
+      "id": "Score-ui",
+      "what": "Score 视觉壳:延迟触发时把屏幕坐标经 Camera.main.ScreenToWorldPoint(x,y,9) 换算为世界坐标,从 Resources 实例化 ScoreTxt 预制体置于该点,tag 设为 \"score\"(供 Menus.cs:143 FindGameObjectsWithTag(\"score\") 清场),TextMesh 文本显示 \"+\" + combo²。",
+      "codeType": "E2",
+      "lane": "human",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [
+        "static:Vars.combo"
+      ],
+      "publicApi": [],
+      "dependsOn": [
+        "Vars"
+      ],
+      "sourceFile": "Score.cs",
+      "output": "src/ColorBlocks/Score.ts",
+      "reproSteps": "1) 分别启动 Unity 原版与 Laya 移植版,进入对局;2) 点击可消除的同色块组形成连锁,数清本次点击连锁销毁的方块数 N(Vars.combo 即等于 N;也可从调试面板读 Vars.combo),记下最后一次点击位置,期望文本为 +N²;3) 观察点击后约 0.1 秒在点击位置出现的浮动加分文本;4) 再做一次无连击场景(combo 为 0 时,例如点击孤立无匹配的块后等待),确认不出现加分文本;5) 点返回菜单/重开,确认浮动文本被清理无残留(依赖 tag \"score\" 等效机制)。",
+      "expected": "点击消除后约 0.1s,在点击屏幕位置对应的游戏世界落点出现 \"+N²\" 文本(N=本次连锁销毁方块数,如 N=3 → \"+9\");combo==0 时不出现任何文本;重开局后无残留加分文本;字体大小/位置观感与 Unity 原版一致。",
+      "criteria": [
+        "文本内容为 \"+\" 拼接 combo²(与 score-core 的 scoreText 纯函数一致,N 可由数块数或调试面板取得),且出现时机约 0.1s 延迟、肉眼节奏与原版一致",
+        "落点与点击屏幕位置对应,两端视觉位置偏差不超过一个方块尺寸",
+        "combo==0 守卫生效:无文本生成",
+        "返回菜单/重开后浮动文本全部清除(Laya 侧 tag \"score\" 的等效清理契约成立)"
+      ],
+      "notes": "进 human 的原因:① 生成物 scoreTxt 是局部变量,无字段可观测;② batchmode 动态挂载下 Camera.main 不可靠,ScreenToWorldPoint 结果无法 auto 采集;③ TextMesh 浮动文本属感知渲染(L4)。Laya 注意:ScreenToWorldPoint(x,y,9) 依赖主相机投影深度 z=9,Laya 2D 实现若直接用舞台/点击坐标摆放文本,需人工核对两端落点观感一致;TextMesh → Laya.Text 或位图字体,字号缩放需对照;tag \"score\" 在 Laya 无原生 tag,需用命名前缀/分组数组等等效机制,且必须与 Menus 移植卡的清场逻辑约定同一机制(跨卡契约);ScoreTxt 预制体自身若带上浮/消失动画脚本,属另一资源的行为,不在本卡范围但验收时一并观感对照。文本契约复用 score-core 的 static scoreText(combo)。",
+      "state": "queued",
+      "progress": "E2 human;飘分视觉已部分实现(Tween上浮淡出自毁);落点/字体观感待原版对照"
+    },
+    {
+      "id": "Sound",
+      "what": "Sound 持久化单例壳:Awake 时 DontDestroyOnLoad(this) 使音效根对象跨场景存活,并用 FindObjectsOfType 计数去重 —— 若已存在同类实例则销毁自身 gameObject,保证全局唯一一个音效根(其下挂 ButtonClickSound/ExplosionSound/GameOverSound/LevelClearSound 等 AudioSource 子节点,供其它脚本按名字查找播放)。",
+      "codeType": "F",
+      "lane": "semi-auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "observeFields": [
+        "gameObject.scene.name",
+        "gameObject.activeInHierarchy"
+      ],
+      "publicApi": [
+        "class Sound extends Laya.Script",
+        "onAwake(): void"
+      ],
+      "dependsOn": [],
+      "sourceFile": "Sound.cs",
+      "output": "src/ColorBlocks/Sound.ts",
+      "reproSteps": "1) 启动 Laya demo 入口(菜单)场景(与 Unity 原版同为单场景结构:菜单↔对局是同场景 UI 面板显隐切换),确认场景树中存在挂载 Sound 脚本的音效根节点,其子节点名为 ButtonClickSound/ExplosionSound/GameOverSound/LevelClearSound;2) 去重路径合成触发:在调试控制台/L3 脚本中手动再实例化一个挂 Sound 脚本的根节点(Laya 侧 stage.addChild 第二个同脚本节点),断言次帧新节点被销毁、首实例存活且实例计数==1;3) 菜单↔对局 UI 面板往返切换 2 次(含 Replay/BackToMainMenu 触发 ClearTheScene),每次切换后点击任一按钮触发按钮音效、消除一组同色方块触发爆炸音效,确认首实例仍存活、子节点仍按名可查;4) 在调试面板/控制台打印 stage 下 Sound 实例计数,全程==1。若 Laya demo 实际采用 Scene.open 多场景结构,额外补一步真实场景切换用例并在 notes 注明与 Unity 原版单场景结构的差异。",
+      "expected": "全程任意时刻 Sound 实例数恒为 1(合成注入的重复实例被立即销毁,首个实例存活);UI 面板切换与清场后音效子节点仍可按原名字查找到并正常播放;无叠音/双重播放,无查找失败报错。",
+      "criteria": [
+        "任意帧 Sound 实例计数 == 1;合成注入第二实例后次帧新节点已销毁、首实例存活(L3 场景脚本断言)",
+        "首实例经菜单↔对局 UI 往返切换 2 次(含 ClearTheScene)后仍存活且 activeInHierarchy == true",
+        "切换后 ButtonClickSound/ExplosionSound 等子节点按名字可查找且播放无报错",
+        "人耳确认无叠音(同一音效不重复双声)"
+      ],
+      "notes": "不拆卡:全类 12 行均为生命周期胶水(持久化+单例去重),无可剥离的纯算法 core,故单卡。codeType 终审改 B→F(音效根生命周期胶水,音频域):原 B 与 [L0,L2,L3,L4] 双重违反矩阵(B 行 L4 不适用、L1 必跑而全类无可单测纯值);F 行 L0✅/L2○/L3○/L4✅ 与本卡四层完全吻合,L1 为 — 也解释了缺 L1。lane:F 默认 human,因去重/持久化可由 L2/L3 脚本断言,有据上调 semi-auto,仅发声留 L4 人耳。源码事实(终审实查):全工程仅 Game.unity 一个场景、无任何 SceneManager.LoadScene 调用(Menus.cs 仅 import 未使用),菜单↔对局是同场景 UI 面板显隐切换,故原版运行期 Sound.cs:8-10 去重路径实际不可达(防御性代码)——验证用合成注入触发,『场景往返』表述改为『UI 面板往返切换』。动态挂载影响:Sound 无任何序列化注入字段,batchmode 动态挂载完全可用;但注意 DontDestroyOnLoad 要求对象为场景根节点,采集时须挂在根 GameObject 上,否则 scene.name 观测不到迁移。Unity 侧自动观测点是继承链 gameObject.scene.name(Awake 后变为 \"DontDestroyOnLoad\")与 activeInHierarchy,而 Laya 无 DontDestroyOnLoad 概念——对比时两端归一化为布尔 isPersistent(Laya 侧定义为「节点直挂 Laya.stage 持久根、未随 Scene.open 关闭」),纯数值逐帧硬比不成立。L2 采 2 帧(per-frame,一次性初始化),且 Unity 的 Destroy 为帧末延迟销毁、Laya 的 node.destroy() 为立即销毁 —— 去重时序第 1 帧可能两端不一致,以第 2 帧稳态为准。Laya 侧实现建议:static _instance 守卫 + onAwake 中重复则 this.owner.destroy(),音效根直挂 Laya.stage(若游戏场景用 Scene.open(closeOther=true) 打开,需确认 stage 直挂子节点不被关闭)。语义契约:Menus/PlayButtonOptions/NearbyTilesWithSameColor/AvailableMoves 均靠 GameObject.Find(按名字)定位本根下的音效节点,移植后子节点名字与可寻址性必须保持一致,否则那些卡的音效路径全部失效。",
+      "state": "running",
+      "progress": "L0 pass;L2/L3/L4 pending"
+    },
+    {
+      "id": "TileColor-core",
+      "what": "瓦片颜色核心逻辑:Start 时从 [0, Vars.color) 随机取 tileColor 整数索引(int 重载,上界排除),并按固定 5 档调色板映射出 color 值(0→(0.2,0.7,0.9)、1→(0.6,0.8,0)、2→(1,0.26,0.26)、3→(1,0.73,0.2)、其余→(0.6,0.4,0.8)),写入组件字段供 NearbyTilesWithSameColor / AvailableMoves 做同色判定。",
+      "codeType": "B",
+      "lane": "auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [
+        "tileColor",
+        "color.r",
+        "color.g",
+        "color.b",
+        "static:Vars.color"
+      ],
+      "publicApi": [
+        "tileColor: number",
+        "color: Laya.Color",
+        "onStart(): void",
+        "static colorForIndex(index: number): {r: number, g: number, b: number}  // 调色板纯映射,onStart 内部调用"
+      ],
+      "dependsOn": [
+        "Vars"
+      ],
+      "sourceFile": "TileColor.cs",
+      "output": "src/ColorBlocks/TileColor.ts",
+      "notes": "拆分理由:索引随机+调色板映射是纯数值契约(auto),SpriteRenderer 实际着色是视觉壳(L4),按规则拆 -core/-ui 两卡共用 src/TileColor.ts。RNG 语义差异:Unity Random.Range(int,int) 上界排除 → Laya 用 Math.floor(Math.random()*Vars.color);两端 RNG 序列不可逐帧对齐,auto 验证必须解耦随机。终审修订:onStart 第一行(TileColor.cs:11)即 Random.Range 覆写索引,无法经实例 API 钉死索引——故调色板映射抽为纯函数 colorForIndex(onStart 内部改为调用它),L1 枚举 index=0..4(含 else 分支)直接调该函数比对 r/g/b(epsilon=1e-4,Unity Color 与 Laya 均保持 0..1 浮点,不要换算 0..255),Unity 侧真值用源码字面常量(TileColor.cs:12-22)生成真值表;随机抽取本身只验区间不变量 0<=tileColor<static:Vars.color(多次 spawn 采样)。动态挂载影响:SpriteRenderer 是运行时 GetComponent 而非序列化注入字段,batchmode 动态挂 TileColor 时必须同时 AddComponent<SpriteRenderer>(),否则 Start 第23行 NPE;sprite 资源为 null 不影响 color 数值读取,故本卡可 auto。注意 Vars.color 默认 3(索引 3/4 分支仅当 AvailableMoves 升级把 Vars.color 提到 4/5 后可达),L2 采集前可经 invoke 设 Vars.color=5 覆盖全分支;一次性 Start 初始化按 per-frame 采 2 帧。Laya 侧 onStart 对应 Unity Start,均为首帧前单次执行,无协程/无 int 除法问题。",
+      "expected": "colorForIndex(0..4) 分别返回 (0.2,0.7,0.9)/(0.6,0.8,0)/(1,0.26,0.26)/(1,0.73,0.2)/(0.6,0.4,0.8)(epsilon 1e-4);随机路径下恒有 0<=tileColor<Vars.color。",
+      "criteria": [
+        "5 个索引分支经 colorForIndex(0..4) 输出的 r/g/b 与 Unity 源码字面常量真值表(TileColor.cs:12-22)逐项在 1e-4 内一致",
+        "随机生成的 tileColor 始终落在 [0, Vars.color) 整数区间",
+        "tsc 编译零错且 publicApi 签名齐全(含 colorForIndex)"
+      ],
+      "state": "running",
+      "progress": "L0+L1 pass;L2 pending-runtime"
+    },
+    {
+      "id": "TileColor-ui",
+      "what": "瓦片着色视觉壳:把映射出的 color 实际应用到瓦片精灵(Unity: SpriteRenderer.color 乘法 tint → Laya: 等效着色方案,如 Sprite ColorFilter / Image.color),玩家肉眼可见各色块且与同色消除判定一致。",
+      "codeType": "E2",
+      "lane": "human",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [
+        "color.r",
+        "color.g",
+        "color.b"
+      ],
+      "publicApi": [
+        "applyTint(): void"
+      ],
+      "dependsOn": [
+        "Vars"
+      ],
+      "sourceFile": "TileColor.cs",
+      "output": "src/ColorBlocks/TileColor.ts",
+      "notes": "与 TileColor-core 共用 src/TileColor.ts,排期在 -core 通过后执行。视觉壳仅 1 行(SpriteRenderer.color 赋值),但属感知渲染:Unity SpriteRenderer.color 是对白底 sprite 的乘法 tint,Laya 3.3 Sprite 无直接 color 属性,需用 ColorFilter(乘法矩阵)或 UI Image.color 等效实现 —— 实现方式不同但最终观感须一致,这正是必须人眼签收的原因。动态挂载影响:sprite 资源是 Inspector 注入,batchmode 下为 null,瓦片贴图观感无法 auto 截图比对基准,故 lane=human(若后续 laya.pixelRenderAuto 可用且能录 Unity 参考帧,可升 semi-auto)。色值本身(0..1 浮点)已在 -core 卡 auto 覆盖,本卡只验「数值→像素」最后一公里。",
+      "reproSteps": "1) 运行 Laya demo 场景,默认 Vars.color=3,生成 20x10 瓦片网格;2) 目视检查所有瓦片均已着色;3) 通过调试入口将 Vars.color 设为 5 并重新生成网格(或推进关卡触发 AvailableMoves 升档),确认出现 5 种颜色;4) 与 Unity 原版同屏/截图对照各色观感;5) 点击同色相邻块,确认消除分组与肉眼颜色分组一致。",
+      "expected": "瓦片呈现 5 档调色板:索引0≈青蓝(51,178,229)、1≈黄绿(153,204,0)、2≈红(255,66,66)、3≈橙黄(255,186,51)、4≈紫(153,102,204)(0..1 色值×255 换算);无未着色(纯白)瓦片;着色在瓦片出现当帧完成,无闪白;颜色观感与 Unity 原版一致。",
+      "criteria": [
+        "默认 Vars.color=3 时仅出现前 3 种颜色,无白块/错色块",
+        "Vars.color=5 时 5 种颜色齐全且与 Unity 参考观感一致(色相不混淆)",
+        "瓦片生成当帧即着色,无先白后染的闪烁",
+        "肉眼颜色分组与同色消除行为一致(不存在看着同色却不消的块)"
+      ],
+      "state": "queued"
+    },
+    {
+      "id": "TimeModeTimer-core",
+      "what": "时间模式倒计时核心:OnEnable 时 timer 重置为 61;每帧 timer -= deltaTime;显示值为 (int)timer(向零截断);timer<=0 时触发到期分支(清场+自隐藏)。本卡只验数值倒计时契约(timer 递减曲线与截断显示值)。",
+      "codeType": "C",
+      "lane": "auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L2",
+        "L3"
+      ],
+      "observeFields": [
+        "timer",
+        "timerText.text"
+      ],
+      "publicApi": [
+        "TimeModeTimer.timer: number",
+        "TimeModeTimer.gameOverMenu: Laya.Sprite",
+        "TimeModeTimer.onEnable(): void",
+        "TimeModeTimer.onUpdate(): void"
+      ],
+      "dependsOn": [
+        "Vars"
+      ],
+      "sourceFile": "TimeModeTimer.cs",
+      "output": "src/ColorBlocks/TimeModeTimer.ts",
+      "expected": "determinism(fixedDelta=0.0166667)下 120 帧:timer 从 61 严格按每帧 -0.0166667 递减(61→约 59.0),timerText.text 始终等于 String(Math.trunc(timer)),两端逐帧一致(epsilon=1e-4)。",
+      "notes": "拆分理由:类内混合「纯数值倒计时」(可全自动逐帧比对)与「到期 UI/接线壳」(依赖 Inspector 注入的 gameOverMenu,动态挂载下为 null,且为视觉呈现)→ 拆 -core 与 -ui 两卡共用 src/TimeModeTimer.ts。动态挂载影响:(1) gameOverMenu 为 null,timer<=0 分支在 Unity 采集端会 NPE,因此本卡只在 timer>0 区间采 120 帧(61 起步绝不触底,安全);(2) 第 14 行 timerText=GetComponent<Text>() 非注入字段,但探针宿主必须先动态 AddComponent<Text>() 再启用脚本,否则第 19 行 timerText.text 直接 NPE 导致整段采集失败;(3) 可用 invoke 显式调 OnEnable() 验证重置语义(timer 改小后再 enable 应回到 61)。Laya 语义差异:Unity Time.deltaTime 单位秒、Laya.timer.delta 单位毫秒,必须 /1000;C# (int) 强转是向零截断 → TS 必须用 Math.trunc 而非 Math.floor(timer 到期帧可为微负值,(int)(-0.01)=0 而 Math.floor(-0.01)=-1,floor 会闪现 \"-1\");同帧顺序必须保持「递减→刷显示→判到期」,即到期帧仍先写一次显示文本再走 game over。L3:Laya 端 demo 场景把 timer 调成 0.05 脚本化触发到期分支,验证场景无报错跑完且节点自隐藏(active=false)。 【打破依赖环】原与 Menus-core 互相依赖(Menus 启停计时器/计时器到点调 Menus 的 game-over):本卡先行复刻,对 Menus 的调用以回调注入(onTimeUp 回调参数)打破环;Menus-core 复刻时注入真实实现。",
+      "state": "running",
+      "progress": "L0+L1+L2 pass(L2:倒计时120帧alignShift=0);L3 pending-集成"
+    },
+    {
+      "id": "TimeModeTimer-ui",
+      "what": "倒计时到期的 game over 壳:调 Menus.ClearTheScene() 清场(tile/column/border/score 标签对象全销毁,源码连调两次,幂等)、激活 gameOverMenu、写入 \"YOUR SCORE: \"+Vars.score 与 \"BEST SCORE: \"+PlayerPrefs(bestScoreTime) 两段文本、最后自隐藏停止倒计时。",
+      "codeType": "F",
+      "lane": "human",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [
+        "static:Vars.score"
+      ],
+      "publicApi": [
+        "TimeModeTimer.gameOverMenu: Laya.Sprite",
+        "TimeModeTimer.onUpdate(): void"
+      ],
+      "dependsOn": [
+        "Menus-core",
+        "Vars"
+      ],
+      "sourceFile": "TimeModeTimer.cs",
+      "output": "src/ColorBlocks/TimeModeTimer.ts",
+      "reproSteps": "1) 启动 Laya demo,进入 Time Mode;2) 消除若干方块攒一点分数(让 Vars.score>0);3) 调试面板把 timer 改为 2(或等满 61 秒);4) 观察倒计时归零瞬间及之后的画面。另跑一次首次启动(无 bestScoreTime 存档)的场景。5) 重新进入 Time Mode,确认倒计时从 61 重新开始。",
+      "expected": "归零当帧:棋盘方块/列/边框/小分数飘字全部消失(两次 ClearTheScene 幂等执行无报错);Game Over 菜单弹出,Score 文本显示 \"YOUR SCORE: <当前分>\"、BestScore 文本显示 \"BEST SCORE: <LocalStorage 存档值,无存档为 0>\";倒计时文本节点隐藏且数字不再变化、不出现负数。",
+      "criteria": [
+        "归零当帧场景被清空(tile/column/border/score 四类对象全部移除),两次 ClearTheScene 调用幂等无报错,且 gameOverMenu 由隐藏变为显示",
+        "Score 子节点文本 == \"YOUR SCORE: \" + Vars.score(与实际得分一致),BestScore 子节点文本 == \"BEST SCORE: \" + LocalStorage 的 bestScoreTime(首次无存档时显示 0)",
+        "倒计时节点自身 active=false,文本停在最后值,全程未闪现 \"-1\"",
+        "重新进入 Time Mode(节点 re-enable)时倒计时从 61 重新开始"
+      ],
+      "notes": "进 human 的原因:gameOverMenu 为 Inspector 注入字段,batchmode 动态挂载下为 null,Unity 侧无法自动驱动该分支;且菜单弹出/文本呈现属 Canvas 视觉(L4)。但其背后数值(Vars.score、bestScoreTime)由其它卡 auto 覆盖,这里只人验呈现与接线。终审修订:补 L0(矩阵铁律全类型必跑,publicApi 的 gameOverMenu/onUpdate 签名经 tsc+签名对齐+ported-from 注释核对);ClearTheScene 双调取舍改为与判据一致——源码第 21 与 25 行重复调用 ClearTheScene(),其实现(Menus.cs:127)仅按 tag 销毁、幂等,移植保留两次调用以 1:1 保形(幂等无害),代码注释标注该怪癖,判据『二次清场无报错』与之配套(推翻早前『保留单次调用』建议,使判据有对象可验)。Laya 移植注意:PlayerPrefs.GetInt(\"bestScoreTime\") → Laya.LocalStorage.getItem 返回 string|null,需 parseInt 并以 0 兜底,键名保持 \"bestScoreTime\";GameObject.Find(\"GameManager\")/transform.Find(\"Score\") 的名字寻址要在 Laya 场景树用同名节点路径复刻;SetActive(false) 后 Update 停止 → Laya 对应 onUpdate 受 node.active 控制,语义一致。",
+      "state": "queued"
+    },
+    {
+      "id": "Vars",
+      "what": "全局游戏状态容器:12 个静态字段(菜单态/模式/暂停/网格行列/剩余砖数/可消除锁/连击/分数/等级/颜色数/重开标志)+ RestartVariables() 部分重置方法。全插件共享的唯一全局状态源。",
+      "codeType": "B",
+      "lane": "auto",
+      "judge": "per-frame",
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [
+        "static:Vars.currentMenu",
+        "static:Vars.mode",
+        "static:Vars.pause",
+        "static:Vars.numberOfRows",
+        "static:Vars.numberOfColumns",
+        "static:Vars.numberOfTiles",
+        "static:Vars.canDestoryTiles",
+        "static:Vars.combo",
+        "static:Vars.score",
+        "static:Vars.level",
+        "static:Vars.color",
+        "static:Vars.restart"
+      ],
+      "publicApi": [
+        "static currentMenu: number",
+        "static mode: number",
+        "static pause: number",
+        "static numberOfRows: number",
+        "static numberOfColumns: number",
+        "static numberOfTiles: number",
+        "static canDestoryTiles: boolean",
+        "static combo: number",
+        "static score: number",
+        "static level: number",
+        "static color: number",
+        "static restart: number",
+        "static RestartVariables(): void"
+      ],
+      "dependsOn": [],
+      "sourceFile": "Vars.cs",
+      "output": "src/ColorBlocks/Vars.ts",
+      "criteria": [
+        "初始默认值全等:currentMenu=0, mode=0, pause=0, numberOfRows=20, numberOfColumns=10, numberOfTiles=0, canDestoryTiles=true, combo=0, score=0, level=0, color=3, restart=0",
+        "探针改写字段(如 score=99, combo=5, mode=1, numberOfRows=7, numberOfTiles=42)后 invoke Vars.RestartVariables():pause/numberOfRows/numberOfColumns/canDestoryTiles/combo/score/level/color 八个字段回到默认值",
+        "RestartVariables() 后 currentMenu/mode/numberOfTiles/restart 必须保持调用前的值(mode 应仍为 1)—— 部分重置是契约,不是疏漏",
+        "采 2 帧,两帧间所有字段无自发突变(本类无 Update,状态只被外部改写)"
+      ],
+      "notes": "不拆分:纯静态全局状态容器,无 UI/交互/视觉壳,无任何序列化注入字段(public Sprite/GameObject 等),动态挂载约束完全不影响,12 个字段全部 auto 可观测,故单卡 auto。MonoBehaviour 只是 Unity 宿主形式,所有成员皆 static;Laya 侧建议移植为普通静态类(不必继承 Laya.Script,也无需挂到节点),但类名与字段名必须逐字保留 —— 特别是拼写错误的 canDestoryTiles(NearbyTilesWithSameColor.cs:22/23/62 原样引用),严禁\"修正\"为 canDestroyTiles,否则跨类引用与对照采集字段名全断。关键语义陷阱:RestartVariables() 只重置 8 个字段,故意不动 currentMenu/mode/numberOfTiles/restart —— Menus.cs:93/111 重开局流程依赖 mode 在重开后保留(决定标准/限时模式),移植时不可顺手全量重置。restart 是跨类握手标志(Menus 置 1、NearbyTilesWithSameColor.OnMouseDown 置 0),其时序语义在使用方卡验证,本卡只验值与默认。TS 侧全部用 number/boolean,本类无 int 除法、无字典序、无协程,无精度风险;combo*combo 加分等运算属使用方卡(NearbyTilesWithSameColor/Score)。Laya 无 Unity 编辑器 domain reload,静态字段在页面不刷新时跨局残留 —— 行为上与 Unity 运行时一致(Unity 运行中也不重置静态),但调试时勿误判。采集脚本:invoke Vars.RestartVariables() 作显式入口,序列 = 帧0 读默认 → 改写字段 → invoke → 采 2 帧逐字段精确比对(整型/bool,epsilon 实际为 0)。",
+      "expected": "Laya 端 Vars 静态字段默认值、RestartVariables() 的部分重置行为(重置 8 个、保留 4 个)与 Unity 端逐字段全等。",
+      "state": "running",
+      "progress": "L0+L1 pass;L2 pending-runtime"
+    }
+  ],
+  "phase3": {
+    "confirmedAt": "2026-06-12T03:20:35.933Z",
+    "by": "user(继续第三阶段)",
+    "decisions": [
+      "拆分与lane按剖析定稿",
+      "整数epsilon=0/浮点1e-4/白名单初始空",
+      "Menus-TimeModeTimer环以回调注入打破",
+      "Laya项目集成授权(只新增文件)",
+      "refMedia暂缺=软缺口,E2卡验收前补录屏"
+    ]
+  },
+  "integrationReview": {
+    "passedAt": "2026-06-16T11:23:39.920Z",
+    "result": "全15文件集成编译 exit 0;无环;依赖环已打破;无双重计分;无Unity语义残留;零error/warn"
+  },
+  "l2Breakthrough": {
+    "at": "2026-06-16T13:30:25.325Z",
+    "note": "L2 真实运行时双端采集链路打通:Laya 自建页面加载真实引擎headless+固定步长,Unity 探针driveMethod主动驱动;首闭环 MenuTransitionAnimation-core 60帧 pass"
+  },
+  "l2Summary": {
+    "done": [
+      "MenuTransitionAnimation-core(60帧)",
+      "TimeModeTimer-core(120帧)"
+    ],
+    "routedToL3": [
+      "PlayButtonOptions-core",
+      "DestroyParticle"
+    ],
+    "note": "L2双端真实运行时链路已打通并验证可复用(2个C类卡pass)。动态挂载约束:核心观测字段更新晚于注入字段NPE的卡(PlayButton/DestroyParticle)Unity侧L2采不到,归L3。B类卡L1已精确验证核心逻辑,L2增量并入L3集成。"
+  },
+  "l3Summary": {
+    "at": "2026-06-16T14:08:31.417Z",
+    "test": "消除主链跨模块协同",
+    "result": "9/9 断言 pass",
+    "covered": [
+      "NearbyTilesWithSameColor-core",
+      "Vars",
+      "TileColor-core",
+      "Score-core",
+      "ArrangeColumns",
+      "AvailableMoves-core",
+      "AddNewTiles-core",
+      "CreateTiles-core"
+    ],
+    "method": "引擎真实主循环(组件激活后 destroy 触发 onDestroy);消除即时事件不依赖帧率确定性",
+    "unityOracle": {
+      "combo": 3,
+      "numberOfTiles": 22,
+      "verdict": "三方一致(预期/Laya/真实Unity),L3核心消除联动他证成立",
+      "at": "2026-06-17T03:35:21.590Z"
+    }
+  },
+  "demoVerified": {
+    "at": "2026-06-17T07:04:04.580Z",
+    "url": "reports/demo/colorblock-demo.html (node reports/demo/serve-demo.cjs → http://localhost:8777)",
+    "coversPlayable": [
+      "点击消除",
+      "泛洪连锁",
+      "列压缩",
+      "下落",
+      "计分",
+      "飘分弹出消失",
+      "无可消步重开"
+    ],
+    "bugsFixedViaRealPlay": [
+      "searchRoot需覆盖GameManager(接线)",
+      "Score-ui飘分消失(ui填实)",
+      "列容器坐标系(真实移植bug,L1/L3他证未覆盖)"
+    ],
+    "note": "可玩demo端到端抓到3类问题,印证真实运行不可替代;逻辑层L0-L3+demo全部通过"
+  }
+}

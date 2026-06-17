@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>L3 集成测试:消除链路</title></head>
+<body>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.core.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.d3.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.webgl_2D.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.webgl_3D.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.ui2.js"></script>
+<script type="module">
+import { Vars } from './build/Vars.js';
+import { TileColor } from './build/TileColor.js';
+import { NearbyTilesWithSameColor } from './build/NearbyTilesWithSameColor.js';
+import { ArrangeColumns } from './build/ArrangeColumns.js';
+import { AvailableMoves } from './build/AvailableMoves.js';
+import { Score } from './build/Score.js';
+import { AddNewTiles } from './build/AddNewTiles.js';
+import { setTag, setLogicalPos, getLogicalPos } from './build/CreateTiles.js';
+
+const config = {
+  "resolution": { "designWidth": 1334, "designHeight": 750, "scaleMode": "fixedheight", "alignV": "top", "alignH": "left", "screenMode": "none", "backgroundColor": "#888888" },
+  "2D": { "FPS": 60, "isAntialias": true, "useRetinalCanvas": false, "isAlpha": false, "defaultFont": "Arial", "defaultFontSize": 20 },
+  "3D": { "enableDynamicBatch": true, "defaultPhysicsMemory": 16, "pixelRatio": 1, "enableMultiLight": true, "maxLightCount": 32, "lightClusterCount": { "x": 12, "y": 12, "z": 12 }, "maxMorphTargetCount": 32 },
+  "UI": { "alwaysIncludeDefaultSkin": true, "horizontalScrollBar": "internal/UI/ScrollBarH.lh", "verticalScrollBar": "internal/UI/ScrollBarV.lh", "popupMenu": "internal/UI/PopupMenu.lh", "tooltipsWidget": "internal/UI/Tooltips.lh", "defaultTooltipsShowDelay": 100, "defaultComboBoxVisibleItemCount": 20 },
+};
+try {
+  if (Laya.PlayerConfig) Object.assign(Laya.PlayerConfig, config);
+  if (Laya.Config) Object.assign(Laya.Config, config["2D"]);
+  if (Laya.Config3D) { Object.assign(Laya.Config3D, config["3D"]); const v3 = Laya.Config3D.lightClusterCount; if (v3) Laya.Config3D.lightClusterCount = new Laya.Vector3(v3.x, v3.y, v3.z); }
+  if (Laya.UIConfig2) Object.assign(Laya.UIConfig2, config["UI"]);
+  await Laya.init(750, 1334);
+
+  // 在真实 Laya 引擎里程序化搭建最小 gameplay 场景,跑消除主链,断言跨模块聚合状态
+  window.__runTest = async () => {
+    const log = [];
+    // 5×5 棋盘颜色布局:y=2 行 x=0,1,2 为颜色 0(横排 3 连通孤立块),其余颜色 1
+    // 点击 (1,2) 预期:泛洪消除 (0,2)(1,2)(2,2) 共 3 个 → combo=3 → score+=9 → numberOfTiles 25→22
+    const W = 5, H = 5;
+    const colorAt = (x, y) => (y === 2 && x <= 2) ? 0 : 1;
+
+    const root = Laya.stage;
+    NearbyTilesWithSameColor.searchRoot = root;
+    if ('searchRoot' in ArrangeColumns) ArrangeColumns.searchRoot = root;
+    if ('searchRoot' in AddNewTiles) AddNewTiles.searchRoot = root;
+
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    // === 诊断:让引擎主循环激活组件后,owner.destroy() 是否触发 onDestroy ===
+    {
+      const dt = new Laya.Sprite(); setLogicalPos(dt, 99, 99); setTag(dt, "tile");
+      dt.addComponent(TileColor).tileColor = 0;
+      dt.addComponent(NearbyTilesWithSameColor);
+      root.addChild(dt);
+      await wait(300);                               // 让引擎主循环跑若干帧,激活组件(onAwake/onEnable)
+      Vars.combo = 0; Vars.numberOfTiles = 1; Vars.restart = 0;
+      dt.destroy();
+      await wait(60);
+      log.push(`诊断 引擎激活后 destroy→onDestroy: combo→${Vars.combo}(1=触发,0=未触发)`);
+    }
+
+    // GameManager:挂 ArrangeColumns/Score/AvailableMoves + 持有 addNewTiles 纯类实例
+    const gm = new Laya.Sprite(); gm.name = "GameManager"; root.addChild(gm);
+    gm.addComponent(ArrangeColumns);
+    gm.addComponent(Score);
+    gm.addComponent(AvailableMoves);
+    gm.addNewTiles = new AddNewTiles();
+
+    // 地板:横贯全场的 bottomCollider,逻辑 y=-1
+    const floor = new Laya.Sprite(); floor.name = "bottomCollider"; setLogicalPos(floor, 0, -1); root.addChild(floor);
+
+    // 建棋盘:每个 tile = Sprite + TileColor + NearbyTilesWithSameColor + tag + 逻辑坐标
+    const tiles = [];
+    for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
+      const t = new Laya.Sprite();
+      setLogicalPos(t, x, y);
+      setTag(t, "tile");
+      const tc = t.addComponent(TileColor);
+      const ntsc = t.addComponent(NearbyTilesWithSameColor);
+      root.addChild(t);
+      tiles.push({ t, ntsc, tc, x, y });
+    }
+
+    // 让引擎主循环跑帧,激活全部组件(onAwake/onEnable/onStart)——destroy() 才会触发 onDestroy
+    await wait(400);
+
+    // 引擎 TileColor.onStart 已随机设色 → 覆盖成确定布局(myTileColor 缓存的是组件引用,读到新值)
+    for (const o of tiles) o.tc.tileColor = colorAt(o.x, o.y);
+
+    // Vars 初值(激活后设,对齐 Menus.StartTheGame 后的游戏开始态)
+    Vars.numberOfTiles = W * H; Vars.canDestoryTiles = true; Vars.restart = 0;
+    Vars.combo = 0; Vars.score = 0; Vars.mode = 0; Vars.pause = 0;
+    log.push(`初始: numberOfTiles=${Vars.numberOfTiles} 颜色0块=[(0,2)(1,2)(2,2)]`);
+
+    // === 模拟点击 (1,2):引擎处理 destroy→onDestroy 级联泛洪(即时事件)===
+    const target = tiles.find(o => o.x === 1 && o.y === 2);
+    target.ntsc.onMouseDown();
+    await wait(100);   // 让引擎完成销毁级联
+
+    const afterClick = { combo: Vars.combo, numberOfTiles: Vars.numberOfTiles, score: Vars.score, canDestoryTiles: Vars.canDestoryTiles };
+    const liveAfterClick = tiles.filter(o => !o.t.destroyed).length;
+    log.push(`点击(1,2)后[同步]: combo=${Vars.combo} numberOfTiles=${Vars.numberOfTiles} score=${Vars.score} canDestory=${Vars.canDestoryTiles} 存活tile=${liveAfterClick}`);
+
+    // === 等真实 Laya.timer 触发 0.25s 延迟的 Move(下落+计分)===
+    await wait(450);
+    const afterMove = { combo: Vars.combo, numberOfTiles: Vars.numberOfTiles, score: Vars.score, canDestoryTiles: Vars.canDestoryTiles };
+    log.push(`Move后: combo=${Vars.combo} numberOfTiles=${Vars.numberOfTiles} score=${Vars.score} canDestory=${Vars.canDestoryTiles}`);
+
+    // === 断言(规则推导预期)===
+    const expect = {
+      afterClick: { combo: 3, numberOfTiles: 22, score: 0, canDestoryTiles: false, liveTiles: 22 },
+      afterMove: { combo: 0, numberOfTiles: 22, score: 9, canDestoryTiles: true },
+    };
+    const checks = [
+      ['点击后 combo=3(消除3连通)', afterClick.combo === 3],
+      ['点击后 numberOfTiles=22(25-3)', afterClick.numberOfTiles === 22],
+      ['点击后存活tile=22', liveAfterClick === 22],
+      ['点击后已上锁 canDestory=false', afterClick.canDestoryTiles === false],
+      ['点击后 score 未加(Move延迟)', afterClick.score === 0],
+      ['Move后 score=9(combo²=3²)', afterMove.score === 9],
+      ['Move后 combo 清零', afterMove.combo === 0],
+      ['Move后解锁 canDestory=true', afterMove.canDestoryTiles === true],
+      ['Move后 numberOfTiles 仍=22(下落不减)', afterMove.numberOfTiles === 22],
+    ];
+    const failed = checks.filter(c => !c[1]).map(c => c[0]);
+    return { pass: failed.length === 0, failed, afterClick, afterMove, expect, liveAfterClick, log };
+  };
+  window.__ready = true;
+} catch (e) {
+  window.__initError = String(e && e.stack ? e.stack : e).slice(0, 500);
+}
+</script>
+</body></html>

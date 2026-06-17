@@ -1,0 +1,865 @@
+{
+  "meta": {
+    "captureTool": "capture-unity@1.1.0",
+    "upstreamCommit": null,
+    "upstreamFingerprint": "5c6bd4c96e200636",
+    "determinism": {
+      "fixedDelta": 0.0166667,
+      "seed": 12345
+    },
+    "tick": "Update",
+    "targetType": "TimeModeTimer",
+    "fields": [
+      "timer"
+    ],
+    "unityVersion": "6000.3.17f1",
+    "capturedAt": "2026-06-16T13:40:46.630Z",
+    "probe": {
+      "attachedDynamically": true,
+      "invokeError": null,
+      "driveError": "NullReferenceException: Object reference not set to an instance of an object"
+    }
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "time": 0.0166667,
+      "fields": {
+        "timer": 60.9833336
+      }
+    },
+    {
+      "frame": 1,
+      "time": 0.0333334,
+      "fields": {
+        "timer": 60.9666672
+      }
+    },
+    {
+      "frame": 2,
+      "time": 0.0500000976,
+      "fields": {
+        "timer": 60.95
+      }
+    },
+    {
+      "frame": 3,
+      "time": 0.0666668,
+      "fields": {
+        "timer": 60.9333344
+      }
+    },
+    {
+      "frame": 4,
+      "time": 0.08333349,
+      "fields": {
+        "timer": 60.9166679
+      }
+    },
+    {
+      "frame": 5,
+      "time": 0.100000188,
+      "fields": {
+        "timer": 60.9
+      }
+    },
+    {
+      "frame": 6,
+      "time": 0.116666883,
+      "fields": {
+        "timer": 60.8833351
+      }
+    },
+    {
+      "frame": 7,
+      "time": 0.133333579,
+      "fields": {
+        "timer": 60.86667
+      }
+    },
+    {
+      "frame": 8,
+      "time": 0.150000274,
+      "fields": {
+        "timer": 60.8500023
+      }
+    },
+    {
+      "frame": 9,
+      "time": 0.16666697,
+      "fields": {
+        "timer": 60.8333359
+      }
+    },
+    {
+      "frame": 10,
+      "time": 0.183333665,
+      "fields": {
+        "timer": 60.81667
+      }
+    },
+    {
+      "frame": 11,
+      "time": 0.200000361,
+      "fields": {
+        "timer": 60.8000031
+      }
+    },
+    {
+      "frame": 12,
+      "time": 0.216667056,
+      "fields": {
+        "timer": 60.7833366
+      }
+    },
+    {
+      "frame": 13,
+      "time": 0.233333752,
+      "fields": {
+        "timer": 60.76667
+      }
+    },
+    {
+      "frame": 14,
+      "time": 0.250000447,
+      "fields": {
+        "timer": 60.7500038
+      }
+    },
+    {
+      "frame": 15,
+      "time": 0.266667157,
+      "fields": {
+        "timer": 60.7333374
+      }
+    },
+    {
+      "frame": 16,
+      "time": 0.283333868,
+      "fields": {
+        "timer": 60.71667
+      }
+    },
+    {
+      "frame": 17,
+      "time": 0.300000578,
+      "fields": {
+        "timer": 60.7000046
+      }
+    },
+    {
+      "frame": 18,
+      "time": 0.3166673,
+      "fields": {
+        "timer": 60.68334
+      }
+    },
+    {
+      "frame": 19,
+      "time": 0.333334,
+      "fields": {
+        "timer": 60.66667
+      }
+    },
+    {
+      "frame": 20,
+      "time": 0.3500007,
+      "fields": {
+        "timer": 60.6500053
+      }
+    },
+    {
+      "frame": 21,
+      "time": 0.36666742,
+      "fields": {
+        "timer": 60.63334
+      }
+    },
+    {
+      "frame": 22,
+      "time": 0.38333413,
+      "fields": {
+        "timer": 60.6166725
+      }
+    },
+    {
+      "frame": 23,
+      "time": 0.40000084,
+      "fields": {
+        "timer": 60.6000061
+      }
+    },
+    {
+      "frame": 24,
+      "time": 0.416667551,
+      "fields": {
+        "timer": 60.58334
+      }
+    },
+    {
+      "frame": 25,
+      "time": 0.433334261,
+      "fields": {
+        "timer": 60.5666733
+      }
+    },
+    {
+      "frame": 26,
+      "time": 0.450000972,
+      "fields": {
+        "timer": 60.5500069
+      }
+    },
+    {
+      "frame": 27,
+      "time": 0.466667682,
+      "fields": {
+        "timer": 60.53334
+      }
+    },
+    {
+      "frame": 28,
+      "time": 0.4833344,
+      "fields": {
+        "timer": 60.516674
+      }
+    },
+    {
+      "frame": 29,
+      "time": 0.5000011,
+      "fields": {
+        "timer": 60.5000076
+      }
+    },
+    {
+      "frame": 30,
+      "time": 0.5166678,
+      "fields": {
+        "timer": 60.48334
+      }
+    },
+    {
+      "frame": 31,
+      "time": 0.5333345,
+      "fields": {
+        "timer": 60.4666748
+      }
+    },
+    {
+      "frame": 32,
+      "time": 0.5500012,
+      "fields": {
+        "timer": 60.45001
+      }
+    },
+    {
+      "frame": 33,
+      "time": 0.5666679,
+      "fields": {
+        "timer": 60.433342
+      }
+    },
+    {
+      "frame": 34,
+      "time": 0.5833346,
+      "fields": {
+        "timer": 60.4166756
+      }
+    },
+    {
+      "frame": 35,
+      "time": 0.600001335,
+      "fields": {
+        "timer": 60.40001
+      }
+    },
+    {
+      "frame": 36,
+      "time": 0.616668046,
+      "fields": {
+        "timer": 60.3833427
+      }
+    },
+    {
+      "frame": 37,
+      "time": 0.633334756,
+      "fields": {
+        "timer": 60.3666763
+      }
+    },
+    {
+      "frame": 38,
+      "time": 0.650001466,
+      "fields": {
+        "timer": 60.35001
+      }
+    },
+    {
+      "frame": 39,
+      "time": 0.6666682,
+      "fields": {
+        "timer": 60.3333435
+      }
+    },
+    {
+      "frame": 40,
+      "time": 0.6833349,
+      "fields": {
+        "timer": 60.3166771
+      }
+    },
+    {
+      "frame": 41,
+      "time": 0.7000016,
+      "fields": {
+        "timer": 60.30001
+      }
+    },
+    {
+      "frame": 42,
+      "time": 0.7166683,
+      "fields": {
+        "timer": 60.2833443
+      }
+    },
+    {
+      "frame": 43,
+      "time": 0.733335,
+      "fields": {
+        "timer": 60.2666779
+      }
+    },
+    {
+      "frame": 44,
+      "time": 0.7500017,
+      "fields": {
+        "timer": 60.25001
+      }
+    },
+    {
+      "frame": 45,
+      "time": 0.766668439,
+      "fields": {
+        "timer": 60.233345
+      }
+    },
+    {
+      "frame": 46,
+      "time": 0.783335149,
+      "fields": {
+        "timer": 60.21668
+      }
+    },
+    {
+      "frame": 47,
+      "time": 0.80000186,
+      "fields": {
+        "timer": 60.2000122
+      }
+    },
+    {
+      "frame": 48,
+      "time": 0.81666857,
+      "fields": {
+        "timer": 60.1833458
+      }
+    },
+    {
+      "frame": 49,
+      "time": 0.8333353,
+      "fields": {
+        "timer": 60.16668
+      }
+    },
+    {
+      "frame": 50,
+      "time": 0.850002,
+      "fields": {
+        "timer": 60.150013
+      }
+    },
+    {
+      "frame": 51,
+      "time": 0.8666687,
+      "fields": {
+        "timer": 60.1333466
+      }
+    },
+    {
+      "frame": 52,
+      "time": 0.8833354,
+      "fields": {
+        "timer": 60.11668
+      }
+    },
+    {
+      "frame": 53,
+      "time": 0.9000021,
+      "fields": {
+        "timer": 60.1000137
+      }
+    },
+    {
+      "frame": 54,
+      "time": 0.916668832,
+      "fields": {
+        "timer": 60.0833473
+      }
+    },
+    {
+      "frame": 55,
+      "time": 0.933335543,
+      "fields": {
+        "timer": 60.06668
+      }
+    },
+    {
+      "frame": 56,
+      "time": 0.950002253,
+      "fields": {
+        "timer": 60.0500145
+      }
+    },
+    {
+      "frame": 57,
+      "time": 0.966668963,
+      "fields": {
+        "timer": 60.0333481
+      }
+    },
+    {
+      "frame": 58,
+      "time": 0.9833357,
+      "fields": {
+        "timer": 60.01668
+      }
+    },
+    {
+      "frame": 59,
+      "time": 1.00000238,
+      "fields": {
+        "timer": 60.0000153
+      }
+    },
+    {
+      "frame": 60,
+      "time": 1.016669,
+      "fields": {
+        "timer": 59.98335
+      }
+    },
+    {
+      "frame": 61,
+      "time": 1.03333569,
+      "fields": {
+        "timer": 59.9666824
+      }
+    },
+    {
+      "frame": 62,
+      "time": 1.05000234,
+      "fields": {
+        "timer": 59.950016
+      }
+    },
+    {
+      "frame": 63,
+      "time": 1.066669,
+      "fields": {
+        "timer": 59.93335
+      }
+    },
+    {
+      "frame": 64,
+      "time": 1.08333564,
+      "fields": {
+        "timer": 59.9166832
+      }
+    },
+    {
+      "frame": 65,
+      "time": 1.10000229,
+      "fields": {
+        "timer": 59.9000168
+      }
+    },
+    {
+      "frame": 66,
+      "time": 1.11666894,
+      "fields": {
+        "timer": 59.88335
+      }
+    },
+    {
+      "frame": 67,
+      "time": 1.13333559,
+      "fields": {
+        "timer": 59.866684
+      }
+    },
+    {
+      "frame": 68,
+      "time": 1.15000224,
+      "fields": {
+        "timer": 59.8500175
+      }
+    },
+    {
+      "frame": 69,
+      "time": 1.16666889,
+      "fields": {
+        "timer": 59.83335
+      }
+    },
+    {
+      "frame": 70,
+      "time": 1.18333554,
+      "fields": {
+        "timer": 59.8166847
+      }
+    },
+    {
+      "frame": 71,
+      "time": 1.20000219,
+      "fields": {
+        "timer": 59.80002
+      }
+    },
+    {
+      "frame": 72,
+      "time": 1.21666884,
+      "fields": {
+        "timer": 59.78335
+      }
+    },
+    {
+      "frame": 73,
+      "time": 1.23333549,
+      "fields": {
+        "timer": 59.7666855
+      }
+    },
+    {
+      "frame": 74,
+      "time": 1.25000215,
+      "fields": {
+        "timer": 59.75002
+      }
+    },
+    {
+      "frame": 75,
+      "time": 1.2666688,
+      "fields": {
+        "timer": 59.7333527
+      }
+    },
+    {
+      "frame": 76,
+      "time": 1.28333545,
+      "fields": {
+        "timer": 59.7166862
+      }
+    },
+    {
+      "frame": 77,
+      "time": 1.3000021,
+      "fields": {
+        "timer": 59.70002
+      }
+    },
+    {
+      "frame": 78,
+      "time": 1.31666875,
+      "fields": {
+        "timer": 59.6833534
+      }
+    },
+    {
+      "frame": 79,
+      "time": 1.3333354,
+      "fields": {
+        "timer": 59.666687
+      }
+    },
+    {
+      "frame": 80,
+      "time": 1.350002,
+      "fields": {
+        "timer": 59.65002
+      }
+    },
+    {
+      "frame": 81,
+      "time": 1.3666687,
+      "fields": {
+        "timer": 59.6333542
+      }
+    },
+    {
+      "frame": 82,
+      "time": 1.38333535,
+      "fields": {
+        "timer": 59.6166878
+      }
+    },
+    {
+      "frame": 83,
+      "time": 1.400002,
+      "fields": {
+        "timer": 59.60002
+      }
+    },
+    {
+      "frame": 84,
+      "time": 1.41666865,
+      "fields": {
+        "timer": 59.5833549
+      }
+    },
+    {
+      "frame": 85,
+      "time": 1.4333353,
+      "fields": {
+        "timer": 59.56669
+      }
+    },
+    {
+      "frame": 86,
+      "time": 1.450002,
+      "fields": {
+        "timer": 59.5500221
+      }
+    },
+    {
+      "frame": 87,
+      "time": 1.46666861,
+      "fields": {
+        "timer": 59.5333557
+      }
+    },
+    {
+      "frame": 88,
+      "time": 1.48333526,
+      "fields": {
+        "timer": 59.51669
+      }
+    },
+    {
+      "frame": 89,
+      "time": 1.50000191,
+      "fields": {
+        "timer": 59.5000229
+      }
+    },
+    {
+      "frame": 90,
+      "time": 1.51666856,
+      "fields": {
+        "timer": 59.4833565
+      }
+    },
+    {
+      "frame": 91,
+      "time": 1.53333521,
+      "fields": {
+        "timer": 59.46669
+      }
+    },
+    {
+      "frame": 92,
+      "time": 1.55000186,
+      "fields": {
+        "timer": 59.4500237
+      }
+    },
+    {
+      "frame": 93,
+      "time": 1.56666851,
+      "fields": {
+        "timer": 59.4333572
+      }
+    },
+    {
+      "frame": 94,
+      "time": 1.58333516,
+      "fields": {
+        "timer": 59.41669
+      }
+    },
+    {
+      "frame": 95,
+      "time": 1.60000181,
+      "fields": {
+        "timer": 59.4000244
+      }
+    },
+    {
+      "frame": 96,
+      "time": 1.61666846,
+      "fields": {
+        "timer": 59.383358
+      }
+    },
+    {
+      "frame": 97,
+      "time": 1.63333511,
+      "fields": {
+        "timer": 59.36669
+      }
+    },
+    {
+      "frame": 98,
+      "time": 1.65000176,
+      "fields": {
+        "timer": 59.3500252
+      }
+    },
+    {
+      "frame": 99,
+      "time": 1.66666842,
+      "fields": {
+        "timer": 59.33336
+      }
+    },
+    {
+      "frame": 100,
+      "time": 1.68333507,
+      "fields": {
+        "timer": 59.3166924
+      }
+    },
+    {
+      "frame": 101,
+      "time": 1.70000172,
+      "fields": {
+        "timer": 59.3000259
+      }
+    },
+    {
+      "frame": 102,
+      "time": 1.71666837,
+      "fields": {
+        "timer": 59.28336
+      }
+    },
+    {
+      "frame": 103,
+      "time": 1.733335,
+      "fields": {
+        "timer": 59.2666931
+      }
+    },
+    {
+      "frame": 104,
+      "time": 1.75000167,
+      "fields": {
+        "timer": 59.2500267
+      }
+    },
+    {
+      "frame": 105,
+      "time": 1.76666832,
+      "fields": {
+        "timer": 59.23336
+      }
+    },
+    {
+      "frame": 106,
+      "time": 1.783335,
+      "fields": {
+        "timer": 59.2166939
+      }
+    },
+    {
+      "frame": 107,
+      "time": 1.80000162,
+      "fields": {
+        "timer": 59.2000275
+      }
+    },
+    {
+      "frame": 108,
+      "time": 1.81666827,
+      "fields": {
+        "timer": 59.18336
+      }
+    },
+    {
+      "frame": 109,
+      "time": 1.83333492,
+      "fields": {
+        "timer": 59.1666946
+      }
+    },
+    {
+      "frame": 110,
+      "time": 1.85000157,
+      "fields": {
+        "timer": 59.15003
+      }
+    },
+    {
+      "frame": 111,
+      "time": 1.86666822,
+      "fields": {
+        "timer": 59.13336
+      }
+    },
+    {
+      "frame": 112,
+      "time": 1.88333488,
+      "fields": {
+        "timer": 59.1166954
+      }
+    },
+    {
+      "frame": 113,
+      "time": 1.90000153,
+      "fields": {
+        "timer": 59.10003
+      }
+    },
+    {
+      "frame": 114,
+      "time": 1.91666818,
+      "fields": {
+        "timer": 59.0833626
+      }
+    },
+    {
+      "frame": 115,
+      "time": 1.93333483,
+      "fields": {
+        "timer": 59.0666962
+      }
+    },
+    {
+      "frame": 116,
+      "time": 1.95000148,
+      "fields": {
+        "timer": 59.05003
+      }
+    },
+    {
+      "frame": 117,
+      "time": 1.96666813,
+      "fields": {
+        "timer": 59.0333633
+      }
+    },
+    {
+      "frame": 118,
+      "time": 1.98333478,
+      "fields": {
+        "timer": 59.0166969
+      }
+    },
+    {
+      "frame": 119,
+      "time": 2.00000143,
+      "fields": {
+        "timer": 59.00003
+      }
+    }
+  ]
+}

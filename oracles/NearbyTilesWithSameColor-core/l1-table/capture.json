@@ -1,0 +1,34 @@
+{
+  "probe": "L1 纯函数真值表(无 capture-unity/capture-laya 探针;dotnet 忠实递归模拟 C# 消除级联,对照移植端 computeEliminatedRegion / scoreDelta / bestScoreKey 三个 test-export)。Program.cs 按 NearbyTilesWithSameColor.cs 方法结构原样建模(OnMouseDown→CheckNearbyTiles→CheckTheColors→Destroy→OnDestroy 递归泛洪),Physics2D.OverlapCircle(±1,r=0,layer1) → 取整网格格点查询,Unity Destroy 帧末延迟级联 → 立即销毁(排除 destroyed)+ 幂等守卫,二者最终消除集合恒等(等价性证明见 gen/Program.cs 文件头);laya.json 由 gen/run-laya.cjs 跑移植后静态函数同输入采得。",
+  "cardId": "NearbyTilesWithSameColor-core",
+  "layer": "L1",
+  "judge": "short-window(L1 纯函数维度退化为每 case 一帧;short-window 的级联中间帧排除约束属 L2 运行时层)",
+  "generatedAt": "2026-06-16",
+  "oracleSource": "E:/unityProject/projectColorBlock/Assets/Color Blocks/Scripts/NearbyTilesWithSameColor.cs (lines 37-49 / 82-114 / 116-127 + 65 + 69-77;场景/物理 API → 纯网格递归模拟映射见 gen/Program.cs 文件头)",
+  "layaSource": "D:/work/LayaAirGameProject/ColorBlock/src/ColorBlocks/NearbyTilesWithSameColor.ts (static computeEliminatedRegion / scoreDelta / bestScoreKey)",
+  "caseCoverage": {
+    "case0 empty-click(点击空格无 tile)": "elim=0,cells=[]",
+    "case1 isolated-no-nbr(四邻异色,无同色邻)": "elim=0(cs:106 isTileActive 守卫,本块不进销毁)",
+    "case2 pair-horizontal(一对同色横)": "elim=2,cells=[0,0;1,0],scoreDelta=4",
+    "case3 pair-vertical(一对同色纵)": "elim=2,cells=[0,0;0,1]",
+    "case4 L-shape(L 形 3 格)": "elim=3,scoreDelta=9",
+    "case5 square-2x2(2x2 方块)": "elim=4,scoreDelta=16",
+    "case6 whole-column(整列同色 5 格,点内部)": "elim=5,scoreDelta=25",
+    "case7 color-barrier(不同色隔断 [1,1,2,1,1])": "elim=2(异色 x=2 挡断,只消点击侧连通块)",
+    "case8 diagonal-only(仅对角相邻)": "elim=0(四连通无对角,无同色邻)",
+    "case9 plus-cross(十字 5 格,点中心)": "elim=5",
+    "case10 two-separate(两分离同色区,点左区)": "elim=2(右区不被波及,验连通性)",
+    "case11 big-blob-8(3x3 缺一角=8 格连通)": "elim=8,scoreDelta=64",
+    "case12 mixed-flood-stop(混色,泛洪只取同色)": "elim=3,cells=[0,0;1,0;1,1]",
+    "bestScoreKey 维度(mode→key)": "mode 0→bestScoreStandard(case0/4/6/9/11);1→bestScoreTime(case1/5/7/10);2→null(case2/8);-1→null(case3/12)"
+  },
+  "verdict": "pass (framesCompared=13, epsilon=1e-9, alignShift=0, maxAbsErr=0)",
+  "regen": [
+    "1) node oracles/NearbyTilesWithSameColor-core/l1-table/gen/gen-inputs.mjs  → gen/inputs.json(13 个确定性 case)",
+    "2) %TEMP%/nearbytiles-l1-oracle: dotnet new console --force(csproj 改 <Nullable>disable</Nullable>);删默认 Program.cs 后 copy gen/Program.cs;dotnet run -v q -- gen/inputs.json oracle.json(注:net10 SDK 下勿加 --nologo,会被当应用参数透传 — cand-dotnet-run-nologo-net10)",
+    "3) npx tsc --target es2017 --module commonjs --moduleResolution node --experimentalDecorators --skipLibCheck --strictNullChecks false --ignoreDeprecations 6.0 --outDir %TEMP%/nearbytiles-l1-laya/js <NearbyTilesWithSameColor.ts 绝对路径> <LayaAir.d.ts 绝对路径>(技能仓根目录跑,tsc 6.0.3;单文件入口自动拉入 Vars/TileColor/AddNewTiles/ArrangeColumns/Score/CreateTiles 依赖)",
+    "4) node oracles/NearbyTilesWithSameColor-core/l1-table/gen/run-laya.cjs %TEMP%/nearbytiles-l1-laya/js gen/inputs.json laya.json",
+    "5) node tools/compare/compare.mjs --unity oracle.json --laya laya.json --config compare-config.json --out verdict.json"
+  ],
+  "notes": "cellList/bestKey 为字符串(逻辑格坐标内部串行片段 / 最高分键),compare flat() 转 charCode 精确比对;字段名避开 SPATIAL_HINT 正则(position/pos/scale/bound/...)防误判 missing_mapping。集合两端先按 (x,y) 字典序同序再比 → 泛洪/销毁顺序不影响集合(judge=short-window 的根据)。bottomCollider 不入 tiles(无 tileColor,非 tile),按名跳过+作下落地板属运行时层,本纯函数层不建模;L2(short-window 稳态窗 score/combo/numberOfTiles/canDestoryTiles/position.y)与 L3(点击链串 AddNewTiles[mode==1]/ArrangeColumns/Score 集成场景)为运行时批,pending-runtime。"
+}

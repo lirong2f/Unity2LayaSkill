@@ -1,0 +1,13 @@
+{
+  "comment": "CreateTiles-core L1 输入清单(卡 criteria 三组参数;数组序=帧号)",
+  "inputs": [
+    { "frame": 0, "numberOfRows": 20, "numberOfColumns": 10, "why": "Menus 默认路径(偶行偶列)" },
+    { "frame": 1, "numberOfRows": 21, "numberOfColumns": 11, "why": "双奇分支(oddNumber/oddNumberColumn=1)" },
+    { "frame": 2, "numberOfRows": 30, "numberOfColumns": 10, "why": "命中 rows/2 > cols 的相机分支(ortho=16)" }
+  ],
+  "regen": [
+    "oracle: dotnet new console -o <tmp>/gen && copy Program.cs && dotnet build -c Release && gen.exe > oracle.json(勿用 dotnet run 重定向,build 警告会混入 stdout;csproj 需 <Nullable>disable</Nullable>)",
+    "laya:   npx -y -p typescript@5.4.5 tsc --target es2017 --module commonjs --moduleResolution node --experimentalDecorators --skipLibCheck --outDir <tmp>/laya-build src/ColorBlocks/CreateTiles.ts engine/types/LayaAir.d.ts && node laya-run.cjs <out>(laya-run.cjs 与 laya-build 同级)",
+    "compare: node tools/compare/compare.mjs --unity oracle.json --laya laya.json --config compare-config.json"
+  ]
+}

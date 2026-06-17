@@ -1,0 +1,1298 @@
+{
+  "generatedBy": "kb-index",
+  "note": "派生镜像,只读;唯一真相源是 knowledge/mappings|decisions 下的文本条目",
+  "entries": [
+    {
+      "id": "asset-2d-sprite",
+      "kind": "feature",
+      "unity_feature": "Unity SpriteRenderer(整图精灵)",
+      "laya_impl": [
+        "Laya 节点保 Sprite3D + UI3D 组件",
+        "UI3D 指向一个 2D 预制 .lh(root 为带 Mesh2DRender 的 Sprite)",
+        "Mesh2DRender 直引纹理;color=SpriteRenderer.color;size=精灵像素尺寸",
+        "坐标补偿:无网格可翻 → 节点 localScale.x 取反"
+      ],
+      "category": "asset-2d",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-2d.md"
+    },
+    {
+      "id": "asset-2d-atlas",
+      "kind": "feature",
+      "unity_feature": "Unity SpriteRenderer(spritesheet 子区域)",
+      "laya_impl": [
+        "Laya .atlas 图集 + fileconfig.json;.lh 里 Mesh2DRender 用子贴图引用 uuid@spriteName",
+        "帧 rect 做 Y 翻转(Unity 左下原点→Laya 左上);场景与预制双层 _$preloads 预加载图集"
+      ],
+      "category": "asset-2d",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-2d.md"
+    },
+    {
+      "id": "asset-2d-custom-material",
+      "kind": "feature",
+      "unity_feature": "Unity 2D SpriteRenderer 挂自定义材质",
+      "laya_impl": [
+        "Laya 无有效对应:2D 精灵恒用默认 2D 材质",
+        "自定义材质会生成一个孤立 .lmat 但从不被引用",
+        "自定义外观丢失"
+      ],
+      "category": "asset-2d",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-2d.md"
+    },
+    {
+      "id": "asset-texture-format",
+      "kind": "api",
+      "unity": "UnityEngine.Texture2D(普通/法线/Sprite/HDR)+ TextureImporter 设置",
+      "laya": "Laya .png(有 alpha)/ .jpg(无 alpha,质量固定 75)/ .hdr + .meta importer 配置",
+      "category": "asset-2d",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-2d.md"
+    },
+    {
+      "id": "asset-texture-compression-platform",
+      "kind": "feature",
+      "unity_feature": "Unity 压缩纹理(DXT/ETC/ASTC)+ 分平台覆盖(iOS/Android/WebGL)+ 纹理可读性",
+      "laya_impl": [
+        "Laya 强制未压缩 R8G8B8(A8):刻意丢弃 GPU 压缩格式",
+        "避免兼容问题(换稳定性、体积变大)",
+        "不支持分平台覆盖(只取 platformDefault);HDR 导出依赖 msvcrt.dll 实质仅 Windows",
+        "导出需纹理可读:工具临时开 Read/Write;只读包内纹理改不了会致导出中断"
+      ],
+      "category": "asset-2d",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-2d.md"
+    },
+    {
+      "id": "asset-anim-lani",
+      "kind": "feature",
+      "unity_feature": "Unity AnimationClip 的 Transform 曲线(位置/旋转/缩放/Euler)",
+      "laya_impl": [
+        "Laya .lani(骨骼/属性曲线",
+        "保留 Hermite 切线、帧率、循环、事件)",
+        "坐标转换:Position 取负 x;Euler 取负 y/z;Rotation 四元数取负 x/w;Scale 不变",
+        "相机/灯光及其子节点额外 Y180 补偿"
+      ],
+      "category": "asset-animation",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-animation.md"
+    },
+    {
+      "id": "asset-anim-dispatch",
+      "kind": "feature",
+      "unity_feature": "Unity 动画曲线绑定(EditorCurveBinding.type:Transform/Camera/Renderer/MonoBehaviour/ParticleSystem)",
+      "laya_impl": [
+        "按绑定类型分发到不同读取器",
+        "翻译成对应 Laya 节点曲线",
+        "Transform→变换曲线;Renderer→材质曲线;Camera→相机曲线;MonoBehaviour→脚本曲线(反射推断类型)"
+      ],
+      "category": "asset-animation",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-animation.md"
+    },
+    {
+      "id": "asset-anim-material-curve",
+      "kind": "feature",
+      "unity_feature": "Unity 材质属性动画曲线 + 材质切换(m_Materials 引用切换)",
+      "laya_impl": [
+        "属性曲线 → Laya Color/Float/Vector4 节点写 sharedMaterials+槽位+Laya属性名(须命中 shader 映射表)",
+        "材质引用切换 → MaterialSwap 节点(值为 .lmat 路径)"
+      ],
+      "category": "asset-animation",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-animation.md"
+    },
+    {
+      "id": "asset-anim-controller",
+      "kind": "feature",
+      "unity_feature": "Unity Animator + AnimatorController(layer/state/transition/parameter)",
+      "laya_impl": [
+        "Laya Animator + AnimationController(JSON):AnimatorControllerLayer/AnimatorState/转换",
+        "仅导出 motion 为单个 AnimationClip 的顶层状态"
+      ],
+      "category": "asset-animation",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-animation.md"
+    },
+    {
+      "id": "asset-anim-blendtree-unsupported",
+      "kind": "feature",
+      "unity_feature": "Unity Animator BlendTree(混合树,1D/2D 多 clip 混合)",
+      "laya_impl": [
+        "Laya 无对应:BlendTree 状态导出成空状态(无 clip 无 blendTree)",
+        "内部所有 clip 全丢;Laya 引用空状态会报错"
+      ],
+      "category": "asset-animation",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-animation.md"
+    },
+    {
+      "id": "asset-anim-2d-and-unsupported",
+      "kind": "feature",
+      "unity_feature": "Unity 2D 动画(SpriteRenderer m_Color)与不支持项(IK/根运动/重定向/BlendShape曲线)",
+      "laya_impl": [
+        "SpriteRenderer m_Color 颜色动画 → Laya .mc + .mcc(Animator2D)+ 注入 Animator2DSync.ts",
+        "精灵帧切换 m_Sprite、IK、根运动、人形重定向、BlendShape 曲线、加权切线 → 无对应"
+      ],
+      "category": "asset-animation",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-animation.md"
+    },
+    {
+      "id": "asset-material-lmat",
+      "kind": "feature",
+      "unity_feature": "Unity Material(shader + 贴图槽 + 颜色 + float + 渲染状态)",
+      "laya_impl": [
+        "Laya .lmat(magic LAYAMATERIAL:04)props 对象",
+        "按 material.shader.name 精确全名查表(大小写敏感)决定 Laya 材质 type 与字段映射",
+        "未命中查表则报警跳过(关自定义shader时)或转 HLSL→GLSL 自定义导出"
+      ],
+      "category": "asset-material",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-material.md"
+    },
+    {
+      "id": "asset-material-standard-pbr",
+      "kind": "feature",
+      "unity_feature": "Unity Standard(Metallic 工作流)shader",
+      "laya_impl": [
+        "Laya PBR 材质(type=PBR)",
+        "_MainTex→u_AlbedoTexture / _BumpMap→u_NormalTexture / _MetallicGlossMap→u_MetallicGlossTexture / _EmissionMap→u_EmissionTexture / _OcclusionMap→u_OcclusionTexture(+Detail/Parallax)",
+        "_Metallic→u_Metallic / _Glossiness→u_Smoothness / _BumpScale→u_NormalScale"
+      ],
+      "category": "asset-material",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-material.md"
+    },
+    {
+      "id": "asset-material-urp-hdrp",
+      "kind": "feature",
+      "unity_feature": "Unity URP(Lit / Simple Lit / Unlit)与 HDRP(Lit)shader",
+      "laya_impl": [
+        "URP Lit→PBR(_BaseMap/_BaseColor 主键;_Smoothness→u_Smoothness)",
+        "URP Simple Lit→BlinnPhong(_SpecGlossMap→u_SpecularTexture;_SpecColor→u_MaterialSpecular)",
+        "URP Unlit→Unlit",
+        "HDRP Lit→PBR(部分:_BaseColorMap/_NormalMap/_MaskMap/_EmissiveColorMap)"
+      ],
+      "category": "asset-material",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-material.md"
+    },
+    {
+      "id": "asset-material-legacy-mobile",
+      "kind": "feature",
+      "unity_feature": "Unity Legacy Shaders / Mobile 系(Diffuse · Bumped · Specular · VertexLit)",
+      "laya_impl": [
+        "Laya BlinnPhong 材质",
+        "_MainTex→u_DiffuseTexture / _BumpMap→u_NormalTexture / _Shininess→u_Shininess",
+        "Mobile/Unlit(Supports Lightmap)→Unlit"
+      ],
+      "category": "asset-material",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-material.md"
+    },
+    {
+      "id": "asset-material-skybox",
+      "kind": "feature",
+      "unity_feature": "Unity Skybox(6 Sided / Procedural / Panoramic / Cubemap)",
+      "laya_impl": [
+        "Skybox/6 Sided→SkyBox(6 面贴图打包成 .cubemap;cubemapSize 512 R8G8B8A8)",
+        "Skybox/Procedural→SkyProcedural(_SkyTint→u_SkyTint / _GroundColor→u_GroundTint)",
+        "Skybox/Panoramic→SkyPanoramic(_MainTex→u_Texture)",
+        "Skybox/Cubemap(单图)→ 目前无有效对应"
+      ],
+      "category": "asset-material",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-material.md"
+    },
+    {
+      "id": "asset-material-renderstate",
+      "kind": "api",
+      "unity": "Unity 渲染状态(_Cull / _SrcBlend / _DstBlend / _ALPHATEST_ON / _Cutoff / renderQueue)",
+      "laya": "Laya s_Cull / s_Blend / s_BlendSrc / s_BlendDst / alphaTest / alphaTestValue / renderQueue",
+      "category": "asset-material",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-material.md"
+    },
+    {
+      "id": "asset-material-blend-factor",
+      "kind": "api",
+      "unity": "UnityEngine.Rendering.BlendMode 枚举",
+      "laya": "Laya BlendFactor 枚举",
+      "category": "asset-material",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-material.md"
+    },
+    {
+      "id": "asset-material-emission-hdr",
+      "kind": "feature",
+      "unity_feature": "Unity 自发光 _EmissionColor(HDR,分量可 >1)+ 强度",
+      "laya_impl": [
+        "Laya u_EmissionColor(rgba 压到 ≤0.749 Gamma 空间)+ u_EmissionIntensity(单独 float)",
+        "过曝时按最大分量反算强度 m/0.749、颜色压缩并转 Gamma"
+      ],
+      "category": "asset-material",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-material.md"
+    },
+    {
+      "id": "asset-material-cutout",
+      "kind": "feature",
+      "unity_feature": "Unity Cutout 渲染模式材质(_Mode=1,_Cutoff,alpha 裁剪)",
+      "laya_impl": [
+        "Laya 材质 alphaTest=true + alphaTestValue=_Cutoff",
+        "普通材质路径会写;粒子材质路径目前漏写 → Cutout 粒子会渲染成不透明硬块"
+      ],
+      "category": "asset-material",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-material.md"
+    },
+    {
+      "id": "asset-mesh-vertex",
+      "kind": "feature",
+      "unity_feature": "Unity Mesh 顶点属性(Position/Normal/Tangent/Color/UV0/UV1)",
+      "laya_impl": [
+        "Laya .lm 单个交错顶点缓冲;vbDeclaration 字符串声明布局",
+        "token 与字节:POSITION(12)/NORMAL(12)/TANGENT(16)/COLOR(16=RGBA各float32)/UV(8)/UV1(8)",
+        "可逐项剥离(IgnoreVerticesNormal/Color/UV/Tangent)只 POSITION 必有",
+        "X 翻转 + UV 取 1-v(见 asset-coordinate-system)"
+      ],
+      "category": "asset-mesh",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-mesh.md"
+    },
+    {
+      "id": "asset-mesh-skin",
+      "kind": "feature",
+      "unity_feature": "Unity 蒙皮(BoneWeight:weight0-3 + boneIndex0-3,全局骨骼下标)",
+      "laya_impl": [
+        "Laya VB 内 BLENDWEIGHT(Float32×4)+ BLENDINDICES(Uint8×4 局部下标)+ 每绘制组一张 boneDic(局部→全局)",
+        "每绘制调用 ≤24 骨骼;超出按三角形贪心拆分绘制组",
+        "跨组的顶点会被复制一份(导出顶点数可能多于 Unity 原始数)"
+      ],
+      "category": "asset-mesh",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-mesh.md"
+    },
+    {
+      "id": "asset-mesh-submesh",
+      "kind": "feature",
+      "unity_feature": "Unity 子网格(mesh.subMeshCount,多材质槽各一段索引)",
+      "laya_impl": [
+        "Laya SUBMESH 索引区间(每子网格记 ibStart/ibLength + drawCount 个绘制组)",
+        "索引格式:仅当 indexFormat=UInt32 且顶点>65535 才用 UInt32 否则 UInt16"
+      ],
+      "category": "asset-mesh",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-mesh.md"
+    },
+    {
+      "id": "asset-mesh-bindpose",
+      "kind": "feature",
+      "unity_feature": "Unity mesh.bindposes(蒙皮绑定姿势矩阵数组)",
+      "laya_impl": [
+        "Laya inverseGlobalBindPoses(每骨骼 16 个 float)",
+        "左右手变换:取逆→transpose 后 TRS 分解→position.x/quaternion.x/quaternion.w 取反→归一化重组→再取逆"
+      ],
+      "category": "asset-mesh",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-mesh.md"
+    },
+    {
+      "id": "asset-mesh-unsupported",
+      "kind": "feature",
+      "unity_feature": "Unity BlendShape 形变 / UV2-7(uv3..uv8)/ 网格几何压缩量化",
+      "laya_impl": [
+        "Laya 无对应:全部不翻译",
+        "BlendShape 形变动画丢失;只取 uv 与 uv2(UV2-7 忽略);顶点一律裸 float32 无量化"
+      ],
+      "category": "asset-mesh",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-mesh.md"
+    },
+    {
+      "id": "asset-mesh-simplify",
+      "kind": "feature",
+      "unity_feature": "Unity Mesh 减面(顶点超限,主要是粒子系统 mesh)",
+      "laya_impl": [
+        "Laya 减面后的 Mesh(QEM 二次误差度量优先;否则均匀抽取整三角形兜底)",
+        "与 Unity LODGroup 无关;普通网格默认不简化"
+      ],
+      "category": "asset-mesh",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-mesh.md"
+    },
+    {
+      "id": "asset-particle-gpu-cpu",
+      "kind": "feature",
+      "unity_feature": "Unity ParticleSystem(Shuriken)",
+      "laya_impl": [
+        "Laya GPU 粒子(ShurikenParticleRenderer)或 CPU 粒子(ParticleSystem+Plus* 模块",
+        "需扩展包 com.layabox.cpu-particles)",
+        "两条互斥路径:启用 LimitVelocity/Trails/Noise 任一自动强制 CPU",
+        "否则按默认模式(出厂 GPU)"
+      ],
+      "category": "asset-particle",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-particle.md"
+    },
+    {
+      "id": "asset-particle-modules",
+      "kind": "feature",
+      "unity_feature": "Unity 粒子模块(Main/Emission/Shape/over Lifetime 系/Trails/Noise/Collision/Force/SubEmitters)",
+      "laya_impl": [
+        "GPU 路径:基础模块 + 四种 over-Lifetime 曲线;曲线降常量、Shape 部分回退球形、曲线关键帧上限 4 个",
+        "CPU 路径:几乎全模块完整(Trails/Noise/Collision/Force/SubEmitters 等)",
+        "曲线完整关键帧",
+        "两路都不导:Lights/Trigger/Custom Data"
+      ],
+      "category": "asset-particle",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-particle.md"
+    },
+    {
+      "id": "asset-particle-rendermode",
+      "kind": "api",
+      "unity": "ParticleSystemRenderer.renderMode(Billboard/Stretch/HorizontalBillboard/VerticalBillboard/Mesh)",
+      "laya": "Laya renderMode 0/1/2/3/4",
+      "category": "asset-particle",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-particle.md"
+    },
+    {
+      "id": "asset-particle-alignment-stretch",
+      "kind": "api",
+      "unity": "ParticleSystemRenderer.alignment(View/World/Local/Facing/Velocity)与 Stretch 拉伸参数",
+      "laya": "Laya 粒子对齐字段(GPU 路径目前不导出 → 退默认 View);stretchedBillboardLengthScale",
+      "category": "asset-particle",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-particle.md"
+    },
+    {
+      "id": "asset-export-model",
+      "kind": "feature",
+      "unity_feature": "整个 Unity 场景/工程(GameObject 层级 + 美术资源)",
+      "laya_impl": [
+        "Laya 场景 .ls / 预制体 .lh 节点树 + 配套资源文件(.lm/.lmat/.lani/.atlas/贴图)",
+        "只迁移美术资产",
+        "运行逻辑(脚本玩法)不迁移、须在 Laya 端用 TS 重写"
+      ],
+      "category": "asset-pipeline",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-pipeline.md"
+    },
+    {
+      "id": "asset-coordinate-system",
+      "kind": "feature",
+      "unity_feature": "Unity 左手坐标系(美术资产的位置/旋转/法线/UV)",
+      "laya_impl": [
+        "Laya 右手坐标系",
+        "统一「沿 X 轴翻转」对齐",
+        "顶点位置/法线/切线:X 分量取反",
+        "UV:V 取反 v→1-v(纹理原点左下→左上)",
+        "旋转四元数:x、w 取反;欧拉角:y、z 取反",
+        "相机/灯光本体:额外施加 Y180 旋转补偿"
+      ],
+      "category": "asset-pipeline",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-pipeline.md"
+    },
+    {
+      "id": "asset-product-formats",
+      "kind": "api",
+      "unity": "Unity 资源类型(场景/预制体/网格/材质/动画/纹理/图集)",
+      "laya": "Laya 资源文件扩展名:.ls / .lh / .lm / .lmat / .lani / .atlas / .mc / .mcc / .cubemap",
+      "category": "asset-pipeline",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-pipeline.md"
+    },
+    {
+      "id": "asset-node-type-mapping",
+      "kind": "api",
+      "unity": "Unity GameObject + Transform 层级(name/active/layer/tag/isStatic)",
+      "laya": "Laya Sprite3D 节点 + transform;挂 Camera 的对象 → Camera 节点",
+      "category": "asset-pipeline",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-pipeline.md"
+    },
+    {
+      "id": "asset-camera",
+      "kind": "api",
+      "unity": "UnityEngine.Camera",
+      "laya": "Laya Camera 节点(_$type=Camera)",
+      "category": "asset-scene",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-scene.md"
+    },
+    {
+      "id": "asset-light",
+      "kind": "api",
+      "unity": "UnityEngine.Light(Directional / Point / Spot)",
+      "laya": "DirectionLightCom / PointLightCom / SpotLightCom",
+      "category": "asset-scene",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-scene.md"
+    },
+    {
+      "id": "asset-mesh-renderer",
+      "kind": "api",
+      "unity": "MeshFilter + MeshRenderer / SkinnedMeshRenderer",
+      "laya": "Laya MeshFilter + MeshRenderer / SkinnedMeshRenderer(+ .lm 网格)",
+      "category": "asset-scene",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-scene.md"
+    },
+    {
+      "id": "asset-reflectionprobe-lod",
+      "kind": "api",
+      "unity": "ReflectionProbe / LODGroup",
+      "laya": "Laya ReflectionProbe / LODGroup",
+      "category": "asset-scene",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-scene.md"
+    },
+    {
+      "id": "asset-scene-render-settings",
+      "kind": "feature",
+      "unity_feature": "Unity 场景渲染设置(Lighting 面板:天空盒/环境光/球谐/雾)",
+      "laya_impl": [
+        "写入 Laya Scene(.ls)根节点",
+        "天空盒材质、环境光及其模式、球谐 SH、雾效(start/range/color)"
+      ],
+      "category": "asset-scene",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-scene.md"
+    },
+    {
+      "id": "asset-prefab",
+      "kind": "feature",
+      "unity_feature": "Unity Prefab 预制体实例(+ 实例 override 差异)",
+      "laya_impl": [
+        "Laya .lh 预制体 + _$prefab 引用 + override 差异(仅「按预制体/Sprite3D」导出路径)",
+        "整场景导出时会内联展开、不保留预制体引用"
+      ],
+      "category": "asset-scene",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-scene.md"
+    },
+    {
+      "id": "asset-script-monobehaviour",
+      "kind": "feature",
+      "unity_feature": "Unity 自定义 MonoBehaviour 脚本",
+      "laya_impl": [
+        "Laya 脚本组件 _$comp + 序列化属性值(需在「组件脚本导出配置」里配 UUID 映射)",
+        "只搬序列化属性值(Float/Int/Bool/String/Enum/Color/Vector2-4/Quaternion/Rect)",
+        "不转逻辑代码;未配 UUID 的脚本静默丢弃"
+      ],
+      "category": "asset-script",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/asset-script.md"
+    },
+    {
+      "id": "asset-unsupported-components",
+      "kind": "feature",
+      "unity_feature": "Unity 物理/音频/特殊渲染/UI/地形组件(Rigidbody/Collider/AudioSource/TrailRenderer 等)",
+      "laya_impl": [
+        "Laya 无对应:导出时检测并警告但不阻断",
+        "相关功能静默丢弃",
+        "移植时需在 Laya 端用引擎 API 重建"
+      ],
+      "category": "asset-script",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-script.md"
+    },
+    {
+      "id": "asset-shader-hlsl-glsl",
+      "kind": "feature",
+      "unity_feature": "Unity 自定义 ShaderLab/CG/HLSL shader(未在内置映射表里的)",
+      "laya_impl": [
+        "Laya .shader + GLSL(启发式正则改写",
+        "实验性",
+        "默认关闭)",
+        "类型 float4→vec4/float4x4→mat4;函数 lerp→mix/frac→fract/ddx→dFdx/rsqrt→inversesqrt;约 150 条属性名映射(_MainTex→u_AlbedoTexture 等)"
+      ],
+      "category": "asset-shader",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-shader.md"
+    },
+    {
+      "id": "asset-shader-boundary",
+      "kind": "feature",
+      "unity_feature": "Unity 多 Pass /",
+      "laya_impl": "[Laya 无对应:只转首个 Pass 的 vert/frag 入口,",
+      "category": "asset-shader",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-shader.md"
+    },
+    {
+      "id": "asset-shader-template",
+      "kind": "feature",
+      "unity_feature": "对外观要求严格、自动转换不可靠的复杂 Unity shader",
+      "laya_impl": [
+        "Laya 手工预转换模板:在 Editor/Mappings/templat_Shaders/ 放手写好的同名 .shader",
+        "命中模板则直接用、完全跳过启发式转译(最稳路径)"
+      ],
+      "category": "asset-shader",
+      "status": "guessed",
+      "source": "unity-analysis",
+      "confidence": "medium",
+      "file": "knowledge/mappings/asset-shader.md"
+    },
+    {
+      "id": "decision-l1-runner-recipe",
+      "kind": "feature",
+      "unity_feature": "L1 真值采集——用 Node 跑移植 TS 产物取样(纯类 / 装饰器 Laya.Script 类 / 无后缀相对 import / 跨模块垫片传染)",
+      "laya_impl": [
+        "纯类无装饰器无 Laya 全局依赖:node --experimental-strip-types 直跑 .mts 驱动(file:// 绝对 URL import)",
+        "含无后缀相对 import 或装饰器:npx -y -p typescript@5.4.5 tsc --target es2017 --module commonjs --moduleResolution node --experimentalDecorators --skipLibCheck 编 CJS 后 require",
+        "装饰器/模块顶层 const{}=Laya:require 前注入最小 globalThis.Laya 垫片(regClass/property/Script/Sprite/Node 身份桩",
+        "不掺被测逻辑)",
+        "凡 require 编译产物的 runner 一律预防性带垫片(避免接线后 import 兄弟模块致 ReferenceError)",
+        "改共享文件后回跑上游 L1 确认无回归"
+      ],
+      "category": "decisions",
+      "status": "verified",
+      "source": "oracle-verified",
+      "verified_by": "oracles/Vars/l1-table compare pass; oracles/TileColor-core/l1-table; oracles/AddNewTiles-core/l1-table(compare pass 1121 frames)",
+      "confidence": "highest",
+      "file": "knowledge/mappings/decisions.md"
+    },
+    {
+      "id": "decision-tsc-l0-flags",
+      "kind": "feature",
+      "unity_feature": "L0/L1 编译门禁——本机 tsc 6.0.3 裸 CLI 对规程命令产生与被测代码无关的假失败",
+      "laya_impl": [
+        "tsc 统一 npx -y -p typescript@5.4.5",
+        "或追加 --ignoreDeprecations 6.0(消 TS5107 moduleResolution=node10 弃用 error)",
+        "追加 --strictNullChecks false 对齐 Laya 项目 tsconfig(消 null 初始化 TS2322 / null 实参 TS2345)",
+        "复刻代码 timer args 占位写 undefined 而非 null 保门禁净",
+        "检测员勿把 TS5107/TS2322/TS2345 误判 l0-failed"
+      ],
+      "category": "decisions",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/decisions.md"
+    },
+    {
+      "id": "decision-dotnet-oracle-gen",
+      "kind": "feature",
+      "unity_feature": "dotnet 生成 C# 真值表时 stdout 被污染(MSBuild 警告/--nologo 透传)致脏 JSON",
+      "laya_impl": [
+        "csproj 设 <Nullable>disable</Nullable> 消 CS8618/CS8625 警告",
+        "真值走文件而非 stdout(dotnet build -c Release 后直接执行 bin 下 exe > oracle.json",
+        "或 dotnet run -v q -- <out文件>)",
+        "net10 的 dotnet run 不认 -v q 之后位置的 --nologo(会当 args[0] 透传致 FileNotFoundException 假失败)"
+      ],
+      "category": "decisions",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/decisions.md"
+    },
+    {
+      "id": "decision-l2-runtime-capture",
+      "kind": "feature",
+      "unity_feature": "L2 真实运行时双端逐帧采集(Laya 真引擎 + Unity 探针主动驱动),及其采集边界",
+      "laya_impl": [
+        "Laya 侧:加载 release/web/libs 真引擎(core+d3+webgl_2D+webgl_3D+ui2 顺序关键)+灌 index.js 同款 config+Laya.init(w",
+        "h);headless Chromium 加 --use-gl=swiftshader;写 Laya.timer.delta+手调 script.onUpdate() 做固定步长;tsc 编 ES module 后给相对 import 补 .js 后缀",
+        "Unity 侧:探针 driveMethod 主动驱动(禁目标 enabled+每帧反射调 Update()+try-catch 容忍注入 NPE)",
+        "与 Laya 手动 step 对称、不依赖 batchmode player loop",
+        "边界:仅当核心观测字段更新早于注入字段 NPE 时 Unity 侧才采得到",
+        "否则归 L3 集成"
+      ],
+      "category": "decisions",
+      "status": "verified",
+      "source": "inferred",
+      "verified_by": "l2-run-2026-06-16#MenuTransitionAnimation-core",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/decisions.md"
+    },
+    {
+      "id": "decision-l3-engine-loop",
+      "kind": "feature",
+      "unity_feature": "L3 集成测试(引擎真实主循环)+ 真实 Unity 引擎他证(回应模拟测试怎么保证真对得上)",
+      "laya_impl": [
+        "Laya 侧:L3 用引擎真实主循环(非 L2 固定步长手动驱动);Laya.init 后建组件→await 真实延迟(~400ms)让主循环跑帧激活组件(onAwake/onStart 引擎调)→destroy() 才触发 onDestroy",
+        "Unity 侧:程序化重建同布局跑消除主链采 combo/numberOfTiles 与 Laya 版+推导预期三方一致(自证升他证)",
+        "Move while 下落须加 guard<100000 防 batchmode 物理查询不可靠无限下移卡死"
+      ],
+      "category": "decisions",
+      "status": "verified",
+      "source": "inferred",
+      "verified_by": "l3-run-2026-06-16#NearbyTilesWithSameColor-core; l3-unity-oracle-2026-06-16#combo3",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/decisions.md"
+    },
+    {
+      "id": "decision-demo-playable",
+      "kind": "feature",
+      "unity_feature": "阶段8 可玩 demo——15 个移植模块在真实 Laya 引擎组装成可交互游戏(端到端验证比 L3 集成更进一步)",
+      "laya_impl": [
+        "Laya.init 必须用固定尺寸(750",
+        "1334)而非 (0",
+        0,
+        "WebGL)(后者组件系统/帧循环不正常→onDestroy 不触发+getImageData 报错)",
+        "tileFactory 静态工厂注入渲染(core 产裸 Sprite",
+        "demo 替换画彩色方块+mouseEnabled 引擎点击自动调 onMouseDown)",
+        "computeViewTransform 把数值相机状态换算 stage 缩放居中",
+        "headless swiftshader 不渲染矢量绘制(真浏览器真 GPU 可见)"
+      ],
+      "category": "decisions",
+      "status": "verified",
+      "source": "inferred",
+      "verified_by": "demo-2026-06-16#playable",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/decisions.md"
+    },
+    {
+      "id": "decision-searchroot-gamemanager",
+      "kind": "feature",
+      "unity_feature": "demo/场景接线——组件 static searchRoot 未覆盖 GameManager 导致跨组件 findByName 失败",
+      "laya_impl": [
+        "searchRoot 必须同时覆盖棋盘 tile 和 GameManager 节点(指向同时含二者的场景根",
+        "如 Laya.stage",
+        "勿只指棋盘容器 board)",
+        "否则 onMouseDown 里 findNodeByName 找不到 GM→ArrangeColumns/AddNewTiles/Score 全不触发",
+        "而消除/下落/计分不依赖 GM 照常→bug 隐蔽"
+      ],
+      "category": "decisions",
+      "status": "verified",
+      "source": "inferred",
+      "verified_by": "demo-2026-06-16#column-compact-fix",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/decisions.md"
+    },
+    {
+      "id": "decision-compare-scalar-field",
+      "kind": "feature",
+      "unity_feature": "compare-config 字段命名/类型——逻辑序号数组被误套 PPU/flipY 或被 SPATIAL_HINT 误判 missing_mapping",
+      "laya_impl": [
+        "凡 L1 纯函数返回逻辑序号/枚举/计数(非世界坐标):type=scalar + epsilon=1e-9 精确比",
+        "绝不套 map-units-ppu/map-coordinate-system 的 PPU/flipY",
+        "字段名避开 position/pos/scale/bound/vertex/velocity 等空间词(compare.mjs SPATIAL_HINT 正则会在配规则前拦截强判 missing_mapping)→ 用 survivorXs/survivorCount 而非 columnPositions"
+      ],
+      "category": "decisions",
+      "status": "verified",
+      "source": "oracle-verified",
+      "verified_by": "oracle-run-2026-06-16#ArrangeColumns",
+      "confidence": "highest",
+      "file": "knowledge/mappings/decisions.md"
+    },
+    {
+      "id": "decision-preserve-quirk-identifiers",
+      "kind": "feature",
+      "unity_feature": "移植纪律——源码拼错的公共标识符 / 故意不完整的方法 是契约不是疏漏",
+      "laya_impl": [
+        "拼错的公共标识符(Vars.canDestoryTiles)逐字保留",
+        "严禁顺手修正拼写(否则跨类引用与两端采集字段名全断裂)",
+        "故意保留的怪癖(RestartVariables 只重置 8/12 字段、Menus 重开局依赖 mode 留存)不得补全"
+      ],
+      "category": "decisions",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/decisions.md"
+    },
+    {
+      "id": "map-onmousedown",
+      "kind": "api",
+      "unity": "UnityEngine MonoBehaviour.OnMouseDown()(碰撞体点击回调)",
+      "laya": "Laya.Script.onMouseDown?(evt: Laya.Event): void",
+      "category": "events",
+      "status": "guessed",
+      "source": "laya-types",
+      "confidence": "medium",
+      "file": "knowledge/mappings/events.md"
+    },
+    {
+      "id": "map-time-units",
+      "kind": "api",
+      "unity": "UnityEngine.Time.deltaTime(秒)",
+      "laya": "Laya.timer.delta(毫秒)",
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "laya-types",
+      "links": [],
+      "confidence": "medium",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "feat-update-loop",
+      "kind": "feature",
+      "unity_feature": "MonoBehaviour 生命周期(Awake/Start/Update/FixedUpdate/LateUpdate)",
+      "laya_impl": [
+        "Laya.Script 的 onAwake/onStart/onUpdate/onLateUpdate",
+        "FixedUpdate 需自实现固定步长累加器"
+      ],
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "laya-types",
+      "links": [
+        "map-time-units"
+      ],
+      "confidence": "medium",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "feat-coroutine-delay",
+      "kind": "feature",
+      "unity_feature": "协程 yield return new WaitForSeconds(t) 的延时",
+      "laya_impl": [
+        "Laya.timer.once(ms",
+        "caller",
+        "fn)",
+        "或 async/await + 受步长驱动的自实现调度器"
+      ],
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "laya-types",
+      "links": [
+        "map-time-units"
+      ],
+      "confidence": "medium",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "map-setactive",
+      "kind": "api",
+      "unity": "UnityEngine.GameObject.SetActive(bool)",
+      "laya": "Laya.Node.active",
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "laya-types",
+      "confidence": "medium",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "map-gameobject-find",
+      "kind": "api",
+      "unity": "UnityEngine.GameObject.Find(name) / Destroy(GameObject.Find(name))",
+      "laya": "自 Laya.stage 深度优先按 node.name 查找(找到即返回);销毁=找到才 destroy(),找不到 no-op",
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "map-dontdestroyonload",
+      "kind": "api",
+      "unity": "UnityEngine.Object.DontDestroyOnLoad(obj)",
+      "laya": "Laya.stage.addChild(node)(挂持久根)",
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "laya-types",
+      "confidence": "medium",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "map-findobjectsoftype",
+      "kind": "api",
+      "unity": "UnityEngine.Object.FindObjectsOfType(type)",
+      "laya": "类内静态存活实例注册表 private static _live: T[](onAwake 注册、onDestroy 注销,计数=_live.length)",
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "laya-types",
+      "confidence": "medium",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "map-unity-tag",
+      "kind": "api",
+      "unity": "UnityEngine gameObject.tag / FindGameObjectsWithTag(tag)",
+      "laya": "节点自定义属性 __unityTag + setTag/getTag/findNodesByTag(全插件单一信源,深度优先按创建序)",
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "map-timescale",
+      "kind": "api",
+      "unity": "UnityEngine.Time.timeScale",
+      "laya": "Laya.timer.scale",
+      "category": "lifecycle",
+      "status": "verified",
+      "source": "laya-types",
+      "verified_by": "oracle-run-2026-06-16#Menus-core",
+      "confidence": "medium",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "feat-static-monobehaviour",
+      "kind": "feature",
+      "unity_feature": "纯静态 MonoBehaviour 容器(全成员 static、零生命周期、从不实例挂载,如 Vars.cs)",
+      "laya_impl": [
+        "普通 TS 静态类(不继承 Laya.Script、不挂节点)",
+        "行为 1:1"
+      ],
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "feat-pureclass-holder-forward",
+      "kind": "feature",
+      "unity_feature": "core 卡 MonoBehaviour 仅被 GetComponent 调方法、不用生命周期钩子(如 AddNewTiles)",
+      "laya_impl": [
+        "移植为不 extends Laya.Script 的纯类(可 headless 直跑 L1)",
+        "纯类非 Component",
+        "getComponent 取不到 → GameManager 节点持有实例属性 (gm as any).addNewTiles 转发",
+        "判空 no-op"
+      ],
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "feat-object-destroy",
+      "kind": "feature",
+      "unity_feature": "UnityEngine.Object.Destroy(go) 帧末统一延迟销毁 / Destroy(go,t) 延迟销毁 / OnDestroy 级联泛洪消除",
+      "laya_impl": [
+        "Node.destroy(destroyChild=true) 立即生效、当场离父+清事件/timer(removeSelf 只摘不毁)",
+        "循环内销毁改先标记、循环后统一 destroy 保中间态轨迹",
+        "延迟销毁用 onUpdate 帧累计 (delta/1000)>=t 或 timer.once(±1帧抖动)",
+        "邻居/占位查找显式排除 node.destroyed",
+        "destroy 幂等(_destroyed 守卫)→ onDestroy 恰一次",
+        "combo/numberOfTiles 与销毁顺序无关"
+      ],
+      "category": "lifecycle",
+      "status": "verified",
+      "source": "laya-source",
+      "verified_by": "release/web/libs/laya.core.js Node.destroy 一手核验; oracle-run-2026-06-16#NearbyTilesWithSameColor-core; oracle-run-2026-06-16#ArrangeColumns",
+      "confidence": "high",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "feat-invoke-timer-once",
+      "kind": "feature",
+      "unity_feature": "UnityEngine MonoBehaviour.Invoke(method, t秒)",
+      "laya_impl": [
+        "Laya.timer.once(t*1000",
+        "caller",
+        "fn",
+        "undefined",
+        "false)(必须显式 coverBefore=false 复刻堆叠语义)",
+        "onDestroy 里 Laya.timer.clear(this",
+        "fn) 防清场后幽灵回调"
+      ],
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "laya-types",
+      "confidence": "medium",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "feat-frame-rate-stepping",
+      "kind": "feature",
+      "unity_feature": "Unity Update 内每帧 ±常量的帧数制动画 / 累加式步进计时器 timer+=dt; if(timer>=阈值){timer=0;step;}",
+      "laya_impl": [
+        "onUpdate 内每帧等量累加(不改 deltaTime 制)",
+        "到点 timer=0 丢弃溢出量(非 timer-=阈值 补偿式)",
+        "运行端锁 60fps(stage.frameRate)/采集走固定步长 harness 驱动 onUpdate"
+      ],
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "feat-dependency-cycle-injection",
+      "kind": "feature",
+      "unity_feature": "两个 MonoBehaviour 互相 GameObject.Find+GetComponent 调用形成双向依赖环(如 Menus↔TimeModeTimer)",
+      "laya_impl": [
+        "被依赖方不 import 依赖方、暴露回调注入点(onTimeUp:(()=>void)|null)",
+        "依赖方单向 import 并在已有接线点注入真实实现(tmt.onTimeUp=()=>this.ClearTheScene())",
+        "未注入时回调为 null 判空跳过"
+      ],
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "feat-null-injected-field-guard",
+      "kind": "feature",
+      "unity_feature": "场景注入字段(Inspector 拖拽,batchmode 为 null)的 core 卡处理",
+      "laya_impl": [
+        "Laya 侧判空跳过该字段副作用、其余构建照常",
+        "Unity 采集侧用桩对象保命",
+        "null 场景差异由卡 notes 显式记录",
+        "验收别拿 null 场景做对比基准"
+      ],
+      "category": "lifecycle",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/lifecycle.md"
+    },
+    {
+      "id": "map-coordinate-system",
+      "kind": "feature",
+      "unity_feature": "坐标系(左手系、纵轴向上、单位米)",
+      "laya_impl": [
+        "3D:Laya.Vector3 同为左手系纵轴向上",
+        "2D:屏幕坐标系纵轴向下"
+      ],
+      "category": "math",
+      "status": "guessed",
+      "source": "laya-types",
+      "links": [
+        "map-units-ppu"
+      ],
+      "confidence": "medium",
+      "file": "knowledge/mappings/math.md"
+    },
+    {
+      "id": "map-units-ppu",
+      "kind": "feature",
+      "unity_feature": "长度单位(米)",
+      "laya_impl": [
+        "3D:米(一致",
+        "缩放=1)",
+        "2D:像素(乘 PPU 缩放系数)"
+      ],
+      "category": "math",
+      "status": "guessed",
+      "source": "laya-types",
+      "links": [
+        "map-coordinate-system"
+      ],
+      "confidence": "medium",
+      "file": "knowledge/mappings/math.md"
+    },
+    {
+      "id": "map-vector3",
+      "kind": "api",
+      "unity": "UnityEngine.Vector3",
+      "laya": "Laya.Vector3",
+      "category": "math",
+      "status": "guessed",
+      "source": "laya-types",
+      "links": [
+        "map-coordinate-system",
+        "map-units-ppu"
+      ],
+      "confidence": "medium",
+      "file": "knowledge/mappings/math.md"
+    },
+    {
+      "id": "feat-int-division",
+      "kind": "feature",
+      "unity_feature": "C# 整数除法 int/int(向零截断)",
+      "laya_impl": [
+        "Math.trunc(a/b)",
+        "正数域可用 Math.floor(captureBoard.mts 实践)"
+      ],
+      "category": "math",
+      "status": "guessed",
+      "source": "unity-source",
+      "confidence": "high",
+      "file": "knowledge/mappings/math.md"
+    },
+    {
+      "id": "feat-random-range-int",
+      "kind": "feature",
+      "unity_feature": "UnityEngine.Random.Range(int,int)(上界排除)",
+      "laya_impl": [
+        "Math.floor(Math.random()*n)(n 非负域 floor==trunc)",
+        "跨引擎 RNG 不可对齐:依赖随机索引的映射抽纯函数 test-export",
+        "随机路径只验区间不变量 0<=v<n"
+      ],
+      "category": "math",
+      "status": "verified",
+      "source": "inferred",
+      "verified_by": "oracles/TileColor-core/l1-table/capture.json invariantResult",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/math.md"
+    },
+    {
+      "id": "feat-float32-fround",
+      "kind": "feature",
+      "unity_feature": "C# float(float32)逐帧累加的帧状态机",
+      "laya_impl": [
+        "常量先量化 const STEP=Math.fround(0.07)",
+        "每步 s=Math.fround(s±STEP)(IEEE 正确舍入",
+        "等价 C# float 加法",
+        "无双重舍入)"
+      ],
+      "category": "math",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/math.md"
+    },
+    {
+      "id": "feat-screen-to-world",
+      "kind": "feature",
+      "unity_feature": "Camera.main.ScreenToWorldPoint(屏幕坐标→世界坐标,如飘字落点)",
+      "laya_impl": [
+        "Laya 2D 无透视相机",
+        "调用方直接传 Laya 舞台点击坐标(stage.mouseX/Y)",
+        "飘字挂场景坐标系原位",
+        "观感留 -ui 卡 L4 人工核对"
+      ],
+      "category": "math",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/math.md"
+    },
+    {
+      "id": "feat-worldpos-setparent",
+      "kind": "feature",
+      "unity_feature": "Transform.position(世界坐标)赋值后再 transform.parent=p(setParent 保世界坐标)",
+      "laya_impl": [
+        "node.pos(局部坐标) + parent.addChild(node)(addChild 保局部坐标)",
+        "仅当目标父节点变换恒等(原点、无缩放旋转)时数值等价",
+        "否则显式做 世界→局部 换算"
+      ],
+      "category": "math",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/math.md"
+    },
+    {
+      "id": "feat-column-container-logical-coord",
+      "kind": "feature",
+      "unity_feature": "列容器移动(column.position)后子 tile 的逻辑坐标与视觉坐标一致性(Unity 用世界坐标,OverlapCircle 取世界坐标)",
+      "laya_impl": [
+        "getLogicalPos 累加父链 logicalPos、setLogicalPos 减父链(对称)",
+        "使 tile 世界逻辑=自身+父位移、与视觉一致",
+        "一处修 CreateTiles 共享函数即覆盖泛洪/列压缩/下落所有用坐标的卡"
+      ],
+      "category": "math",
+      "status": "verified",
+      "source": "inferred",
+      "verified_by": "demo-2026-06-16#column-coord-fix",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/math.md"
+    },
+    {
+      "id": "feat-overlapcircle-grid",
+      "kind": "feature",
+      "unity_feature": "UnityEngine.Physics2D.OverlapCircle(point, radius=0, layerMask)(存在性点查询)",
+      "laya_impl": [
+        "位置 Math.round 后入 Map<'x,y'",
+        "cell> 网格占位查询(不启用物理引擎)",
+        "邻居查询即 get((x±1)+','+y)",
+        "命中的具名非 tile 碰撞体按名排除"
+      ],
+      "category": "physics",
+      "status": "verified",
+      "source": "oracle-verified",
+      "verified_by": "AvailableMoves-core L1 verdict=pass(17帧,compare@1.1.0,epsilon=1e-9)",
+      "confidence": "highest",
+      "file": "knowledge/mappings/physics.md"
+    },
+    {
+      "id": "map-slider-max",
+      "kind": "api",
+      "unity": "UnityEngine.UI.Slider.maxValue / value",
+      "laya": "Laya.Slider.max / value",
+      "category": "render",
+      "status": "guessed",
+      "source": "laya-types",
+      "confidence": "medium",
+      "file": "knowledge/mappings/render.md"
+    },
+    {
+      "id": "map-color",
+      "kind": "api",
+      "unity": "UnityEngine.Color",
+      "laya": "Laya.Color",
+      "category": "render",
+      "status": "guessed",
+      "source": "laya-types",
+      "confidence": "medium",
+      "file": "knowledge/mappings/render.md"
+    },
+    {
+      "id": "map-image-alpha",
+      "kind": "api",
+      "unity": "UnityEngine.UI.Image.color = new Color(r,g,b,a)(RGB 恒定只动 alpha)",
+      "laya": "Laya.Sprite.alpha(0-1,1:1 对应 color.a)",
+      "category": "render",
+      "status": "guessed",
+      "source": "laya-types",
+      "confidence": "medium",
+      "file": "knowledge/mappings/render.md"
+    },
+    {
+      "id": "map-recttransform-scale",
+      "kind": "api",
+      "unity": "UnityEngine.RectTransform.localScale = new Vector2(s,s)",
+      "laya": "Laya.Sprite.scaleX / scaleY",
+      "category": "render",
+      "status": "guessed",
+      "source": "laya-types",
+      "confidence": "medium",
+      "file": "knowledge/mappings/render.md"
+    },
+    {
+      "id": "feat-camera-ortho-numeric",
+      "kind": "feature",
+      "unity_feature": "Camera.main.orthographicSize / transform.position(Laya 2D 无对应物)",
+      "laya_impl": [
+        "降为纯数值静态状态 static cameraOrthographicSize/cameraPosition 与 Unity 观测 1:1(可全自动比对)",
+        "渲染另走 stage 缩放偏移 scale=stageHeight/(2*ortho*PPU)+相机中心平移+y 翻转"
+      ],
+      "category": "render",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/render.md"
+    },
+    {
+      "id": "feat-spriterenderer-tint",
+      "kind": "feature",
+      "unity_feature": "UnityEngine.SpriteRenderer.color(对白底 sprite 的乘法 tint)",
+      "laya_impl": [
+        "Laya.Sprite 无 color 属性 → ColorFilter(乘法颜色矩阵)或 UI Image.color",
+        "收敛为独立 applyTint() 方法且 no-op 安全(无渲染目标不抛错)",
+        "观感需 L4 人眼签收"
+      ],
+      "category": "render",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/render.md"
+    },
+    {
+      "id": "map-playerprefs",
+      "kind": "api",
+      "unity": "UnityEngine.PlayerPrefs.GetInt(key)(缺省 0)",
+      "laya": "parseInt(Laya.LocalStorage.getItem(key), 10) || 0",
+      "category": "resources",
+      "status": "guessed",
+      "source": "laya-types",
+      "confidence": "medium",
+      "file": "knowledge/mappings/resources.md"
+    },
+    {
+      "id": "map-audiosource-playsound",
+      "kind": "api",
+      "unity": "UnityEngine.AudioSource.Play / GameObject.Find(name).GetComponent<AudioSource>().Play()",
+      "laya": "Laya.SoundManager.playSound(音频资产 url, loops?, complete?, startTime?)",
+      "category": "resources",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/resources.md"
+    },
+    {
+      "id": "feat-resources-load-factory",
+      "kind": "feature",
+      "unity_feature": "Instantiate(Resources.Load('x')) 同步预制体实例化",
+      "laya_impl": [
+        "core 类暴露可注入静态工厂 static xFactory:()=>Laya.Sprite|Node(默认裸 new)",
+        "-ui/-interaction 卡替换为真实预制 prefab.create()",
+        "工厂先定位、后由调用方 addChild 保 childCount-before 语义"
+      ],
+      "category": "resources",
+      "status": "guessed",
+      "source": "inferred",
+      "confidence": "lowest",
+      "file": "knowledge/mappings/resources.md"
+    }
+  ]
+}

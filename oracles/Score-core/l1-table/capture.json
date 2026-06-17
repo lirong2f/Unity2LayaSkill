@@ -1,0 +1,1 @@
+﻿{"probe":"L1真值表:oracle 用 dotnet run --project gen/(Program.cs 为 C# 原样表达式);laya 用 gen/run-laya.cjs 驱动 tsc 编译产物(标准L0命令+--outDir)","module":"见 gen/ 目录"}

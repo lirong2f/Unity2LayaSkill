@@ -1,0 +1,20 @@
+{
+  "probe": "dotnet 真值表重生成,见 gen/ 说明(Program.cs 原样抄入 AvailableMoves.cs:12-59 检测循环+分支结构+CheckAvailableMoves,OverlapCircle 半径0+Default 层 → 网格点字典查询(卡 notes a 钉死的等价);laya.json 由 gen/run-laya.cjs 跑移植后 AvailableMoves.resolveMoves 同输入采得,Vars 末态取自同一编译产物模块)",
+  "cardId": "AvailableMoves-core",
+  "layer": "L1",
+  "generatedAt": "2026-06-12",
+  "oracleSource": "E:/unityProject/projectColorBlock/Assets/Color Blocks/Scripts/AvailableMoves.cs (lines 12-59, verbatim; 场景/物理 API → 网格模拟映射见 Program.cs 文件头)",
+  "layaSource": "D:/work/LayaAirGameProject/ColorBlock/src/ColorBlocks/AvailableMoves.ts (static resolveMoves → detectAvailableMove/applyLevelUp)",
+  "branchCoverage": {
+    "branch1(同色四邻)": "cases 0-3,16(横/纵/负坐标/bottomCollider 在场/200 tile 满盘唯一邻接对)",
+    "branch2(无可消步且有 tile)": "cases 4-8,15(对角不算/相邻异色/隔2格/单 tile+bottomCollider 排除/孤立单 tile/满盘无邻接;Vars 全程不变)",
+    "branch3(无 tile 升级)": "cases 9-14(level 0→1 / 4→5(color=4) / 9→10(color=5) / 5→6 与 10→11(else-if 不改 color)/ bottomCollider 残留不影响;Init=20+level,10+level)"
+  },
+  "regen": [
+    "1) node gen/gen-inputs.mjs  → gen/inputs.json(17 个确定性 case)",
+    "2) %TEMP%/tilecolor-l1-oracle/availablemoves-core: dotnet new console(csproj 改 <Nullable>disable</Nullable>); copy gen/Program.cs; dotnet run -v q -- gen/inputs.json oracle.json(注:net10 SDK 下 `dotnet run --nologo` 会把 --nologo 当应用参数透传,勿加)",
+    "3) npx tsc --target es2017 --module commonjs --moduleResolution node --experimentalDecorators --skipLibCheck --strictNullChecks false --ignoreDeprecations 6.0 --outDir %TEMP%/tilecolor-l1-laya/availablemoves-core/js <AvailableMoves.ts> <LayaAir.d.ts>(在技能仓根目录跑,tsc 6.0.3)",
+    "4) node gen/run-laya.cjs %TEMP%/tilecolor-l1-laya/availablemoves-core/js gen/inputs.json laya.json",
+    "5) node tools/compare/compare.mjs --unity oracle.json --laya laya.json --config compare-config.json --out verdict.json"
+  ]
+}

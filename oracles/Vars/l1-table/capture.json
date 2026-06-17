@@ -1,0 +1,3 @@
+{
+  "probe": "dotnet真值表重生成,见 gen/README.md(生成器 gen/Program.cs,C# 原公式原样抄入;输入组合 gen/inputs.json;Laya 端 gen/laya-driver.mts)"
+}

@@ -1,0 +1,38 @@
+{
+  "pass": true,
+  "failed": [],
+  "afterClick": {
+    "combo": 3,
+    "numberOfTiles": 22,
+    "score": 0,
+    "canDestoryTiles": false
+  },
+  "afterMove": {
+    "combo": 0,
+    "numberOfTiles": 22,
+    "score": 9,
+    "canDestoryTiles": true
+  },
+  "expect": {
+    "afterClick": {
+      "combo": 3,
+      "numberOfTiles": 22,
+      "score": 0,
+      "canDestoryTiles": false,
+      "liveTiles": 22
+    },
+    "afterMove": {
+      "combo": 0,
+      "numberOfTiles": 22,
+      "score": 9,
+      "canDestoryTiles": true
+    }
+  },
+  "liveAfterClick": 22,
+  "log": [
+    "诊断 引擎激活后 destroy→onDestroy: combo→1(1=触发,0=未触发)",
+    "初始: numberOfTiles=25 颜色0块=[(0,2)(1,2)(2,2)]",
+    "点击(1,2)后[同步]: combo=3 numberOfTiles=22 score=0 canDestory=false 存活tile=22",
+    "Move后: combo=0 numberOfTiles=22 score=9 canDestory=true"
+  ]
+}

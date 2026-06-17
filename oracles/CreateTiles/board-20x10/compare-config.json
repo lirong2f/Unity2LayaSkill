@@ -1,0 +1,15 @@
+{
+  "epsilon": 1e-4,
+  "noiseBand": 1e-3,
+  "frameAlign": { "maxShift": 0 },
+  "whitelist": [],
+  "fields": {
+    "startPosRows": { "type": "scalar" },
+    "startPosColumn": { "type": "scalar" },
+    "oddNumber": { "type": "scalar" },
+    "oddNumberColumn": { "type": "scalar" },
+    "static:Vars.numberOfTiles": { "type": "scalar" },
+    "static:UnityEngine.Camera.main.orthographicSize": { "type": "scalar" },
+    "static:UnityEngine.Camera.main.transform.position": { "type": "point", "ppu": 1 }
+  }
+}

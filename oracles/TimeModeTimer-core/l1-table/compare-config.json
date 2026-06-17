@@ -1,0 +1,10 @@
+{
+  "epsilon": 1e-4,
+  "noiseBand": 1e-4,
+  "frameAlign": { "maxShift": 0 },
+  "whitelist": [],
+  "fields": {
+    "timer": { "type": "scalar" },
+    "timerText.text": { "type": "scalar" }
+  }
+}

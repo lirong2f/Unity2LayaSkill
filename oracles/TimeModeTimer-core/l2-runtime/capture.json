@@ -1,0 +1,1 @@
+{"layer":"L2","note":"L2双端真实运行时:Unity probe-TimeModeTimer-L2.json(driveMethod=Update+invoke OnEnable起步61);Laya l2-capture-timer.html(真实引擎+固定步长). 采 timer 倒计时递减曲线120帧.","fields":["timer"]}

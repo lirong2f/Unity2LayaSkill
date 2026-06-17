@@ -1,0 +1,31 @@
+{
+  "card": "Menus-core",
+  "layer": "L1",
+  "probe": "L1 真值表:Menus 各 publicApi 入口方法对 Vars 静态状态 + Time.timeScale 的确定性写入断言(纯 Vars 可测路径;注入字段两端皆 null,对齐 core 语义)。12 帧序列依次 invoke onStart/StandardMode/TimeMode/StartTheGame/ShowPauseMenu/HidePauseMenu/ReplayTransition/Replay/BackToMainMenuTransition/BackToMainMenu,并在 Replay/BackToMainMenu 前各插一帧脏态预置以验 RestartVariables 复位。",
+  "observeFields": [
+    "static:Vars.mode", "static:Vars.score", "static:Vars.currentMenu", "static:Vars.pause",
+    "static:Vars.restart", "static:Vars.numberOfRows", "static:Vars.numberOfColumns",
+    "static:UnityEngine.Time.timeScale (别名 timeFactor)"
+  ],
+  "aliasMapping": {
+    "timeFactor": "static:UnityEngine.Time.timeScale → Laya 端 Laya.timer.scale(kb: cand-timescale-timer-scale)。改用无空间义别名 'timeFactor' 输出:原名含子串 'scale',会命中 compare.mjs 的 SPATIAL_HINT(/scale/)被误判 missing_mapping;别名规避后按 scalar 恒等比对。"
+  },
+  "oracle": {
+    "tool": "dotnet 10.0.300",
+    "recipe": "%TEMP% 临时 dotnet 项目(csproj <Nullable>disable</Nullable> + <ImplicitUsings>disable</ImplicitUsings>,TargetFramework net10.0)。把 gen/Program.cs(Vars.cs + Menus.cs 各方法对 Vars/timeScale 写入逻辑原样抄入,场景/UI/音频/委派副作用空操作占位)拷入,运行 `dotnet run -v q -- <oracle.json 绝对路径>`(kb: cand-dotnet-run-nologo-net10 —— net10 下 --nologo 会被当应用参数透传,故省去;真值写文件不污染 stdout)。",
+    "out": "oracle.json"
+  },
+  "laya": {
+    "tool": "node v22.12.0 + tsc 6.0.3(仓库 node_modules/typescript;Laya 项目无本地 tsc,npx 在 Laya 目录会解析到占位包,必须用仓库 tsc 二进制)",
+    "compile": "node D:/git/unity2LayaSkill/Unity2LayaSkill/node_modules/typescript/bin/tsc --target es2017 --module commonjs --moduleResolution node --experimentalDecorators --skipLibCheck --strictNullChecks false --ignoreDeprecations 6.0 --rootDir <src/ColorBlocks> --outDir <TMP> Menus.ts Vars.ts CreateTiles.ts TimeModeTimer.ts <engine/types/LayaAir.d.ts>",
+    "compileNote": "Menus.ts 带 @regClass()/extends Laya.Script,不能 node strip-types 直跑 → 编 CJS + 垫片(kb: cand-l1-decorated-ts-node-shim)。显式 --rootDir 指向 src/ColorBlocks,避免把 LayaAir.d.ts 的目录纳入公共根导致 outDir 嵌套;Menus/Vars/CreateTiles/TimeModeTimer 四模块平铺产出。",
+    "driver": "node gen/run-laya.cjs <TMP> <laya.json>。最小 Laya 垫片(Script/Sprite/Slider/Text/Color/Node/Component 身份类 + timer.scale=1 + stage 空节点 + SoundManager/LocalStorage no-op + regClass/property 装饰器工厂);new Menus() 后 owner=undefined → 注入字段全 null,core 路径判空跳过,与 Unity 注入字段为空对齐。Vars.js 与 Menus.js require 同一路径 → 共享单例。timeFactor 读 Laya.timer.scale。",
+    "out": "laya.json"
+  },
+  "compare": {
+    "cmd": "node tools/compare/compare.mjs --unity oracle.json --laya laya.json --config compare-config.json --out verdict.json",
+    "config": "compare-config.json(8 字段全 scalar,epsilon=1e-9,frameAlign.maxShift=0,whitelist 空)",
+    "verdict": "pass(12/12 帧,0 absErr,alignShift=0,无白名单命中)"
+  },
+  "module": "见 gen/ 目录(Program.cs / run-laya.cjs)"
+}

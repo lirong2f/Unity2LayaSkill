@@ -1,0 +1,12 @@
+{
+  "targetType": "TimeModeTimer",
+  "objectPath": "GameManager",
+  "fields": ["timer"],
+  "frames": 120,
+  "tick": "Update",
+  "scene": "Color Blocks/Scene/Game.unity",
+  "driveMethod": "Update",
+  "invoke": { "method": "OnEnable", "args": [] },
+  "determinism": { "fixedDelta": 0.0166667, "seed": 12345 },
+  "attachIfMissing": true
+}

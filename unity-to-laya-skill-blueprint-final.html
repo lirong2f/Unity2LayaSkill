@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unity → LayaAir 移植「技能」· 设计蓝图（定稿·第二版）</title>
+<style>
+  :root{
+    --indigo:#4f46e5; --indigo-light:#eef2ff;
+    --ink:#1f2937; --muted:#64748b;
+    --line:#e2e8f0; --bg:#f7f8fa; --card:#ffffff;
+    --code-bg:#1e293b; --code-fg:#e2e8f0;
+    --amber:#d97706; --amber-light:#fffbeb;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.7; font-size:15px;
+  }
+  /* 头图 */
+  .hero{
+    background:linear-gradient(120deg,#1e1b2e 0%, #3b3f5c 45%, #4f46e5 100%);
+    color:#fff; padding:54px 24px 46px;
+  }
+  .hero-inner{max-width:1140px; margin:0 auto;}
+  .hero h1{margin:0 0 10px; font-size:30px; letter-spacing:.5px}
+  .hero p{margin:4px 0; opacity:.92; font-size:15px}
+  .hero .tags{margin-top:16px; display:flex; gap:8px; flex-wrap:wrap}
+  .hero .tag{
+    display:inline-block; padding:4px 12px; border-radius:999px;
+    background:rgba(255,255,255,.15); font-size:12.5px; letter-spacing:.3px;
+  }
+  .hero .tag.gold{background:rgba(251,191,36,.22); color:#fde68a; font-weight:600}
+  /* 布局 */
+  .layout{max-width:1140px; margin:28px auto; padding:0 20px; display:flex; gap:32px; align-items:flex-start;}
+  nav.toc{
+    position:sticky; top:18px; width:256px; flex:0 0 256px;
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 14px;
+    font-size:13.5px; max-height:calc(100vh - 40px); overflow:auto;
+  }
+  nav.toc h4{margin:0 0 10px; font-size:12px; color:var(--muted); letter-spacing:1px}
+  nav.toc a{display:block; color:var(--ink); text-decoration:none; padding:5px 8px; border-radius:7px; margin-bottom:2px}
+  nav.toc a:hover{background:var(--indigo-light); color:var(--indigo)}
+  .content{flex:1; min-width:0}
+  /* 区块 */
+  section{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:26px 30px; margin-bottom:24px; scroll-margin-top:16px;}
+  section > h2{margin:0 0 4px; font-size:21px; color:var(--indigo); display:flex; align-items:center; gap:10px}
+  section > h2 .num{
+    flex:0 0 auto; width:30px; height:30px; border-radius:8px; background:var(--indigo); color:#fff;
+    font-size:14px; display:inline-flex; align-items:center; justify-content:center;
+  }
+  .lead{color:var(--muted); margin:2px 0 18px; font-size:14.5px}
+  h3{font-size:16px; margin:24px 0 8px; padding-left:10px; border-left:3px solid var(--indigo)}
+  h4.mini{font-size:14px; margin:16px 0 6px; color:var(--ink)}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0; padding-left:22px}
+  li{margin:5px 0}
+  /* 表格 */
+  table{border-collapse:collapse; width:100%; margin:12px 0; font-size:13.5px}
+  th,td{border:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top}
+  th{background:#f1f5f9; font-weight:600}
+  tr:nth-child(even) td{background:#fafbfc}
+  /* 代码 */
+  pre{background:var(--code-bg); color:var(--code-fg); padding:15px 16px; border-radius:10px; overflow-x:auto; font-size:12.7px; line-height:1.55; margin:12px 0}
+  pre code{font-family:"Cascadia Code","Consolas",ui-monospace,monospace}
+  code{font-family:"Cascadia Code","Consolas",ui-monospace,monospace}
+  p code,li code,td code,h4 code{background:var(--indigo-light); color:var(--indigo); padding:1.5px 6px; border-radius:5px; font-size:12.5px}
+  /* 提示框 */
+  .callout{border-left:4px solid; padding:12px 16px; border-radius:0 10px 10px 0; margin:14px 0; font-size:14px}
+  .callout .lbl{font-weight:700; display:block; margin-bottom:3px; font-size:13px; letter-spacing:.3px}
+  .insight{border-color:#3b82f6; background:#eff6ff}
+  .insight .lbl{color:#2563eb}
+  .pitfall{border-color:#ef4444; background:#fef2f2}
+  .pitfall .lbl{color:#dc2626}
+  .rule{border-color:#10b981; background:#ecfdf5}
+  .rule .lbl{color:#059669}
+  .tip{border-color:#8b5cf6; background:#f5f3ff}
+  .tip .lbl{color:#7c3aed}
+  .delta{border-color:var(--amber); background:var(--amber-light)}
+  .delta .lbl{color:var(--amber)}
+  /* 分层图 */
+  .stack{margin:16px 0}
+  .stack .row{
+    border:1px solid var(--line); border-radius:10px; padding:11px 16px; margin:7px 0;
+    display:flex; align-items:center; gap:14px;
+  }
+  .stack .row b{flex:0 0 150px; color:var(--indigo)}
+  .stack .row span{color:var(--muted); font-size:13.5px}
+  .stack .l1{background:#eef2ff} .stack .l2{background:#f5f3ff}
+  .stack .l3{background:#ecfdf5} .stack .l4{background:#fff7ed}
+  /* 功能块网格 */
+  .blockmap{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:16px 0}
+  .block{border:1px solid var(--line); border-radius:12px; padding:13px 15px; background:#fcfcff}
+  .block .bh{display:flex; align-items:center; gap:9px; margin-bottom:5px}
+  .block .bn{flex:0 0 auto; width:24px; height:24px; border-radius:6px; background:var(--indigo); color:#fff; font-size:12.5px; display:inline-flex; align-items:center; justify-content:center; font-weight:700}
+  .block .bt{font-weight:700; font-size:14.5px}
+  .block .bd{color:var(--muted); font-size:13px; margin:2px 0 8px}
+  .block .form{font-size:12px}
+  /* 形态标签 */
+  .pill{display:inline-block; padding:1px 9px; border-radius:999px; font-size:11.5px; font-weight:600; line-height:1.7}
+  .pill.tool{background:#dbeafe; color:#1d4ed8}
+  .pill.agent{background:#ede9fe; color:#6d28d9}
+  .pill.skill{background:#dcfce7; color:#15803d}
+  .pill.flow{background:#fee2e2; color:#b91c1c}
+  .pill.kb{background:#fef3c7; color:#b45309}
+  .pill.human{background:#fde68a; color:#92400e}
+  .pill.g{background:#fee2e2; color:#b91c1c}
+  .pill.v{background:#dcfce7; color:#15803d}
+  .pill.b{background:#fef9c3; color:#a16207}
+  /* 生命周期 */
+  .phases{display:grid; grid-template-columns:1fr; gap:10px; margin:14px 0}
+  .phase{display:flex; gap:14px; align-items:flex-start; border:1px solid var(--line); border-radius:10px; padding:12px 14px}
+  .phase .badge{flex:0 0 auto; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; align-self:flex-start; margin-top:2px; white-space:nowrap}
+  .badge.human{background:#fef3c7; color:#b45309}
+  .badge.machine{background:#dbeafe; color:#1d4ed8}
+  .badge.both{background:#e9d5ff; color:#7c3aed}
+  .phase .body b{display:block; margin-bottom:2px}
+  .phase .body span{color:var(--muted); font-size:13.5px}
+  /* 文档卡片 */
+  .doccard{border:1px solid var(--line); border-radius:12px; background:#0f172a; color:#e2e8f0; padding:0; margin:14px 0; overflow:hidden}
+  .doccard .dh{background:#1e293b; padding:9px 15px; font-size:13px; color:#93c5fd; border-bottom:1px solid #334155; font-family:"Cascadia Code","Consolas",monospace}
+  .doccard pre{margin:0; border-radius:0; background:transparent}
+  /* 图例 */
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin:10px 0}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  /* 总流程图 */
+  .fc{margin:18px 0}
+  .fc .step{border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:#fff; max-width:580px; margin:0 auto}
+  .fc .step .t{font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px}
+  .fc .step .d{color:var(--muted); font-size:12.5px; margin-top:3px}
+  .fc .arrow{text-align:center; color:var(--muted); font-size:13px; margin:6px 0}
+  .fc .who{flex:0 0 auto; font-size:11px; font-weight:700; padding:1px 8px; border-radius:999px}
+  .fc .who.h{background:#fef3c7; color:#b45309}
+  .fc .who.m{background:#dbeafe; color:#1d4ed8}
+  .fc .who.b{background:#e9d5ff; color:#7c3aed}
+  .fc .who.opt{background:#ecfdf5; color:#059669}
+  .fc .branch{display:flex; gap:14px; max-width:780px; margin:0 auto; align-items:stretch}
+  .fc .branch > div{flex:1; display:flex; flex-direction:column}
+  .fc .branch .step{max-width:none; flex:1}
+  .fc .lane-lbl{text-align:center; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px}
+  .fc .gate{background:#ecfdf5; border-color:#10b981; text-align:center; font-weight:700; color:#059669}
+  .fc .rail{border:1px dashed var(--amber); background:var(--amber-light); border-radius:10px; padding:10px 14px; max-width:780px; margin:16px auto 0; font-size:12.5px; color:var(--ink)}
+  hr{border:none; border-top:1px dashed var(--line); margin:22px 0}
+  .footer{max-width:1140px; margin:0 auto 50px; padding:0 20px; color:var(--muted); font-size:13px; text-align:center}
+  @media (max-width:920px){
+    .layout{flex-direction:column}
+    nav.toc{position:relative; width:100%; flex-basis:auto; top:0; max-height:none}
+    .stack .row b{flex-basis:110px}
+    .blockmap{grid-template-columns:1fr}
+    .fc .branch{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1>Unity → LayaAir「完美复刻」技能 · 设计蓝图</h1>
+    <p>把一个 Unity（C# 语言）插件按行为一比一复刻到 LayaAir（TypeScript 语言），并交付成可商品化的产品。</p>
+    <p>一套<b>能自我验证、自我纠错、可商品化、越用越稳</b>的移植体系 —— 给自己看的「宪法 + 路线图」。</p>
+    <div class="tags">
+      <span class="tag gold">★ 定稿 · 第二版</span>
+      <span class="tag">环境自检 → 分层验证 → 自学习知识库 → 产品化</span>
+      <span class="tag">沉淀于 2026-06-08</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc">
+    <h4>目录</h4>
+    <a href="#s0">0 · 这份定稿是什么</a>
+    <a href="#s1">1 · 设计公理（概念词典）</a>
+    <a href="#s2">2 · 系统总览（功能块全景）</a>
+    <a href="#s3">3 · 立项前置（任务说明 + 自检）</a>
+    <a href="#s4">4 · 源码剖析与代码类型学</a>
+    <a href="#s5">5 · 分层验证方案（核心）</a>
+    <a href="#s6">6 · 真值采集（双端）</a>
+    <a href="#s7">7 · 对比裁决</a>
+    <a href="#s8">8 · 复刻 ⇄ 检测闭环</a>
+    <a href="#s9">9 · 会进化的知识库</a>
+    <a href="#s10">10 · 人工验证清单</a>
+    <a href="#s11">11 · 可观测与回归护栏</a>
+    <a href="#s12">12 · 产品化交付</a>
+    <a href="#s13">13 · 智能体花名册</a>
+    <a href="#s14">14 · 命令行工具清单与文档规范</a>
+    <a href="#s15">15 · 目录骨架（落地）</a>
+    <a href="#s16">16 · 完整生命周期</a>
+    <a href="#s17">17 · 总流程图（全景）</a>
+  </nav>
+
+  <main class="content">
+
+    <!-- 0 -->
+    <section id="s0">
+      <h2><span class="num">0</span> 这份定稿是什么</h2>
+      <p class="lead">先把方向钉死：这是给「移植体系」本身的设计图，不是移植代码本身。</p>
+
+      <div class="callout tip">
+        <span class="lbl">📖 全文用语约定</span>
+        正文一律用中文叙述，不用英文缩写。<b>只有三类保留英文</b>：① 产品名（Unity、LayaAir、TypeScript、C#、Node.js 等）；② 等宽代码块里的标识符、文件名、命令名、接口名（如 <code>capture-unity</code>、<code>oracle.json</code>、<code>Vector3</code>）—— 这些是要真实敲进代码的名字，翻译了反而不可用。文末 <a href="#s1">§1 附一张「代码与产品名词对照表」</a>，看到代码里的英文可回查。
+      </div>
+
+      <div class="callout insight">
+        <span class="lbl">★ 总目标</span>
+        把一个 <b>Unity（C# 语言）插件</b>，按<b>行为</b>一比一复刻到 <b>LayaAir（TypeScript 语言）</b>，并最终交付成一个<b>可商品化</b>、能持续维护的产品。
+      </div>
+
+      <p>关键思路：<b>不直接手写复刻代码，而是先造一套「能自我验证、自我纠错、可复用、越用越稳」的移植体系</b>，再用它去批量复刻。这份定稿就是这套体系的工程设计。</p>
+
+      <div class="callout delta">
+        <span class="lbl">▲ 相对初稿，这版定稿补了什么（专治「深度不够 / 有漏洞」）</span>
+        <b>① 开局环境自检</b>：先把「有没有 Unity、能不能无界面跑、Laya 工具链齐不齐」检完，再决定哪些能自动、哪些得降级人工（§3）。<br>
+        <b>② 代码类型学 + 分层验证</b>：按代码功能类型分类，每类配一套<b>预写好的</b>验证配方；验证分五层逐层推进（§4、§5）。<br>
+        <b>③ 自动 / 人工硬路由</b>：能自动测的全部进自动闭环，测不到的<b>自动生成人工清单</b>逐条签收（§5、§10）。<br>
+        <b>④ 知识库定一个确定框架</b>：文档即代码的「映射注册表」，不再罗列多种范式（§9）。<br>
+        <b>⑤ 双端采集都讲透</b>：补上 Laya 侧采集的真实边界（渲染类同样测不到），不再只讲 Unity 侧（§6）。<br>
+        <b>⑥ 全量命令行工具清单 + 强制文档规范</b>：每个工具一份说明文档，保证可扩展、可交接、可商品化（§14）。
+      </div>
+
+      <h3>需求对照表（你的要求 → 落在哪一节）</h3>
+      <table>
+        <tr><th>你的要求</th><th>落在</th></tr>
+        <tr><td>产品化完整</td><td>§12 交付 · §14 工具文档 · §15 目录骨架</td></tr>
+        <tr><td>按不同代码功能类型分层设计验证、逐层验证</td><td>§4 类型学 · §5 分层验证</td></tr>
+        <tr><td>能自动测的全自动，测不到的列表让人逐一验</td><td>§5 路由 · §10 人工清单</td></tr>
+        <tr><td>验证流程提前写好</td><td>§5 预写配方 · 技能内嵌标准流程</td></tr>
+        <tr><td>会进化的知识库，定一个确定框架</td><td>§9 知识库</td></tr>
+        <tr><td>让工具越来越稳定</td><td>§9 证据溯源 · §11 回归护栏</td></tr>
+        <tr><td>最开始把该做的检测做了（有没有 Unity 等）</td><td>§3 环境自检</td></tr>
+        <tr><td>大纲：功能块 / 各是智能体还是工具 / 能力 / 命令行 / 文档</td><td>§2 全景 · §13 智能体 · §14 工具</td></tr>
+      </table>
+
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 实情校准（基于对真实工程的扫描，2026-06-08，如实记录、不许假装有）</span>
+        本项目真实目标：把一个 <b>Unity 源插件</b>移植为对应的 <b>Laya 目标工程</b>（移植工程的核心模块已在复刻）。扫描后两个「一手源码」的真实可读情况：<br>
+        <b>① Unity 侧：本地无源插件的 C# 源码（整棵目录树里 <code>.cs</code> 文件数为 0），也无 Unity 工程</b> —— 只有若干份<b>分析文档（网页格式）</b>（二手）。后果：<code>capture-unity</code>「跑无界面批处理、采真值基准」的前提<b>当前不成立</b>，需先把真实 Unity 工程 + 源插件放进来；否则 Unity 侧真值只能退化为「读分析文档」，置信度低、须标注。<br>
+        <b>② Laya 侧：本地只有类型声明文件 <code>engine/types/LayaAir.d.ts</code>（4.1 兆字节、全量接口签名），无引擎实现源码</b>。后果：能查「接口长什么样、参数类型」，查不到「某接口内部怎么算」；要弄清行为，需从代码托管平台拉取 LayaAir 源码，或显式标注为「自行推断」（见 §9 知识来源阶梯）。
+      </div>
+    </section>
+
+    <!-- 1 -->
+    <section id="s1">
+      <h2><span class="num">1</span> 设计公理（概念词典与判断标准）</h2>
+      <p class="lead">六个底层积木，越往下越「确定」，越往上越靠「判断」。这是分清「该交给智能体还是做成工具」的依据。</p>
+      <table>
+        <tr><th>概念</th><th>是什么（一句话）</th><th>关键特征</th></tr>
+        <tr><td><b>工具</b><br>(确定性能力)</td><td>一段确定性代码：参数进、标准数据出，谁调都一样</td><td>同输入同输出、不变、是地基积木</td></tr>
+        <tr><td><b>智能体</b><br>(分身)</td><td>派出去干活的子进程，独立上下文，只回报结论</td><td>可并行、靠判断、处理意外</td></tr>
+        <tr><td><b>技能</b><br>(技能包)</td><td>预写好的标准流程 + 领域知识，可附带脚本</td><td>固定标准流程、用 <code>/名字</code> 触发、可复用</td></tr>
+        <tr><td><b>工作流</b><br>(编排脚本)</td><td>用代码确定性地编排几十个智能体，后台批量并行</td><td>需显式开启、耗费算力、对付大活</td></tr>
+        <tr><td><b>斜杠命令</b></td><td>把常用提示词存成 <code>/快捷词</code></td><td>轻量、是「提示词快捷方式」</td></tr>
+        <tr><td><b>模型上下文协议</b></td><td>给智能体装「外接口」，把外部 / 自建服务变成原生工具</td><td>能力集合、清单固定参数可变、重型、跨项目才值</td></tr>
+      </table>
+
+      <div class="callout insight">
+        <span class="lbl">★ 黄金判断标准：该做成工具，还是交给智能体</span>
+        <b>同样输入必须同样输出 → 做成工具（写死的命令行代码）。</b><br>
+        <b>需要判断、随机应变、处理意外 → 交给智能体。</b><br>
+        本设计的硬规矩：<b>凡是确定性的机械步骤，一律下沉成带文档的命令行工具；智能体只保留「判读 / 决策 / 纠错」的脑力部分。</b>
+      </div>
+
+      <h3>代码与产品名词对照表（正文已全用中文；这些保留为代码标识符或产品名的英文，在此一次性解释）</h3>
+      <table>
+        <tr><th>名词</th><th>中文 / 解释</th></tr>
+        <tr><td colspan="2" style="background:#eef2ff;font-weight:600">产品 / 技术名</td></tr>
+        <tr><td><b>Unity</b> / <b>LayaAir</b></td><td>两个游戏引擎：源引擎（用 C# 语言）与目标引擎（用 TypeScript 语言）</td></tr>
+        <tr><td><b>C#</b> / <b>TypeScript</b></td><td>两种编程语言（Unity 用前者，LayaAir 用后者）</td></tr>
+        <tr><td><b>Node.js</b></td><td>一种在终端跑 JavaScript / TypeScript 的运行时</td></tr>
+        <tr><td><b>Git</b></td><td>版本控制工具（记录改动、可回滚、可审计）</td></tr>
+        <tr><td><b>Roslyn</b></td><td>微软的 C# 编译器 / 源码分析库，用来解析 C# 代码</td></tr>
+        <tr><td><b>Playwright</b></td><td>浏览器自动化工具，可无界面跑网页并截图</td></tr>
+        <tr><td colspan="2" style="background:#eef2ff;font-weight:600">Unity 端代码里会出现的名字</td></tr>
+        <tr><td><code>MonoBehaviour</code></td><td>Unity 脚本基类：挂在游戏对象上、带生命周期回调</td></tr>
+        <tr><td><code>Update</code>/<code>FixedUpdate</code>/<code>LateUpdate</code></td><td>每帧回调：普通帧 / 固定步长物理帧 / 帧末</td></tr>
+        <tr><td>协程（<code>yield</code>）</td><td>能跨多帧分段执行的函数；<code>yield</code> 表示「这帧先停、下帧再继续」</td></tr>
+        <tr><td><code>Mesh</code> / <code>Transform</code> / <code>Rigidbody</code></td><td>网格 / 变换（位置·旋转·缩放）/ 物理刚体</td></tr>
+        <tr><td><code>Vector3</code> / 着色器</td><td>三维向量 / 着色器（在显卡上算颜色的小程序）</td></tr>
+        <tr><td>运行模式 / 编辑模式测试</td><td>Unity 两种测试：运行模式真跑游戏循环，编辑模式不启动运行时</td></tr>
+        <tr><td><code>dotnet test</code></td><td>.NET 的命令行跑测试命令（纯算法可不开 Unity 直接测）</td></tr>
+        <tr><td colspan="2" style="background:#eef2ff;font-weight:600">数据 / 知识库 / 工具相关</td></tr>
+        <tr><td>真值基准（标准答案）</td><td>当「对错答案」用的标准输出，复刻结果跟它逐帧比对</td></tr>
+        <tr><td>容差</td><td>很小的允许误差阈值；浮点数对比用，避免要求逐位完全相等</td></tr>
+        <tr><td>头部元信息</td><td>一份文本文件顶部用 <code>---</code> 包起来的一段元数据（字段：值）</td></tr>
+        <tr><td>静态检查</td><td>不运行代码，自动查格式 / 规范 / 明显错误</td></tr>
+        <tr><td>证据溯源</td><td>一条结论的证据出处（谁、何时、靠什么得出）</td></tr>
+        <tr><td>处理器侧 / 显卡侧</td><td>数据在处理器（运算）上算出来 / 数据要靠显卡（渲染）才出得来</td></tr>
+        <tr><td>持续集成</td><td>每次提交代码后自动跑构建 / 测试的流水线</td></tr>
+      </table>
+    </section>
+
+    <!-- 2 -->
+    <section id="s2">
+      <h2><span class="num">2</span> 系统总览（功能块全景）</h2>
+      <p class="lead">整套体系拆成 13 块能力。下面每块都标了「设计成什么形态」—— 这就是你要的大纲。</p>
+
+      <div class="legend">
+        <span><span class="pill tool">命令行工具</span> 确定性工具</span>
+        <span><span class="pill agent">智能体</span> 靠判断</span>
+        <span><span class="pill skill">技能</span> 总编排</span>
+        <span><span class="pill flow">工作流</span> 批量并行</span>
+        <span><span class="pill kb">知识库</span> 长期记忆</span>
+        <span><span class="pill human">人</span> 把关</span>
+      </div>
+
+      <div class="blockmap">
+        <div class="block">
+          <div class="bh"><span class="bn">1</span><span class="bt">环境自检</span></div>
+          <div class="bd">开局体检：有没有 Unity / 版本 / 许可证 / 能否无界面跑 / Node.js / Laya 工具链 / Git / .NET。产出「能力矩阵」，决定哪些能自动、哪些降级。</div>
+          <div class="form"><span class="pill tool">工具：port-doctor</span> &nbsp;由<span class="pill skill">技能</span>开局调用</div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">2</span><span class="bt">源码剖析与分类</span></div>
+          <div class="bd">扫描插件源码 → 枚举类型 / 成员 / 依赖 → 按「代码功能类型」分类 → 拓扑排序 → <b>给每个模块生成移植用例卡</b>（工单 + 验证契约）。机械抽取是工具，最终归类靠判断。</div>
+          <div class="form"><span class="pill agent">智能体：剖析员（surveyor）</span> + <span class="pill tool">工具：code-scan</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">3</span><span class="bt">验证策略路由</span></div>
+          <div class="bd">读每个模块的代码类型 → 查「验证矩阵」决定走哪几层验证 → 把每张卡分流到 5 种 lane（auto / semi-auto / human / blocked / skip）。</div>
+          <div class="form"><span class="pill skill">技能内嵌标准流程</span> + <span class="pill kb">验证矩阵知识</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">4</span><span class="bt">真值采集（Unity 侧）</span></div>
+          <div class="bd">通用反射探针 + 无界面批处理编排，零侵入、可还原、确定性，逐帧导出 <code>oracle.json</code>。</div>
+          <div class="form"><span class="pill tool">工具：capture-unity</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">5</span><span class="bt">行为采集（Laya 侧）</span></div>
+          <div class="bd">在 LayaAir 自带运行时里跑（用它的开发工具 / 命令行，<b>不是裸 Node.js</b>），喂同样输入逐帧导出 <code>laya.json</code>，输入输出契约与 Unity 侧对齐。</div>
+          <div class="form"><span class="pill tool">工具：capture-laya</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">6</span><span class="bt">对比裁决</span></div>
+          <div class="bd">纯函数：坐标归一 → 容差比对、逐帧序列对齐、差异定位、可接受差异白名单。永远脚本，不做模型上下文协议服务。</div>
+          <div class="form"><span class="pill tool">工具：compare</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">7</span><span class="bt">复刻实现</span></div>
+          <div class="bd">查知识库 → 用 Laya 地道写法实现 → 标注可追溯来源 → 失败读差异重试。需要判断与改写。</div>
+          <div class="form"><span class="pill agent">智能体：复刻员（porting）</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">8</span><span class="bt">检测闭环裁决</span></div>
+          <div class="bd">机械地调采集 → 采集 → 对比，再用脑子判读：是真不一致还是浮点噪声？根因在哪层？<b>按失败类型路由到对应修复路径</b>（§8 失败升级规则），反哺复刻员。</div>
+          <div class="form"><span class="pill agent">智能体：检测员（detection）</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">9</span><span class="bt">会进化的知识库</span></div>
+          <div class="bd">结构化映射条目 + 状态机 + 证据溯源 + 机器可读镜像。智能体只通过命令行套件读写，保证结构约定不坏。</div>
+          <div class="form"><span class="pill kb">数据</span> + <span class="pill tool">工具：kb-query / update / validate / index</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">10</span><span class="bt">人工验证清单</span></div>
+          <div class="bd">把「测不到的」自动汇成结构化清单：每条带复现步骤 + 验收判据 + 签收槽位，交给人逐条验。</div>
+          <div class="form"><span class="pill tool">工具：gen-human-checklist</span> + <span class="pill human">人执行</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">11</span><span class="bt">可观测与回归护栏</span></div>
+          <div class="bd">自动生成状态面板（已复刻 / 已验证 / 失效 / 覆盖率）；所有已验证的真值攒成回归集，任何改动重跑全套。</div>
+          <div class="form"><span class="pill tool">工具：gen-status</span> + <span class="pill tool">工具：regress</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">12</span><span class="bt">产品化交付</span></div>
+          <div class="bd">接口文档 / 示例工程 / 迁移指南 / 打包发版 / 上游版本增量比对移植。机械部分是工具，文档措辞需轻判断。</div>
+          <div class="form"><span class="pill tool">工具：gen-api-docs / package / upstream-diff</span> + <span class="pill agent">轻量智能体</span></div>
+        </div>
+        <div class="block">
+          <div class="bh"><span class="bn">13</span><span class="bt">总编排</span></div>
+          <div class="bd">唯一总指挥 <code>/port</code>：把上面所有块串成标准流程，人在两端把关；模块多 → 触发工作流拓扑并行。</div>
+          <div class="form"><span class="pill skill">技能：/port</span> + <span class="pill flow">工作流（量大时）</span></div>
+        </div>
+      </div>
+
+      <h3>分层架构（谁调谁，别套娃）</h3>
+      <div class="stack">
+        <div class="row l4"><b>工作流</b><span>量大时后台批量并行：拓扑排序后并行复刻多个独立模块</span></div>
+        <div class="row l3"><b>技能 /port</b><span>唯一总指挥：环境自检 → 剖析 → 路由 → 复刻自验闭环 → 人工清单 → 产品化</span></div>
+        <div class="row l2"><b>智能体</b><span>剖析员 / 复刻员 / 检测员：查知识库 → 干活 → 更新知识库；处理判断与意外</span></div>
+        <div class="row l1"><b>命令行工具 + 知识库</b><span>确定性积木（自检 / 扫描 / 采集 / 对比 / 状态 / 打包…）＋ 会纠错的长期记忆</span></div>
+      </div>
+
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 易错点：不是「技能调一堆技能」</span>
+        是 <b>一个技能编排一堆智能体</b>，智能体再调命令行工具 / 知识库。固定分层 <b>技能 → 智能体 → 工具</b>，理由：①职责分明 ②避免嵌套套娃，让上下文和算力失控。
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="s3">
+      <h2><span class="num">3</span> 立项前置：移植任务说明 + 环境自检</h2>
+      <p class="lead">动手前三件事：① 人填「移植任务说明」（唯一前置输入，定目标）；② 跑环境自检（含源码可读性）；③ <b>校验任务说明与源材料对不对，有问题打回补充、循环到没问题才进移植</b>。都在验证之前完成。</p>
+
+      <h3>移植任务说明（动手前先填这一份：唯一的前置输入）</h3>
+      <div class="callout insight">
+        <span class="lbl">★ 它是什么：验证之前就填好的输入，既「明确目标」又「喂给后续复刻」</span>
+        整套流水线只需要这一份人填的输入。它一锤定下「这次到底要干什么、算什么完成」；之后剖析、采集、对比、复刻要用的路径 / 版本 / 入口全从这里取，<b>不在中途反复追问</b>。只问 6 类信息：
+      </div>
+      <table>
+        <tr><th>类别</th><th>问什么</th><th>下游谁用</th></tr>
+        <tr><td><b>① 移植什么</b></td><td>整个插件 / 某个文件夹 / 某些类 / 某个功能</td><td>定范围（§4）</td></tr>
+        <tr><td><b>② Unity 源材料在哪</b></td><td>Unity 工程路径、C# 源码路径、Unity 版本、相关文档或网页</td><td>采集 + 源码可读性检查（§3 / §6）</td></tr>
+        <tr><td><b>③ LayaAir 目标在哪</b></td><td>LayaAir 项目目录、目标输出目录、LayaAir 版本、引擎源码或类型声明位置</td><td>复刻 + 采集（§6 / §13）</td></tr>
+        <tr><td><b>④ 怎么处理范围</b></td><td>只翻译指定目录 / 自动带上依赖 / 外部依赖只做接口占位</td><td>剖析 + 拓扑（§4）</td></tr>
+        <tr><td><b>⑤ 怎么验证</b></td><td>Unity 示例场景、运行入口、参考录屏 / 截图、自动测试入口、人工验收项</td><td>验证配方 + 人工清单（§5 / §10）</td></tr>
+        <tr><td><b>⑥ 什么算完成</b></td><td>编译通过 / Demo 跑通 / 行为一致 / 人工清单通过 / 可打包交付</td><td>验收门（§16）</td></tr>
+      </table>
+      <div class="callout rule">
+        <span class="lbl">✓ 源码不强制：有最好，没有就如实填、按置信降级</span>
+        <b>不强制要求有 Unity 源码</b> —— 有 C# 一手源码最好（真值可采、置信能到一手 / 已验证）；没有就如实填「只有文档 / 网页」，下面的环境自检据此<b>降级而非罢工</b>，后续按<b>知识来源阶梯</b>（§9）老实标置信。LayaAir 侧同理（有引擎源码最好，只有类型声明也能起步）。
+      </div>
+      <pre><code># porting-task.yaml —— 唯一前置输入，填一次，全程当事实依据
+target:    "整个插件 | 文件夹 X | 类 A,B | 功能 F"          # ① 移植什么
+unity:                                                    # ② Unity 源材料在哪
+  project:  "D:/.../UnityProject"     # 没有就留空
+  src:      "Assets/Plugins/Foo"      # C# 源码；没有填 null
+  version:  "2021.3.30f1"
+  docs:     ["分析文档.html", "https://..."]
+laya:                                                     # ③ LayaAir 目标在哪
+  project:  "D:/.../ClothPlugin"
+  outDir:   "src/foo"
+  version:  "3.x"
+  engineSrc:"engine/types/LayaAir.d.ts"   # 引擎源码或类型声明
+scope:      "only-listed | with-deps | stub-external"     # ④ 范围怎么处理
+verify:                                                   # ⑤ 怎么验证
+  unityScene: "Examples/Foo.unity"
+  entry:      "FooDemo.Run()"
+  refMedia:   ["ref/foo.mp4"]
+  autoTest:   "dotnet test / 运行模式测试"
+  manual:     ["拖尾视觉", "手感"]
+done:       ["编译通过","Demo 跑通","行为一致","人工清单通过","可打包"]  # ⑥ 算完成
+</code></pre>
+
+      <h3>环境自检（工具：port-doctor）</h3>
+      <div class="callout insight">
+        <span class="lbl">★ 为什么自检必须最先做、且做成工具</span>
+        整套「自动验证」的前提是「能拿到 Unity 真实行为」。如果连 Unity 都没装 / 许可证没激活 / 无界面跑不通，那所有「自动对比」全是假的。<b>自检是确定性检查 → 做成命令行工具 <code>port-doctor</code></b>，开局跑一次，产出一张「能力矩阵」，喂给技能决定降级策略。
+      </div>
+
+      <h3>检测清单（一项都不能漏）</h3>
+      <table>
+        <tr><th>类别</th><th>检测项</th><th>检不过的后果 / 降级</th></tr>
+        <tr><td rowspan="4">Unity 侧</td><td>Unity 编辑器是否安装、哪些版本</td><td>无 → 无法采真值，全部自动项降级人工</td></tr>
+        <tr><td>目标版本是否与插件 <code>ProjectVersion.txt</code> 匹配</td><td>不匹配 → 行为可能漂移，警告并要求确认</td></tr>
+        <tr><td>许可证是否激活、能否用 <code>-batchmode -nographics</code> 无界面起进程</td><td>不能无界面 → 采集需人值守，标记半自动</td></tr>
+        <tr><td>测试框架包（<code>com.unity.test-framework</code>）是否在工程</td><td>缺 → 探针注入前自动补清单（在隔离副本里）</td></tr>
+        <tr><td rowspan="3">Laya 侧</td><td><b>LayaAir 开发工具 / 命令行工具链</b>是否就位（采集要在 Laya 真实运行时里跑）</td><td>缺 → <code>capture-laya</code> 无法在 Laya 环境采，阻断；<b>不退化到裸 Node.js</b></td></tr>
+        <tr><td>LayaAir 引擎包 / 运行时 + Node.js（命令行依赖它）是否就位</td><td>缺 → 阻断，给出安装指引</td></tr>
+        <tr><td>显卡侧渲染项（E2 类）能否真渲染截图（LayaAir 预览 / 构建）</td><td>不可得 → E2 渲染项直接进人工清单</td></tr>
+        <tr><td rowspan="3">通用</td><td>.NET 开发包（纯算法走 <code>dotnet test</code> 抽离）</td><td>缺 → 纯算法项回退到运行模式采集</td></tr>
+        <tr><td>Git（可追溯 / 上游比对 / 工程还原校验）</td><td>缺 → 还原校验改用文件哈希快照</td></tr>
+        <tr><td>磁盘空间 / 临时目录可写（隔离副本要用）</td><td>不足 → 阻断</td></tr>
+      </table>
+
+      <div class="callout rule">
+        <span class="lbl">✓ 产出：能力矩阵 env-report.json（机器可读，驱动降级）</span>
+        每条标 <code>ok | degraded | blocked</code>（正常 / 降级 / 阻断），降级注明降级方式，阻断注明修复指引。<b>技能读这张表来决定：能自动的进自动闭环，不能自动的提前进人工清单。</b><br>
+        它还<b>核对任务说明里填的各源码路径是否真的可读</b>（源码可读性）—— 不强制有 Unity 源码，缺了就降级、按 §9 知识来源阶梯标置信，不罢工。
+      </div>
+      <pre><code>// env-report.json（节选）
+{
+  "unity":  { "status":"ok",       "editors":["2021.3.30f1"], "batchmode":true },
+  "laya":   { "status":"ok",       "layaCli":true, "runtime":"layaair", "pixelRenderAuto":false },
+  "dotnet": { "status":"degraded", "reason":"未装开发包，纯算法回退运行模式采集" },
+  "git":    { "status":"ok" },
+  "verdict":{ "canAutoVerify":true, "renderToHuman":true }
+}</code></pre>
+
+      <div class="callout delta">
+        <span class="lbl">▲ 关键设计：降级而非崩溃</span>
+        自检不是「不满足就罢工」，而是<b>把每个缺口翻译成一条降级路径</b>，并在状态面板上<b>响亮标注</b>哪些模块因环境受限只能人工。环境是会变的（今天没装 .NET，明天装了），所以能力矩阵每次开工都重跑。
+      </div>
+
+      <h3>前置校验闭环：资料对不上就打回补充，直到没问题才进移植</h3>
+      <div class="callout rule">
+        <span class="lbl">✓ 自检的同时校验任务说明的源材料「是不是真的对」 —— 有问题循环补，过了才动手</span>
+        <code>port-doctor</code> 不只查工具链，还拿任务说明<b>逐项对一遍现实</b>：填的路径在不在、源码读不读得到、版本对不对、声称要移植的类 / 功能在源码里找不找得到、示例场景 / 运行入口 / 参考媒体存不存在、依赖闭不闭合。<br>
+        <b>任一对不上 → 产出「资料问题清单」交给人 → 人补充 / 修正 → 重跑校验 → …… 循环到没问题，才进入移植流程（§4 起）。</b>
+      </div>
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 区分「说有却没有（硬问题，必须补）」与「如实说没有（软缺口，降级放行）」</span>
+        <b>硬问题</b>（资料自相矛盾 / 找不到声称的东西）：如「填了 C# 源码路径却读不到」「要移植的类不存在」「示例场景缺失」 —— <b>必须让人补 / 改，不补不进</b>。<br>
+        <b>软缺口</b>（如实声明的缺失）：如「本来就没有 Unity 源码，只填了文档」 —— <b>不算问题，可放行</b>，但受影响的卡标 <code>blocked</code>（挂起，等补齐源码 / 工程再转 <code>auto</code> / <code>human</code>），<b>不要标成 <code>human</code></b>（§5 路由）。<br>
+        校验只揪硬问题，<b>绝不替人脑补 / 假装资料齐了</b>。
+      </div>
+      <pre><code>填任务说明 ─▶ port-doctor 校验(环境 + 源材料对现实)
+     ▲                    │
+     │  人补充 / 修正       ├─ 有硬问题 ─▶ 输出「资料问题清单」─┐
+     └────────────────────┘                                 │ 循环
+                          └─ 没问题(硬问题=0) ─▶ 进入移植流程(§4 剖析…)
+
+// validation-report.json（节选）
+{ "ok": false,
+  "issues": [
+    { "field":"unity.src",        "problem":"路径不存在",        "fix":"补正确的 C# 源码路径，或填 null 走文档降级" },
+    { "field":"target",           "problem":"类 FooBar 找不到",   "fix":"改移植范围，或补源码" },
+    { "field":"verify.unityScene","problem":"示例场景缺失",      "fix":"补场景，或把该项标为人工" }
+  ] }</code></pre>
+    </section>
+
+    <!-- 4 -->
+    <section id="s4">
+      <h2><span class="num">4</span> 源码剖析与代码类型学</h2>
+      <p class="lead">分层验证的前提，是先把每个类 / 方法归到「代码功能类型」—— 不同类型，验证策略天差地别。</p>
+
+      <div class="callout insight">
+        <span class="lbl">★ 一切分流的源头：先分类，再决定怎么验</span>
+        「纯数学函数」和「依赖渲染的粒子特效」根本不能用同一把尺子量。所以剖析阶段必须给每个目标贴上<b>代码类型标签</b>，这个标签直接决定它走哪几层验证、能不能自动测（§5）。
+      </div>
+
+      <h3>代码功能类型学（渲染类按「数据落在处理器还是显卡」再拆两支）</h3>
+      <table>
+        <tr><th>代码类型</th><th>典型特征</th><th>能自动测?</th><th>主验证手段</th></tr>
+        <tr><td><b>A 纯算法 / 纯逻辑</b></td><td>不引用 Unity 引擎，输入→输出无副作用</td><td><span class="pill v">全自动</span></td><td>抽离用 <code>dotnet test</code> / 值对比（最干净）</td></tr>
+        <tr><td><b>B 有状态逻辑组件</b></td><td>持有内部状态，方法改状态，但不碰渲染</td><td><span class="pill v">全自动</span></td><td>编辑 / 运行模式逐帧采真值</td></tr>
+        <tr><td><b>C 帧驱动 / 协程</b></td><td>依赖每帧回调（<code>Update</code> 等）、<code>yield</code> 时序</td><td><span class="pill v">全自动</span></td><td>运行模式逐帧序列采真值</td></tr>
+        <tr><td><b>D 物理依赖</b></td><td>刚体 / 碰撞 / 关节</td><td><span class="pill b">条件自动</span></td><td>锁定步长后逐帧采真值（须确定性）</td></tr>
+        <tr><td><b>E1 渲染的几何数据</b><br>(处理器侧)</td><td>改网格顶点 / 法线、改变换或骨骼矩阵、包围盒 —— 结果是处理器侧可读的数值</td><td><span class="pill v">全自动</span></td><td>逐帧导出顶点数组 / 矩阵，比对真值（带容差）</td></tr>
+        <tr><td><b>E2 纯显卡 / 感知渲染</b></td><td>着色器颜色、材质、粒子视觉、最终屏幕像素</td><td><span class="pill g">人工为主</span></td><td>人工肉眼 / 半自动像素比对</td></tr>
+        <tr><td><b>F 音频 / 输入 / 交互</b></td><td>声音、手势、界面交互时序</td><td><span class="pill g">人工为主</span></td><td>人工脚本化操作核对</td></tr>
+        <tr><td><b>G 编辑器工具 / 平台接口</b></td><td>仅编辑器、文件 / 网络 / 平台耦合</td><td><span class="pill g">人工 / 不适用</span></td><td>人工或界定为不移植</td></tr>
+      </table>
+
+      <div class="callout insight">
+        <span class="lbl">★ 渲染 ≠ 全靠人看：先问「结果落在处理器还是显卡」</span>
+        很多「渲染」其实是 <b>处理器侧的几何数据</b>在驱动画面，这些数据是数值、能自动对；只有真跑到显卡出像素的才必须人看：<br>
+        <b>· 改网格顶点 / 法线</b> → 导出顶点坐标数组，逐帧比对真值（E1，全自动）。<br>
+        <b>· 改变换 / 渲染位置 / 骨骼姿态</b> → 导出世界矩阵或 位置·旋转·缩放，逐帧对比（E1，全自动）。<br>
+        <b>· 着色器颜色、材质、粒子最终像素</b> → 只能人肉眼或半自动像素比对（E2，人工）。<br>
+        <b>意义重大：对「每帧改写网格顶点」的形变类插件（网格变形、蒙皮、软体 / 形变模拟这一大类），每帧的核心产出就是「算出来的网格顶点位置」 —— 这正是 E1，几乎全部可自动测。</b>真要人看的，只剩材质 / 光照那层显卡皮（E2）。
+      </div>
+
+      <h3>怎么分类（工具 code-scan 给信号，剖析员拍板）</h3>
+      <p><b>命令行工具 <code>code-scan</code></b>（确定性）：解析 C# 源码（优先用 Roslyn，退化时用结构化正则），抽取每个类型的：命名空间、基类（是否 <code>MonoBehaviour</code>）、生命周期方法、是否含协程、是否引用渲染 / 物理 / 音频 / 输入 / 编辑器相关接口、对外公开接口签名、对其它类型的依赖边。输出 <code>port-manifest.json</code> 的原始字段 + 一个<b>分类建议</b>。</p>
+      <p><b>智能体 剖析员（<code>surveyor</code>）</b>（判断）：读 <code>code-scan</code> 的信号，处理灰色地带（一个类既有逻辑又碰渲染 → 拆分 / 标多类型），确认最终类型标签与依赖拓扑序。</p>
+
+      <h3>移植用例卡（剖析员的产物：每个模块一张「工单 + 验证契约」）</h3>
+      <p>剖析员拆完任务后，给<b>每个模块</b>生成一张机器可读的卡，规定六件事：<b>翻译什么 · 依赖谁 · 输出到哪 · 按哪几层验证 · 观察哪些字段 · 走自动还是人工</b>。一份 <code>port-manifest.json</code> ＝ 一叠卡（就是任务队列），下面是其中一张：</p>
+      <pre><code>// 移植用例卡 —— port-manifest.json 里的一条（一个模块一张）
+{
+  "id":          "FooController",
+  "what":        "PluginNamespace.FooController",   // ① 翻译什么
+  "dependsOn":   ["MathUtil", "Curve"],             // ② 依赖谁（拓扑排序用）
+  "output":      "src/foo/FooController.ts",        // ③ 输出到哪
+  "codeType":    "C",                               // 剖析员拍板
+  "publicApi":   ["Tick(float dt)", "Reset()", "State { get }"], // 要保住的行为契约
+  "verifyLayers":["L0","L2","L3"],                  // ④ 按哪几层验证（§5 矩阵推导）
+  "observeFields":["velocity","_state","phase"],    // ⑤ 观察哪些字段（喂给采集探针）
+  "judge":       "single-step",                     // 判据：逐帧 / 单步 / 短窗 / 统计量（§6 混沌）
+  "lane":        "auto",         // ⑥ 路由：auto|semi-auto|human|blocked|skip（怎么处理这任务，§5）
+  "state":       "queued"                           // 编排态：queued|running|passed|retry|escalated（仅排队/并行/重试用）
+}</code></pre>
+
+      <div class="callout insight">
+        <span class="lbl">★ 作用：把「模糊目标」变成「可执行单元」</span>
+        复刻员和检测员<b>按同一份契约执行</b>，不临场猜「翻哪个、验几层、看哪些字段、自动还是人工」；卡还让任务能<b>排队 / 并行 / 重试 / 回溯</b> —— 工作流就是按一张张卡来调度的。<br>
+        连接三方：<b>剖析员拆任务 → 生成移植用例卡 → 复刻员 / 检测员按卡执行</b>。
+      </div>
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 边界：卡只管「契约」，不越界（三个「不是」）</span>
+        <b>· 不是代码实现</b> —— 真正翻译是复刻员的活，卡只下指令。<br>
+        <b>· 不是验证结果</b> —— 详细失败过程在检测 / 对比输出和人工清单里，卡只留<b>轻量编排态</b>（排队 / 重试 / 升级），不记失败细节。<br>
+        <b>· 不是总看板</b> —— 全项目进度汇总是 <code>gen-status</code> / 状态面板（§11）的事。
+      </div>
+
+      <div class="callout tip">
+        <span class="lbl">拓扑排序：叶子 → 根</span>
+        先复刻被依赖的底层（如 <code>MathUtil</code>、<code>Curve</code>），再做上层。既保证「下层已验证才动上层」，又正好喂给工作流做并行编排。
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="s5">
+      <h2><span class="num">5</span> 分层验证方案（核心：逐层验证 + 自动 / 人工硬路由）</h2>
+      <p class="lead">这是定稿的心脏：验证不是一把尺子量到底，而是五层金字塔，按代码类型决定走哪几层，能自动的全自动、测不到的进人工。</p>
+
+      <h3>验证金字塔（第0层最便宜最先跑，越往上越贵越靠后）</h3>
+      <div class="stack">
+        <div class="row l1"><b>第0层 静态 / 结构</b><span>能否编译 · 接口签名对齐 · 类型映射静态检查 · 可追溯注释齐全。最便宜，所有类型都跑。<span class="pill v">全自动</span></span></div>
+        <div class="row l1"><b>第1层 单元 / 纯值</b><span>同输入比单次输出值（带容差）。适用 A / B。<span class="pill v">全自动</span></span></div>
+        <div class="row l2"><b>第2层 时序 / 逐帧</b><span>逐帧真值序列对比（带容差 + 序列对齐）。适用 B / C / D / E1（顶点、矩阵也走这层）。<span class="pill v">全自动</span></span></div>
+        <div class="row l3"><b>第3层 集成 / 端到端</b><span>多模块协作、脚本化场景跑通。适用 C / F 的可脚本部分。<span class="pill v">全自动</span></span></div>
+        <div class="row l4"><b>第4层 感知 / 人工</b><span>渲染像素 · 音频 · 交互手感。适用 E2 / F / G。<span class="pill g">人工（部分半自动像素比对）</span></span></div>
+      </div>
+
+      <div class="callout rule">
+        <span class="lbl">✓ 逐层验证铁律：低层不过，不验高层</span>
+        一个模块必须先过第0层，再过第1层，再第2层…… <b>失败止于最低层并立即定位</b>（编译都过不了就别谈逐帧对比）。这既是测试金字塔的经典原则，也让差异的根因范围一层层收窄。
+      </div>
+
+      <h3>代码类型 × 验证层 = 预写好的验证配方（提前写死，不临场发挥）</h3>
+      <table>
+        <tr><th>代码类型</th><th>第0层</th><th>第1层</th><th>第2层</th><th>第3层</th><th>第4层</th><th>路由</th></tr>
+        <tr><td>A 纯算法</td><td>✅</td><td>✅</td><td>—</td><td>—</td><td>—</td><td><span class="pill v">全自动</span></td></tr>
+        <tr><td>B 有状态逻辑</td><td>✅</td><td>✅</td><td>✅</td><td>○</td><td>—</td><td><span class="pill v">全自动</span></td></tr>
+        <tr><td>C 帧驱动 / 协程</td><td>✅</td><td>○</td><td>✅</td><td>✅</td><td>—</td><td><span class="pill v">全自动</span></td></tr>
+        <tr><td>D 物理</td><td>✅</td><td>—</td><td>✅*</td><td>○</td><td>—</td><td><span class="pill b">条件自动</span>（*须锁步长）</td></tr>
+        <tr><td>E1 渲染几何数据</td><td>✅</td><td>○</td><td>✅</td><td>○</td><td>—</td><td><span class="pill v">全自动</span>（顶点 / 矩阵真值）</td></tr>
+        <tr><td>E2 纯显卡 / 感知</td><td>✅</td><td>—</td><td>—</td><td>—</td><td>✅</td><td><span class="pill g">人工 / 半自动像素</span></td></tr>
+        <tr><td>F 音频 / 输入 / 交互</td><td>✅</td><td>—</td><td>○</td><td>○</td><td>✅</td><td><span class="pill g">人工为主</span></td></tr>
+        <tr><td>G 编辑器 / 平台</td><td>✅</td><td>—</td><td>—</td><td>○</td><td>✅</td><td><span class="pill g">人工 / 不移植</span></td></tr>
+      </table>
+      <p style="font-size:12.5px;color:var(--muted)">✅ 必跑 · ○ 视情况 · — 不适用。这张表是<b>知识库里的一份标准流程资产</b>，技能直接查它给每个模块算出该走哪几层（<code>verifyLayers</code>）。</p>
+
+      <h3>路由状态：5 种，别把「做不了」混成「人工看一下」</h3>
+      <div class="callout insight">
+        <span class="lbl">★ 路由 = 代码类型允许度 × 环境 / 材料是否到位（先把任务分清楚「怎么处理」）</span>
+        不是只有「自动 / 人工」两档。每张卡的 <code>lane</code> 先定成下面 5 种之一，<b>让流程诚实</b> —— 「暂时做不了」「半自动」「纯人工」「明确跳过」各归各位，不混为一谈。
+      </div>
+      <table>
+        <tr><th>lane</th><th>含义</th><th>什么时候</th></tr>
+        <tr><td><code>auto</code></td><td>自动移植 + 自动验证</td><td>有源码 / 有真值 / 能跑采集（A·B·C·D·E1）</td></tr>
+        <tr><td><code>semi-auto</code></td><td>部分自动，最后要人确认</td><td>有截图 / 录屏辅助、半自动像素比对，但最终靠肉眼（部分 E2）</td></tr>
+        <tr><td><code>human</code></td><td>主要人工验收</td><td>纯视觉 / 手感 / 音频（E2·F）</td></tr>
+        <tr><td><code>blocked</code></td><td>缺关键材料或环境，暂时不能做</td><td>没 Unity 源码 / 没 Laya 工程 / 环境跑不通（挂起，等补齐）</td></tr>
+        <tr><td><code>skip</code></td><td>明确不移植</td><td>仅编辑器的工具、不需要迁移的功能（G）</td></tr>
+      </table>
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 路由 ≠ 验证结果：lane 和「结果」正交</span>
+        <b><code>lane</code> 只决定「怎么处理这个任务」，不等于「验证结果」。</b>例如 <code>lane=auto</code> + <code>status=verify_failed</code> ＝「这任务本来可自动测，但当前验证没过」 —— 而不是「它需要人工」。<br>
+        <b>最关键的区分：<code>blocked</code>（做不了）绝不能混成 <code>human</code>（人看一下）。</b><code>blocked</code> 是「缺料 / 环境不行，挂起等补」，会进 §3 的资料问题清单去催补；<code>human</code> 是「能做、就是得人验」。两者处理方式完全不同。
+      </div>
+
+      <div class="callout delta">
+        <span class="lbl">▲ 「验证流程提前写好」具体指什么</span>
+        每个 <code>(代码类型, 验证层)</code> 组合，对应一段<b>固定的执行配方</b>：用哪个采集模式、跑几帧、哪些字段、容差多少、判据是什么、失败时定位粒度。这些配方写进技能 / 知识库，<b>复刻时直接套用，智能体不临场设计验证方案</b> —— 这是「可复现、当得了真值基准」的前提。
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="s6">
+      <h2><span class="num">6</span> 真值采集（双端 · 工具 capture-unity / capture-laya）</h2>
+      <p class="lead">复刻对不对 = 喂同样输入、看输出是否一致。所以双端都要有一个固化、参数化、确定性的采集探针。</p>
+
+      <div class="callout insight">
+        <span class="lbl">★ 复刻的本质 = 行为对齐，真值基准是那把基准尺</span>
+        复刻版对不对，<b>不看代码像不像，而看喂同样输入、输出是否和 Unity 原版一致</b>。所以必须先有可自动采集的<b>真值基准（标准答案）</b>。采集链路跑不通之前，技能里的验证步骤就是假的。
+      </div>
+
+      <h3>capture-unity（Unity 端，写一次永久用）</h3>
+      <p>三段式：<b>① 通用反射探针</b>（配置驱动，反射读任意对象任意字段，含私有内部状态）→ <b>② 外层编排</b>（探针丢进隔离临时副本 → 无界面批处理跑 → 拷出数据文件 → 删副本还原）→ <b>③ 固定输入输出契约</b>。</p>
+      <pre><code>// probe-config.json —— 调用时传入，不改源码
+{
+  "targetType": "PluginNamespace.FooController",
+  "objectPath": "Root/Player/Foo",
+  "fields": ["velocity", "_internalState", "phase"],  // 公开+私有都能读
+  "frames": 120,
+  "tick": "Update",                  // Update / FixedUpdate / LateUpdate
+  "determinism": { "fixedDelta": 0.0166667, "seed": 12345 }
+}</code></pre>
+
+      <div class="callout tip">
+        <span class="lbl">几何数据也能采（对应 §4 的 E1，把「渲染」里可自动的部分抓出来）</span>
+        探针的 <code>fields</code> 不限于标量 —— 同样能导出 <b>网格顶点 / 法线数组、变换世界矩阵、骨骼矩阵、包围盒</b>。「每帧改顶点」这类的输出，就是把每帧的顶点坐标数组当真值字段逐帧对比：<br>
+        <code>"fields": ["targetMesh.vertices", "transform.localToWorldMatrix"]</code><br>
+        采集逻辑不变（数值进数据文件、带容差对比），只是字段从「一个数」变成「一串数」。<b>所以这类「顶点形变」的核心行为是自动可测的，不必靠人盯画面 —— 人只需复核材质 / 光照那层显卡皮（E2）。</b>
+      </div>
+
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 前提校验：capture-unity 需要真实 Unity 工程 + 插件 C# 源码在场</span>
+        采真值的本质是「让 Unity 引擎真跑一遍源插件的代码」。<b>当前本地没有 C# 源码也没有 Unity 工程（见 §0）</b>，所以 <code>capture-unity</code> 暂时跑不起来 —— 在补齐之前，Unity 侧真值只能退化为读<b>分析文档（网页格式）</b>（标来源为「二手分析」，置信中、须人复核），<b>不能当作真值基准级别的真值</b>。
+      </div>
+
+      <h3>capture-laya（Laya 端，输入输出契约与 Unity 侧对齐）</h3>
+      <p>喂同样输入、跑同样帧数，导出结构<b>完全一致</b>的 <code>laya.json</code>，这样对比工具才能逐字段对齐。</p>
+
+      <div class="callout rule">
+        <span class="lbl">✓ 采集环境：跑在 LayaAir 自带开发工具 / 命令行的真实运行时里，<u>不要用裸 Node.js</u></span>
+        复刻的目标是「<b>在 LayaAir 里的行为</b>」。LayaAir 有自己的开发工具和命令行工具链 —— 采集就用它<b>在真实 Laya 运行时里跑移植代码、逐帧导出</b>。<br>
+        <b>为什么别用裸 Node.js：</b>裸 Node.js 里跑的是「孤立的移植逻辑」，用的<b>不是 Laya 的引擎实现</b>（数学库、向量、定时 / 循环、浮点行为都可能不同）—— 等于在<b>错误的运行时</b>上采真值，可能「裸 Node.js 里过了、真进 LayaAir 却不对」，那这份真值就是假的。<b>只有在 LayaAir 环境里采，对齐的才是产品真正要跑的那套行为。</b><br>
+        <b>落地节奏：</b>先在能力验证打样阶段（§3 之后）<b>跑通「LayaAir 命令行驱动采集 → 出 laya.json」</b>这条链路，验证通过后，把它定为 <code>capture-laya</code> 的<b>唯一默认采集方式</b>。裸 Node.js 仅作为「连 Laya 运行时都起不来」时的临时退路，且采到的结果须降级标注、不当已验证。
+      </div>
+
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 在 LayaAir 环境里采，仍要守两条</span>
+        <b>① 确定性：</b>即便在 Laya 运行时内，也要<b>固定步长驱动</b>（用固定时间步手动推进每帧，不靠浏览器的不定帧回调）+ <b>锁随机种子</b>，否则每次采的 <code>laya.json</code> 都不一样。<br>
+        <b>② 几何数据（E1） vs 像素（E2） 的边界依旧在：</b>顶点 / 矩阵这些处理器侧数值，从 Laya 运行时直接读出逐帧对比（全自动）；<b>最终像素（E2）</b>这种只有真渲染才有的，靠 LayaAir 的预览 / 构建真渲染后<b>截图做半自动像素比对</b>，或进人工清单。<b>这条边界和 Unity 侧「渲染必须开编辑器肉眼看」是对称的。</b>
+      </div>
+
+      <h3>固定输入输出契约（双端共用，定死不许漂移）</h3>
+      <pre><code>// oracle.json / laya.json —— 同一结构
+[ { "frame": 0, "time": 0.0166, "fields": { "velocity": [0,1,0], "phase": 2 } }, ... ]</code></pre>
+
+      <div class="callout rule">
+        <span class="lbl">✓ 采集工具三条铁律（不满足就不算「稳定可复用能力」）</span>
+        <b>① 参数化：</b>目标 / 字段 / 帧数全靠配置传，代码零修改。<br>
+        <b>② 零侵入、可还原：</b>绝不改源工程 —— 放隔离副本、动态挂探针、<b>跑完即删</b>；用 Git 状态或文件哈希<b>校验工程确实还原</b>。<br>
+        <b>③ 确定性：</b>锁固定时间步（<code>Time.fixedDeltaTime</code>）、固定步长驱动、锁随机种子（<code>Random.InitState(seed)</code>）。
+      </div>
+
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 会让你「白抓」的非确定性来源（比初稿列得更全）</span>
+        ① 帧 / 物理步长不固定 ② 随机种子不锁 ③ <b>字典 / 集合遍历顺序</b>（C# 的字典 与 JavaScript 的映射 顺序语义不同）④ <b>多线程 / 异步时序</b> ⑤ 依赖系统时间 / 帧率 ⑥ 未初始化内存 / 默认值差异。任一不锁，真值每次都变，没法当基准。<br>
+        还有 <b>单精度（32 位）对双精度（64 位）浮点</b>：对比<b>永远用容差</b>，不能逐位相等，否则「完美复刻」永远报错（详见 §7）。
+      </div>
+
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 混沌 / 迭代系统：长序列逐帧对齐可能根本做不到（采集要支持单步模式）</span>
+        布料 / 物理这类<b>迭代约束求解</b>对初值极敏感：单 / 双精度的微小差异会<b>逐帧放大</b>，哪怕移植完全正确，跑几十帧后也会超差。所以对这类目标，<b>「逐帧长序列容差对齐」会系统性误报</b>。采集与判据要换挡：<br>
+        <b>· 单步验证：</b>喂两端<b>完全相同</b>的上一帧状态，只比<b>下一步</b>输出（隔离掉累积误差，最干净）。<br>
+        <b>· 短时窗 / 容差随帧放大：</b>只严格比前若干帧，之后逐步放宽。<br>
+        <b>· 统计量对比：</b>比能量 / 总长 / 包围盒 / 顶点云分布这类整体量，而非逐顶点。<br>
+        <b>「能采到顶点数据(E1)」≠「这串数据能逐帧对得上」—— 可采集不等于可对比。</b>哪种判据，写进任务说明 ⑤ 与 §5 验证配方。
+      </div>
+
+      <h3>真值的溯源信息（让它「可信且可回溯」）</h3>
+      <pre><code>// 每份真值附一个溯源头
+{ "upstreamCommit":"a1b2c3d", "captureTool":"capture-unity@1.2.0",
+  "determinism":{ "fixedDelta":0.0166667, "seed":12345 },
+  "capturedAt":"2026-06-08", "unityVersion":"2021.3.30f1" }</code></pre>
+      <p>没有溯源的真值不可信：上游一改版本、采集工具一升级、确定性参数一变，旧真值就可能失效。溯源头让回归与上游同步（§11 / §12）有据可查。</p>
+    </section>
+
+    <!-- 7 -->
+    <section id="s7">
+      <h2><span class="num">7</span> 对比裁决（工具 compare · 隐藏硬骨头）</h2>
+      <p class="lead">纯函数，永远做成脚本，绝不做模型上下文协议服务。它是整套体系最该花心思的地方 —— 尤其是「对比前先把两端归一到同一坐标系」。</p>
+
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 别低估：对比不是「两值相等」那么简单</span>
+        要处理（按发生顺序）：<b>① 坐标系 / 手性归一</b>（Unity 与 Laya 在<b>手性（左 / 右手）、纵轴方向、单位（米对像素）</b>上都不同 —— 不先转换，位置 / 方向 / 旋转 / 矩阵这类<b>直接对比必假</b>）· <b>② 逐帧序列对齐</b>（一端多一帧 / 相位差怎么对齐）· <b>③ 浮点容差</b> · <b>④ 差异定位</b>（「第 37 帧 velocity.x 差了 0.5」）· <b>⑤ 可接受差异白名单</b>（单 / 双精度固有偏差直接忽略）。值得花最多心思。
+      </div>
+
+      <h3>坐标系 / 手性转换层 —— 对比前先把两端归一到同一参考系</h3>
+      <div class="callout insight">
+        <span class="lbl">★ 顺序：先「确定性转换」归一，再走原来的判定，<u>判定规则不变</u></span>
+        某些字段（位置、方向、旋转、矩阵）在两端处于<b>不同坐标系</b>，数值天然不同 —— 直接对比哪怕带容差也永远报错，但行为其实一致。所以对比工具在判定前先插一层<b>确定性的转换</b>：把 <b>Unity 数据按公式转到 Laya 参考系</b>，<u>再</u>做对比。<b>转换之后，「是否通过」的判定规则（容差 / 序列对齐 / 白名单）完全不变。</b><br>
+        对比工具仍是<b>纯函数</b>（转换本身也是确定性函数），仍是脚本、不做模型上下文协议服务。
+      </div>
+
+      <h4 class="mini">转换按「字段语义」分类 —— 不同字段，不同公式</h4>
+      <table>
+        <tr><th>字段语义</th><th>为什么要转</th><th>转换公式（Unity → Laya，示意）</th></tr>
+        <tr><td><b>标量</b>（相位 / 能量 / 计数）</td><td>与坐标系无关</td><td>恒等，不转换</td></tr>
+        <tr><td><b>位置点</b></td><td>纵轴反向 + 单位换算</td><td><code>(x·缩放, −y·缩放[, ±z])</code></td></tr>
+        <tr><td><b>方向 / 速度向量</b></td><td>同位置但不带平移偏移</td><td><code>(x·缩放, −y·缩放[, ±z])</code>（按向量转）</td></tr>
+        <tr><td><b>旋转角 / 四元数</b></td><td>手性翻转 → 旋向相反</td><td>角度取负 / 四元数对应分量翻号</td></tr>
+        <tr><td><b>变换矩阵</b></td><td>整组基都换了</td><td>相似变换 <code>M' = C · M · C⁻¹</code>（C＝坐标系转换矩阵）</td></tr>
+      </table>
+
+      <div class="callout rule">
+        <span class="lbl">✓ 转换公式不写死在对比工具里，而是来自知识库</span>
+        这些公式就是 §9 知识库里的<b>坐标系映射条目</b>（如 <code>map-coordinate-system</code> 的纵轴取负、<code>map-units-ppu</code> 的单位缩放）。配置文件 <code>compare-config.json</code> 把<b>每个字段 → 一条转换规则</b>，规则从知识库读、带「已验证」状态：
+      </div>
+      <pre><code>// compare-config.json —— 字段到转换规则的映射
+{
+  "epsilon": 1e-4,
+  "fields": {
+    "phase":    { "type":"scalar" },                            // 不转换
+    "position": { "type":"point",  "ppu":100, "flipY":true },
+    "velocity": { "type":"vector", "ppu":100, "flipY":true },
+    "rotation": { "type":"angle",  "negate":true },
+    "transform.localToWorldMatrix": { "type":"matrix", "basis":"unity2laya" }
+  }
+}</code></pre>
+
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 三层别混：转换（必做） ≠ 容差（噪声） ≠ 白名单（残差）；且转换不能用来「凑」对齐</span>
+        <b>① 转换：</b>确定性、由坐标系语义决定，<b>必须做</b>，否则假报错。<br>
+        <b>② 容差：</b>转换后仍有的浮点噪声，给容差。<br>
+        <b>③ 白名单：</b>转换 + 容差后仍残留的、已知可接受的偏差。<br>
+        <b>红线：转换公式要从坐标系语义推导、并在知识库标「已验证」，绝不能为了让某个测试过而反向凑参数</b> —— 那等于用「改尺子」掩盖真错误。转换写错 = 一种「失效」映射，照样会让对比给出假通过 / 假不通过。
+      </div>
+
+      <h3>失败分类学（对比工具输出结构化裁决，喂给检测员判读）</h3>
+      <table>
+        <tr><th>裁决类别</th><th>含义</th><th>下一步</th></tr>
+        <tr><td><span class="pill v">通过</span></td><td>全部字段（坐标归一后）在容差内一致</td><td>真值入回归集；候选（机器初判＝已对真值）进暂存，条目状态「已验证」待人确认（§9 人工门）</td></tr>
+        <tr><td><span class="pill b">缺映射</span></td><td>位置 / 旋转 / 矩阵类字段没配转换规则，疑似漏归一</td><td>先去知识库补坐标系映射，再重判</td></tr>
+        <tr><td><span class="pill b">噪声</span></td><td>差异 ≤ 已知单 / 双精度偏差量级</td><td>建议加入可接受差异白名单（人确认）</td></tr>
+        <tr><td><span class="pill g">真分叉</span></td><td>某帧某字段真实超差</td><td>给出首个分叉帧 + 字段，反哺复刻员修</td></tr>
+        <tr><td><span class="pill g">结构错</span></td><td>帧数 / 字段缺失 / 类型不匹配</td><td>采集或契约层面出错，先修采集</td></tr>
+      </table>
+      <pre><code>// compare 输出（结构化裁决；差异用的是「转换归一后」的值）
+{ "verdict":"divergence",
+  "firstDivergence": { "frame":37, "field":"velocity.x",
+      "unityRaw":1.5, "unityNormalized":150, "laya":120, "absErr":30,
+      "transform":"vector ppu=100 flipY" },
+  "epsilon":1e-4, "withinTol":false, "framesCompared":120 }</code></pre>
+
+      <div class="callout rule">
+        <span class="lbl">✓ 四条原则</span>
+        ① <b>先归一再对比</b>：坐标系 / 手性 / 单位转换是判定前的必经步骤，<b>转换后判定规则不变</b>。 ② <b>永远用容差，不逐位相等。</b> ③ <b>建「已知可接受差异」白名单</b>，别追逐零误差的无底洞。 ④ <b>差异要定位到「帧 + 字段」</b>，让根因可查。
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="s8">
+      <h2><span class="num">8</span> 复刻 ⇄ 检测闭环</h2>
+      <p class="lead">整个技能的引擎不是直线，是「改 → 验 → 再改」的回环。</p>
+
+      <pre><code>port-doctor → code-scan → 剖析员(分类/拓扑)
+        ↓                每个模块：
+   ┌───────────────── 复刻自验闭环 ─────────────────┐
+   │  复刻员 ──写 Laya 代码──▶ capture-laya          │
+   │     ▲                          │               │
+   │     │  反哺差异            capture-unity         │
+   │     │                          ▼               │
+   │  检测员 ◀── compare(带容差)裁决                  │
+   │     │  通过 → 入回归集 + 候选与记录进暂存区(最后可选入库)│
+   │     │  真分叉 → 定位帧/字段 → 回复刻员           │
+   └─────┴────────────────────────────────────────┘
+        ↓ 全部已验证
+   gen-status / regress → 人工清单(第4层) → 产品化</code></pre>
+
+      <h3>失败升级规则：失败是路由信号，不是终点</h3>
+      <div class="callout insight">
+        <span class="lbl">★ 先判「错在哪一层」，再决定「谁修、修什么」 —— 别看到失败就盲改代码</span>
+        检测员拿到 <code>compare</code> 的裁决（§7），<b>第一步是分类，不是改代码</b>。失败不能只叫「没通过」；不同失败类型错在不同层，流向不同修复路径、不同的人：
+      </div>
+      <table>
+        <tr><th>失败类型（裁决）</th><th>错在哪一层</th><th>修复路径</th><th>谁修</th></tr>
+        <tr><td><span class="pill g">结构错</span></td><td>采集 / 契约层</td><td>修输入输出契约 / 修采集探针（帧数、字段、类型对不上）</td><td>检测员定位 → 修采集</td></tr>
+        <tr><td><span class="pill b">缺映射</span></td><td>知识库层</td><td>补映射条目 / 补坐标系转换规则（§7 转换层）</td><td>检测员 / 复刻员 → 查补知识库</td></tr>
+        <tr><td><span class="pill b">噪声</span></td><td>容差层</td><td>调容差 / 加可接受差异白名单</td><td>检测员判 → 人确认白名单</td></tr>
+        <tr><td><span class="pill g">真分叉</span></td><td>实现层</td><td>改移植实现（Laya 代码真不一致）</td><td>反哺<b>复刻员</b>重写</td></tr>
+        <tr><td><span class="pill g">连续失败</span><br>(达重试上限)</td><td>—（修不动）</td><td><b>停自动重试，升级人工</b>；卡 <code>state→escalated</code>、转人工通道</td><td>升级给人 + 记失效 / 用错追溯</td></tr>
+      </table>
+      <div class="callout rule">
+        <span class="lbl">✓ 为什么这条值钱：把「盲目改代码」挡在门外</span>
+        只有<b>真分叉</b>才该改移植实现。结构错却去改 Laya 代码、缺映射却去调容差、噪声却去改实现…… 全是<b>南辕北辙、越改越乱</b>。<b>分类越准，闭环越稳</b> —— 这正是检测员的脑力价值（坑②）。
+      </div>
+
+      <div class="callout pitfall">
+        <span class="lbl">坑①（最重要）流程是闭环，不是直线</span>
+        检测员的产出必须<b>反哺复刻员去重试</b>。「验证→修正」这个回环是整个技能的引擎。漏了它，不通过的模块就卡死。设个<b>重试上限</b>，连续若干次仍真分叉 → <b>停自动重试、升级人工</b>（卡 <code>state→escalated</code>），并记一条「失效」+ 用错追溯进暂存（负面知识，§9）。
+      </div>
+      <div class="callout pitfall">
+        <span class="lbl">坑② 机械部分是工具，智能体只值在「判读」</span>
+        「调采集 → 调采集 → 调对比」是确定性流程，写死成工具。智能体的脑子用在：差异是<b>真不一致</b>还是<b>浮点噪声</b>？根源在哪个方法？该改映射还是改实现？
+      </div>
+      <div class="callout pitfall">
+        <span class="lbl">坑③ 别一上来就写三个模型上下文协议服务</span>
+        <b>对比工具是纯函数，永远脚本，不做模型上下文协议服务。</b>采集工具先脚本，契约稳了、确有跨项目原生调用需求，再考虑升级。契约没验证前就做成服务 = 返工。
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section id="s9">
+      <h2><span class="num">9</span> 会进化的知识库</h2>
+      <p class="lead">它是一本「Unity → Laya 翻译词典 / 映射注册表」：告诉复刻员 <b>某个 Unity 接口该转成哪个（些）Laya 接口</b>、<b>某个 Unity 功能在 Laya 怎么实现</b>，并能<b>持续追加提示、越攒越全</b>。形态不是数据库，是 Git 里一堆结构化文本（带头部元信息）+ 一份机器镜像。</p>
+
+      <div class="callout insight">
+        <span class="lbl">★ 为什么不可替代：智能体是健忘的</span>
+        智能体的<b>工种可复用</b>（定义一次到处派），但每次派出的<b>实例都是全新上下文，干完即忘</b> —— 复刻第 50 个模块的智能体完全不记得第 1 个学到的东西。所以「积累」只能靠外部知识库：<b>智能体 = 无状态的手脚，知识库 = 有状态的记忆。</b>让体系越用越聪明的，是这个外接记忆，不是智能体本身。
+      </div>
+
+      <h3>选定的知识库框架（一锤定音，不再二选）：文档即代码的映射注册表</h3>
+      <div class="callout rule">
+        <span class="lbl">✓ 框架 = 用 Git 版本化的「映射注册表」（带头部元信息的结构化文本）+ 生成式机器索引</span>
+        知识库就是一组<b>原子化、带头部元信息的文本条目</b>放在 Git 里，每条记一个「Unity → Laya」对应（接口或功能）；再由 <code>kb-index</code> 派生一份只读的 <code>mappings.json</code> 供程序精确查表。<b>人读写的文本是唯一真相源，机器索引只是它的镜像。</b><br>
+        它正好命中你的三条要求：<b>① 接口对接口</b>（接口映射条目）· <b>② 功能对实现</b>（功能配方条目）· <b>③ 持续塞提示</b>（加一条文本 / 追加一行坑，提交即生效，零基建）。
+      </div>
+      <h4 class="mini">为什么是它，而不是向量检索库 / 图数据库 / 关系数据库</h4>
+      <table>
+        <tr><th>候选</th><th>对本场景的问题</th><th>结论</th></tr>
+        <tr><td><b>文档即代码的文本注册表</b></td><td>接口名是精确键，精确查表最可靠；Git 原生可审计可回滚；人和智能体都能直接读写；「塞提示」=加文件</td><td><span class="pill v">✓ 选它</span></td></tr>
+        <tr><td>向量检索库</td><td>语义检索对「精确接口对应」会漏找 / 错找；要额外的向量化与服务基建；不确定性高</td><td>仅作<b>可选二级检索层</b>盖在同一批文本上（要模糊找「某功能怎么实现」时再加），不另起炉灶</td></tr>
+        <tr><td>图数据库</td><td>映射多是「一对一 / 一对多」清单，上图谱是杀鸡用牛刀，且脱离 Git</td><td>不用</td></tr>
+        <tr><td>关系数据库 / 自建服务</td><td>引服务 + 迁移成本，智能体读写不如纯文件直接，违背「起步别上数据库」</td><td>不用</td></tr>
+      </table>
+      <div class="callout tip">
+        <span class="lbl">这一个框架内置（吸收）了几个成熟机制 —— 它们是「一个框架的零件」，不是要你多选</span>
+        <b>原子链接条目</b>（条目间用 <code>[[编号]]</code> 互引）· <b>状态机</b>（猜测→已验证→失效）· <b>证据溯源</b>（已验证必挂一次真值采集）· <b>单一真相源 + 机器镜像</b>（文本派生出 <code>mappings.json</code>）。下面逐一落到条目结构里。
+      </div>
+
+      <h3>两种条目（恰好对应你的要求 ①接口对接口 和 ②功能对实现）</h3>
+      <h4 class="mini">条目类型 ① · 接口映射条目（Unity 接口 → Laya 的某个 / 某些接口）</h4>
+      <pre><code>---
+id: map-vector3
+kind: api                   # api=接口 | feature=功能  ← 两类条目用 kind 区分
+unity: UnityEngine.Vector3
+laya:  Laya.Vector3         # 可以是一个，也可以是一串 Laya 接口的组合
+category: math
+status: verified            # guessed猜测 | verified已验证 | broken失效  ← 状态机（验证结果）
+source: oracle-verified     # 知识来源阶梯（见下，与 status 正交）
+verified_by: oracle-run-2026-06-07#frame37   # 证据溯源
+links: [map-coordinate-system, map-units-ppu] # 原子链接（互引）
+---
+## 对应   字段名一致 (x,y,z)，但有两个坑 ↓
+## 坑
+- 纵轴方向相反：Unity 纵轴向上，Laya 屏幕纵轴向下 → 转换时纵轴取负（见 [[map-coordinate-system]]）
+- 单位：Unity 米 对 Laya 像素 → 乘单位缩放系数（见 [[map-units-ppu]]）
+## 示例
+Unity: new Vector3(1,2,0)  →  Laya: node.pos(1*PPU, -2*PPU)
+## 历史（状态机流转留痕）
+- 06-07 初建(猜测) → 真值对比第37帧发现纵轴错 → 改取负 → 已验证</code></pre>
+
+      <h4 class="mini">条目类型 ② · 功能配方条目（Unity 一个功能 → Laya 怎么实现，可含多步 / 多接口）</h4>
+      <pre><code>---
+id: feat-coroutine-delay
+kind: feature
+unity_feature: "协程 yield return new WaitForSeconds(t) 的延时"
+laya_impl: ["Laya.timer.once(ms, caller, fn)", "或 Laya.Tween"]   # 一个功能 → 一/多个 Laya 接口
+category: lifecycle
+status: verified
+source: laya-types
+links: [map-time-units]
+---
+## 怎么实现
+Unity 协程「等 t 秒再继续」，在 Laya 用一次性定时器回调实现。
+## 步骤 / 坑
+- Laya.timer.once(t * 1000, this, next) —— 注意单位：Unity 秒 → Laya 毫秒（×1000），漏乘快 1000 倍（见 [[map-time-units]]）
+- 多段 yield 串行 → 串成回调链 / 异步，别用浏览器的 setTimeout（不受固定步长驱动控制）
+## 示例
+Unity: yield return new WaitForSeconds(0.5f);  →  Laya: Laya.timer.once(500, this, next);
+## 历史
+- 06-08 初建(猜测, 来源=laya-types) → 待真值验证</code></pre>
+
+      <h3>怎么「持续塞提示」（要求 ③）—— 这正是这个框架最省事的地方</h3>
+      <div class="callout rule">
+        <span class="lbl">✓ 塞提示 = 加一条文本 / 追加一行坑，提交即生效</span>
+        <b>新映射：</b><code>kb-update --add</code> 写一个新条目（自动套头部元信息模板，初始为「猜测 / 自行推断」）。<br>
+        <b>给已有条目补提示 / 坑：</b><code>kb-update --append &lt;编号&gt; --note "…"</code> 往该条目「步骤 / 坑 / 示例」追加一行，并记一笔历史。<br>
+        <b>零基建：</b>没有数据库、没有服务、没有迁移 —— 一个文件、一次提交。<b>「持续塞提示」的成本必须接近于零，否则没人会持续塞</b> —— 这正是选「文档即代码」而非向量检索库 / 关系数据库的关键原因。
+      </div>
+
+      <h3>状态字段 —— 完美复刻的命门</h3>
+      <p>
+        <span class="pill g">猜测</span> 猜的，先用着 → 跑真值对比 →
+        对得上 <span class="pill v">已验证</span> 可信 ／ 对不上 <span class="pill b">失效</span> 回去修。
+        <b>失效的也留着</b>（负面知识资产），避免重踩同一个坑。
+      </p>
+
+      <h3>知识来源阶梯与置信度标注（不知道就读源码，读不到就报告，绝不瞎猜）</h3>
+      <div class="callout insight">
+        <span class="lbl">★ 复刻员的取数纪律：先查库 → 查不到读一手源码 → 读不到不许猜</span>
+        每解决一个未知映射，按这条<b>瀑布</b>逐级取数，并给结论打上<b>来源</b>标签（与状态正交：<b>状态 = 验证结果，来源 = 知识来源</b>）。一条「猜测 + 自行推断」的条目最危险 —— 既没验证、又是猜的。
+      </div>
+      <table>
+        <tr><th>来源标签</th><th>含义 / 取数动作</th><th>置信</th></tr>
+        <tr><td>真值已验证（<code>oracle-verified</code>）</td><td>查到库里已验证映射，或本轮亲自对过真值</td><td><span class="pill v">最高</span></td></tr>
+        <tr><td>读了 Unity 源码（<code>unity-source</code>）</td><td>库里没有 → 读了 <b>源插件的 C# 一手源码</b>得出</td><td><span class="pill v">高</span></td></tr>
+        <tr><td>读了分析文档（<code>unity-analysis</code>）</td><td>读不到 C# → 退而读<b>插件分析文档（网页格式）</b>（二手分析）</td><td><span class="pill b">中</span></td></tr>
+        <tr><td>读了 Laya 源码（<code>laya-source</code>）</td><td>读了 <b>LayaAir 引擎实现源码</b>（本地只有类型声明，需从代码托管平台拉取）</td><td><span class="pill v">高</span></td></tr>
+        <tr><td>只看了类型声明（<code>laya-types</code>）</td><td>只查了 <code>LayaAir.d.ts</code> 类型签名：知道接口形状，不知实现行为</td><td><span class="pill b">中</span></td></tr>
+        <tr><td>自行推断（<code>inferred</code>）</td><td><b>以上都拿不到 → 自行推断</b>（必须显式标注，不得静默）</td><td><span class="pill g">最低</span></td></tr>
+      </table>
+      <div class="callout pitfall">
+        <span class="lbl">⚠ 两条硬规矩（直接对应「读不到要告知、优先看自行判断的部分」）</span>
+        <b>① 读不到一手源码，绝不假装知道：</b>要么标「来源=自行推断 + 状态=猜测」并显式写一个待办标记，要么直接停下报告「这里库里没有、源码也读不到，是我推断的」。<b>静默猜测是完美复刻的头号杀手。</b><br>
+        <b>② 反馈 / 报错时，优先复查所有「自行推断」与「二手分析」项</b> —— 它们证据最弱、最可能是错误根因。<code>kb-query --weakest</code> 一键列出全部「非一手 / 自行判断」的条目，问题排查从这里查起。
+      </div>
+      <div class="callout delta">
+        <span class="lbl">▲ 与本工程实情挂钩（见 §0 实情校准）</span>
+        当前 <b>Unity 的 C# 源码不在本地</b> → Unity 侧最高只能到「二手分析」，想升到「读了 Unity 源码 / 真值已验证」必须先把真实 Unity 工程放进来。<b>LayaAir 本地只有类型声明</b> → 默认只能到「只看了类型声明」，要「读了 Laya 源码」得先从代码托管平台拉取 LayaAir 源码。<b>这两点决定了：现阶段很多结论会落在「中 / 低」置信，必须老老实实标出来，别让它们伪装成已验证。</b>
+      </div>
+
+      <h3>知识库只能通过命令行套件读写（保证结构约定永不腐坏）</h3>
+      <table>
+        <tr><th>工具</th><th>职责</th></tr>
+        <tr><td><code>kb-query</code></td><td>按 Unity 类型 / 类别检索映射，返回状态与坑（复刻员起手必调）</td></tr>
+        <tr><td><code>kb-update</code></td><td>人手写补条目：新增 <code>--add</code> / 追加提示 <code>--append</code> / 标失效（升「已验证」由 <code>kb-promote</code> 经人工门，不在这里），强制写证据溯源与历史</td></tr>
+        <tr><td><code>kb-validate</code></td><td>静态检查：结构约定合法性、断链检查、已验证是否挂证据、孤儿条目</td></tr>
+        <tr><td><code>kb-index</code></td><td>重建总索引与机器镜像 <code>mappings.json</code>，保持单一真相源一致</td></tr>
+        <tr><td><code>kb-stage</code></td><td><b>把候选知识写入暂存区</b>（自动闭环只用它，不直接写正式库）；收集成批等人确认</td></tr>
+        <tr><td><code>kb-promote</code></td><td><b>人工确认后，把候选从暂存区移入正式库</b>（可新增条目，也可合并进已有条目）</td></tr>
+        <tr><td><code>kb-edit</code></td><td><b>修改某条已有知识</b>（旧条目错了 / 要补充时直接改，改完记历史并重新走验证）</td></tr>
+      </table>
+
+      <div class="callout insight">
+        <span class="lbl">★ 验证闭环 × 知识库 = 自学习回路（这就是「越用越稳」的机制）</span>
+        <b>验证闭环负责「让经验变可信」，知识库负责「把可信经验存下来复用」。</b><br>
+        查知识库 → 复刻 → 真值对比 → 学到的与用错的追溯<b>全程记录进暂存区</b> → 做完产品后人<b>可选择</b>把对的收割进正式库 → 下个项目直接查表命中。<b>把一次性的昂贵探索，沉淀成廉价的查表；探索成本只付一次、无限摊销。</b>省算力和稳定，是同一件事的两面。
+      </div>
+
+      <h3>知识入库 ＝ 可选的「最终收割」；但记录始终要做（人工门）</h3>
+      <div class="callout rule">
+        <span class="lbl">✓ 关键定性：更新知识库不是必须步骤，是做完产品后的「选择行为」</span>
+        交付产品<b>不依赖</b>知识库被更新 —— 哪怕一条都不入库，产品照样能验收、能发。<b>「把候选收割进知识库」是做完产品后、人自行决定的一次性投资</b>（为了下个项目 / 下次迭代少走弯路），可做可不做、做多做少都行。<br>
+        但有一件事<b>始终要做：记录</b>。自动闭环的候选、人工解释、验证流程、用错知识的追溯，全程都<b>落到暂存区</b>；这样最终要不要收割、收割哪些，人手上才有料可挑。
+      </div>
+      <h4 class="mini">两条线：记录（始终做） vs 入库（可选，最后做）</h4>
+      <pre><code>全程(机+人) ── 记录到暂存区 knowledge/_candidates/ ──┐   始终做
+   · 机器候选(带机器初判：已对真值 / 容差余量 / 置信度)  │
+   · 人工解释(人是怎么想、怎么解的)                     │
+   · 自己验证的流程(跑了哪几层、怎么判的通过)            │
+   · 用错追溯(用了哪条知识 → 结果错 → 怎么改的)          │
+                                                       ▼
+做完产品后(人，可选) ── gen-status 列候选 → 人挑 → kb-promote 入正式库
+        选中 → 入库(可新增 / 可 kb-edit 改已有)
+        否决 → 记「人工否决 + 原因」(负面知识，别下次再提)</code></pre>
+      <ul>
+        <li><b>候选带「机器初判」（补点一）：</b>暂存的每条候选附上机器已知信息（是否对过真值、容差余量、置信度），人扫一眼就能快判，不必从零复核。</li>
+        <li><b>否决也留痕（补点二，负面知识）：</b>人打回的候选不直接删，而是记一条<b>「人工否决 + 原因」</b>，避免自动闭环下次又提同一个、或别人重复试错。</li>
+        <li><b>人工解释 + 自己验证流程都记录：</b>人手工解 E2 / F / G 时怎么想、怎么解，连同机器跑过的验证流程，一并落进暂存区 —— 既是将来入库的素材，也是当下的可追溯证据。</li>
+        <li><b>用错知识要追溯 + 改：</b>如果复刻时<b>用了某条知识库条目、结果却错了</b>，必须记下「<b>用了哪条 → 错在哪 → 怎么修的</b>」，并把那条<b>标失效或用 <code>kb-edit</code> 改正</b>（连同这次修改信息一起入历史）。这是知识库自我纠错的关键反馈。</li>
+        <li><b>能修改已有知识：</b>知识库不只能「加」，还要能「改」 —— <code>kb-edit</code> 直接改某条已有条目，改完记历史 + 重新走验证。</li>
+      </ul>
+
+      <h3>形态建议（起步别整复杂）</h3>
+      <pre><code>knowledge/
+├─ INDEX.md          ← 总索引，一行一条，快速查「有没有」
+├─ verify-matrix.md  ← §5 的「类型×层」配方（标准流程资产）
+├─ mappings/         ← 接口映射 + 功能配方条目（用 kind 区分），按类别分文件
+│   ├─ math.md  lifecycle.md  resources.md  events.md …
+├─ decisions/        ← 重大映射决策 / 负面知识（失效项为什么失效）
+├─ _candidates/      ← 暂存区：自动闭环收集的候选知识，待人工确认入库
+└─ mappings.json     ← 机器可读镜像（kb-index 生成，只读）</code></pre>
+      <p>起步用<b>带头部元信息的结构化文本</b>当唯一真相源；等对比工具要程序化查映射，再由 <code>kb-index</code> 派生 <code>mappings.json</code>。<b>别一上来就上数据库。</b></p>
+    </section>
+
+    <!-- 10 -->
+    <section id="s10">
+      <h2><span class="num">10</span> 人工验证清单（测不到的，列表逐条验）</h2>
+      <p class="lead">这是「能自动测的全自动、测不到的列表给人」的「人」那一半 —— 而且要自动生成、可勾选、有判据。</p>
+
+      <div class="callout insight">
+        <span class="lbl">★ 设计要点：人工不等于「随便看看」，而是结构化签收</span>
+        凡是 <code>lane</code> 为 <b><code>human</code> 或 <code>semi-auto</code></b> 的卡，<b>自动汇成一张结构化清单</b>，每条带：要验什么、怎么复现、期望结果、判据、勾选槽、验收人、日期、备注。<br>
+        <b><code>blocked</code> 不进这张清单</b>（它进 §3 的资料问题清单，等补齐材料再转 <code>auto</code> / <code>human</code>）；<b><code>skip</code> 直接排除</b>。工具 <code>gen-human-checklist</code> 只从 <code>human</code> / <code>semi-auto</code> 的卡生成 —— 别让「做不了」占着人工名额。
+      </div>
+
+      <h3>人工验证清单条目模板（gen-human-checklist 产出）</h3>
+      <pre><code>## [ ] HV-007 · FooParticle 粒子拖尾视觉一致
+- 代码类型: E2（显卡渲染）   进人工原因: 无界面采不到像素
+- 复现步骤: 跑 examples/foo-trail.scene，触发 dash 动作
+- 期望:   拖尾长度/颜色渐变/消散时机 与 Unity 原版一致（附原版录屏 ref/foo-trail.gif）
+- 判据:   ☐ 长度一致  ☐ 颜色一致  ☐ 时机一致
+- 半自动辅助: 用 Playwright 截 5 帧 → 与参考图像素比对（仅供参考，不替代肉眼）
+- 验收人: ______  日期: ______  结论: ☐通过 ☐不通过  备注: ______</code></pre>
+
+      <div class="callout rule">
+        <span class="lbl">✓ 与自动闭环对称的「人工护栏」</span>
+        人工清单不是流程外的杂项，而是和真值回归集<b>同级</b>的验收资产：每条签收结果回写状态面板，<b>清单全绿才算「人工层通过」</b>，是产品化前的质量门之一。能半自动的（像素比对）就给辅助证据，但<b>最终拍板仍是人</b>。
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section id="s11">
+      <h2><span class="num">11</span> 可观测与回归护栏</h2>
+      <p class="lead">掌控感来自可观测；稳定感来自「改任何东西都重跑全套」。</p>
+
+      <h3>状态面板 STATUS.md（gen-status 自动生成，兼作知识入库决策界面）</h3>
+      <p>面板维度：总类数 / 已复刻 / 已验证 / 失效 / 各代码类型覆盖率 / 人工清单未决数 / <b>各 lane 分布（auto·semi-auto·human·blocked·skip）</b>。一眼看清进度与风险 —— 尤其 <code>blocked</code> 有多少（缺料挂起）、<code>skip</code> 有多少（明确不做）。<br>
+      它还多一栏 <b>「暂存区候选知识」</b>：把候选解决方案（带机器初判）列成可勾选清单，供<b>做完产品后人自行挑选入库</b>（可选，由 <code>kb-promote</code> 入正式库；见 §9）。</p>
+
+      <h3>回归护栏（工具 regress）</h3>
+      <div class="callout rule">
+        <span class="lbl">✓ 真值不是用完即弃，是永久回归护栏</span>
+        每个已验证的真值都留存，攒成回归集。任何改动 → <code>regress</code> 重跑全套，确保没碰坏已对齐的东西。<b>一次性验证 → 永久防线。</b>这是「越用越稳」的另一根支柱（知识库管「学到的」，回归集管「别退步」）。
+      </div>
+
+      <h3>双向可追溯 + 上游同步</h3>
+      <div class="callout tip">
+        <span class="lbl">⑦ 每块 Laya 代码标来源，记下基于哪个上游版本</span>
+        <code>// ported from FooController.cs:42 @upstream a1b2c3d</code>（注明移植自哪个源文件第几行、基于哪个上游版本）。出问题秒回原版；上游出新版用 <code>upstream-diff</code> 算增量、只移植变化（§12）。
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section id="s12">
+      <h2><span class="num">12</span> 产品化交付（从「能跑」到「能卖」）</h2>
+      <p class="lead">技术引擎只是发动机；产品化是把它装进一辆能交付的车。</p>
+
+      <table>
+        <tr><th>交付物</th><th>怎么产出</th><th>形态</th></tr>
+        <tr><td>接口参考文档</td><td>从公开接口签名 + 映射条目自动生成</td><td><span class="pill tool">工具：gen-api-docs</span></td></tr>
+        <tr><td>示例工程 / 迁移指南</td><td>按「教程 / 操作指南 / 参考 / 解释」四象限组织</td><td><span class="pill agent">轻量智能体</span>写措辞</td></tr>
+        <tr><td>打包 / 版本发布</td><td>构建产物、版本号、更新日志</td><td><span class="pill tool">工具：package</span></td></tr>
+        <tr><td>上游版本同步</td><td>对上游新版做增量比对，只移植变化的部分</td><td><span class="pill tool">工具：upstream-diff</span></td></tr>
+      </table>
+
+      <div class="callout rule">
+        <span class="lbl">✓ 两道门，别混为一谈</span>
+        <b>「自动闭环全已验证 + 人工清单全绿」= 质量门。</b>
+        <b>「文档 / 示例 / 打包 / 版本齐了」= 商品门。</b>
+        过了质量门只是「对」，过了商品门才是「能交付的产品」。
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section id="s13">
+      <h2><span class="num">13</span> 智能体花名册（每个智能体：能力 / 用哪些工具 / 为什么是智能体）</h2>
+      <p class="lead">只有「需要判断」的环节才设智能体；其余全是它调用的确定性命令行工具。</p>
+
+      <table>
+        <tr><th>智能体</th><th>职责 / 输入→输出</th><th>核心能力（用到的工具 / 内置能力）</th><th>为什么必须是智能体（判断点）</th></tr>
+        <tr>
+          <td><b>剖析员</b><br>（surveyor）</td>
+          <td>源码路径 → <b>移植用例卡</b>（<code>port-manifest.json</code>，每模块一张：翻译什么 / 依赖 / 输出 / 验证层 / 观察字段 / 通道）</td>
+          <td><code>code-scan</code> · 内置 读取 / 搜索 / 通配 · <code>kb-query</code>（查验证矩阵）</td>
+          <td>灰色地带分类（一个类既逻辑又渲染怎么拆）、依赖环的处理</td>
+        </tr>
+        <tr>
+          <td><b>复刻员</b><br>（porting）</td>
+          <td>按一张<b>移植用例卡</b> → Laya 代码（带可追溯注释 + 来源标签）</td>
+          <td><code>kb-query</code> · 读 / 写 / 改（读 C# 与类型声明源码）· 联网抓取（拉取 LayaAir 源码）· <code>capture-laya</code></td>
+          <td>用 Laya 地道写法实现（不是逐行硬翻）、做语义适配、读差异改实现；<b>查不到先读一手源码，读不到则标「自行推断」并报告，绝不静默猜</b></td>
+        </tr>
+        <tr>
+          <td><b>检测员</b><br>（detection）</td>
+          <td>按移植用例卡跑验证 → 裁决 + 暂存候选知识 + 反哺重试</td>
+          <td><code>capture-unity</code> · <code>capture-laya</code> · <code>compare</code> · <code>kb-stage</code>（写候选，不直接写正式库）</td>
+          <td>判读：真分叉还是浮点噪声？根因在哪个方法？该改映射还是改实现？</td>
+        </tr>
+        <tr>
+          <td><b>产品化员</b><br>（productizer，轻量）</td>
+          <td>已验证产物 → 文档 / 示例措辞</td>
+          <td><code>gen-api-docs</code> · <code>package</code> · 内置写入</td>
+          <td>只在「文档怎么讲清楚」需要点判断；机械部分全交工具</td>
+        </tr>
+      </table>
+
+      <div class="callout tip">
+        <span class="lbl">工种可复用、实例不复用</span>
+        这四个是<b>工种定义</b>（定义一次），第 1 个和第 50 个模块派的是同一工种、不同实例。实例健忘 → 全靠知识库累积（§9）。模块多时由工作流按拓扑序批量并行派复刻员 / 检测员。
+      </div>
+    </section>
+
+    <!-- 14 -->
+    <section id="s14">
+      <h2><span class="num">14</span> 命令行工具清单与文档规范（可扩展性与产品化的根基）</h2>
+      <p class="lead">所有确定性能力都落成命令行工具，且每个工具<b>强制</b>带一份说明文档 —— 这样任何人 / 任何智能体不读源码也能用、能扩、能交接。</p>
+
+      <h3>全量命令行工具清单（每个都必须有文档）</h3>
+      <table>
+        <tr><th>工具</th><th>职责</th><th>谁调</th><th>文档</th></tr>
+        <tr><td><code>port-doctor</code></td><td>环境自检 + <b>校验任务说明源材料</b>，产出能力矩阵 + 资料问题清单（有硬问题打回补充、循环）</td><td>技能开局</td><td>docs/port-doctor.md</td></tr>
+        <tr><td><code>code-scan</code></td><td>解析 + 分类 C# 源码</td><td>剖析员</td><td>docs/code-scan.md</td></tr>
+        <tr><td><code>capture-unity</code></td><td>Unity 端逐帧真值采集</td><td>检测员</td><td>docs/capture-unity.md</td></tr>
+        <tr><td><code>capture-laya</code></td><td>在 LayaAir 运行时内逐帧行为采集（用 Laya 开发工具 / 命令行，不是裸 Node.js）</td><td>复刻员 / 检测员</td><td>docs/capture-laya.md</td></tr>
+        <tr><td><code>compare</code></td><td>带容差的对比裁决（纯函数）</td><td>检测员</td><td>docs/compare.md</td></tr>
+        <tr><td><code>kb-query</code></td><td>检索知识库映射（<code>--weakest</code> 列出全部「自行推断 / 弱证据」项供优先复查）</td><td>剖析员 / 复刻员</td><td>docs/kb-query.md</td></tr>
+        <tr><td><code>kb-update</code></td><td>人手写补条目：新增（<code>--add</code>）/ 追加提示（<code>--append</code>）/ 标失效（升「已验证」走 <code>kb-promote</code>）</td><td>人</td><td>docs/kb-update.md</td></tr>
+        <tr><td><code>kb-validate</code></td><td>知识库静态检查（结构约定 / 断链 / 证据）</td><td>技能 / 持续集成</td><td>docs/kb-validate.md</td></tr>
+        <tr><td><code>kb-index</code></td><td>重建总索引 + 机器镜像</td><td><code>kb-update</code> 后</td><td>docs/kb-index.md</td></tr>
+        <tr><td><code>kb-stage</code></td><td>把候选知识写入暂存区（自动闭环只用它，不直接写库）</td><td>检测员</td><td>docs/kb-stage.md</td></tr>
+        <tr><td><code>kb-promote</code></td><td>人工确认后，把候选从暂存区移入正式库（新增 / 合并已有）</td><td>人（经 gen-status）</td><td>docs/kb-promote.md</td></tr>
+        <tr><td><code>kb-edit</code></td><td>修改某条已有知识（改完记历史 + 重新走验证）</td><td>人 / 检测员</td><td>docs/kb-edit.md</td></tr>
+        <tr><td><code>gen-status</code></td><td>生成状态面板 STATUS.md</td><td>技能</td><td>docs/gen-status.md</td></tr>
+        <tr><td><code>gen-human-checklist</code></td><td>生成人工验证清单</td><td>技能</td><td>docs/gen-human-checklist.md</td></tr>
+        <tr><td><code>regress</code></td><td>重跑全部已验证真值</td><td>技能 / 持续集成</td><td>docs/regress.md</td></tr>
+        <tr><td><code>gen-api-docs</code></td><td>生成接口参考</td><td>产品化员</td><td>docs/gen-api-docs.md</td></tr>
+        <tr><td><code>upstream-diff</code></td><td>上游新版增量比对</td><td>产品化员</td><td>docs/upstream-diff.md</td></tr>
+        <tr><td><code>package</code></td><td>构建可分发产物</td><td>产品化员</td><td>docs/package.md</td></tr>
+      </table>
+
+      <h3>文档规范（每个工具的说明文档必含这些段，缺段 = 静态检查 / 持续集成报错）</h3>
+      <div class="doccard">
+        <div class="dh">docs/&lt;工具名&gt;.md · 强制章节模板</div>
+        <pre><code>名称        一句话：这工具是干嘛的
+用法        用法行：工具名 --config x.json --out y.json
+说明        做什么、不做什么、适用边界
+输入        入参 / 配置结构约定（字段、类型、必填、默认）
+输出        产出：标准输出 / 文件，附输出结构示例
+退出码      0 成功 / 非0 各代表什么错误
+确定性      确定性保证 & 副作用声明（是否改磁盘、是否可还原）
+示例        可直接复制跑的真实例子
+失败场景    已知失败场景 & 对策
+版本        版本号 + 更新日志（影响真值溯源）</code></pre>
+      </div>
+
+      <div class="callout rule">
+        <span class="lbl">✓ 为什么文档是强制的（不是锦上添花）</span>
+        ① <b>可扩展</b>：新增工具照模板写，体系一致、易接入。
+        ② <b>产品化</b>：交付 / 交接 / 团队协作靠文档，不靠口口相传。
+        ③ <b>对智能体友好</b>：智能体只读文档就会用工具，不必读源码、不必即兴猜参数 —— 这正是「能力对流程」分离的落地。
+        ④ <b>契约即真相</b>：输入 / 输出 / 确定性 三段就是工具的契约，对比与回归都依赖它稳定。
+      </div>
+    </section>
+
+    <!-- 15 -->
+    <section id="s15">
+      <h2><span class="num">15</span> 目录骨架（把蓝图落成能跑的结构）</h2>
+      <p class="lead">从图纸到可执行的产品结构 —— 这就是「产品化完整」的物理形态。</p>
+      <pre><code>plugin-port/
+├─ .claude/
+│   ├─ skills/port/SKILL.md        ← 总指挥 /port 的标准流程
+│   └─ commands/port.md            ← (可选) 斜杠命令快捷入口
+├─ tools/                          ← 全部命令行工具，每个自带 docs/
+│   ├─ port-doctor/   (可执行文件 + docs/port-doctor.md)
+│   ├─ code-scan/     capture-unity/  capture-laya/  compare/
+│   ├─ kb/            (kb-query|update|validate|index + docs/)
+│   ├─ gen-status/    gen-human-checklist/  regress/
+│   └─ gen-api-docs/  upstream-diff/  package/
+├─ knowledge/                      ← 会进化的知识库（§9）
+│   ├─ INDEX.md  verify-matrix.md
+│   ├─ mappings/*.md  decisions/*.md  mappings.json
+│   └─ _candidates/*.md             ← 暂存区：待人工确认的候选知识
+├─ oracles/                        ← 真值回归集（带溯源头）
+│   └─ <模块>/<用例>.json
+├─ reports/
+│   ├─ env-report.json  STATUS.md  human-verify-queue.md
+├─ src/                            ← 复刻出的 Laya 代码（带可追溯注释）
+├─ examples/                       ← 示例工程（产品化）
+└─ dist/                           ← 打包产物</code></pre>
+    </section>
+
+    <!-- 16 -->
+    <section id="s16">
+      <h2><span class="num">16</span> 完整生命周期（人机接力，从图纸到货架）</h2>
+      <p class="lead">人在两端定义对错、最终拍板；机器在中间高速复刻自验。同一把尺子，从头量到尾。</p>
+
+      <div class="phases">
+        <div class="phase"><span class="badge both">人+机</span><div class="body"><b>阶段0 · 立项前置（任务说明 + 材料 / 环境自检 + 资料校验）</b><span>人填<b>移植任务说明</b>（移植什么 / 源材料在哪 / 目标在哪 / 范围 / 怎么验 / 算完成）；跑 <code>port-doctor</code> 出能力矩阵（含源码可读性），<b>校验任务说明与源材料对不对 —— 有硬问题打回补充、循环到没问题</b>。产物：任务说明 + env-report.json + 资料问题清单。</span></div></div>
+        <div class="phase"><span class="badge both">人+机</span><div class="body"><b>阶段1 · 小样本打通（能力验证打样）</b><span>先粗扫源码挑<b>一个代表性模块</b>（带状态 / 帧行为），手动跑通 <code>capture-unity</code> → <code>capture-laya</code> → <code>compare</code> 一圈，验证<b>工具链 / 确定性 / 判据</b>可行，再谈规模。<b>跑不通就先解卡点（补源码 / 通运行时），别急着拆任务造工具。</b>（§6）</span></div></div>
+        <div class="phase"><span class="badge both">人+机</span><div class="body"><b>阶段2 · 剖析拆任务 + 生成移植用例卡</b><span>剖析员 + code-scan 把大任务拆成小任务 → 每模块生成<b>移植用例卡</b>（翻译什么 / 依赖 / 输出 / 验证层 / 观察字段 / lane）。（§4）</span></div></div>
+        <div class="phase"><span class="badge human">人</span><div class="body"><b>阶段3 · 人确认卡（范围 / 降级 / 跳过 + 尺子）</b><span>人逐卡确认<b>范围、lane（auto / semi-auto / human / blocked / skip）、跳过项</b>，并签收每层验收判据与可接受差异白名单（尺子，部分已在任务说明里）。（§5）</span></div></div>
+        <div class="phase"><span class="badge machine">机</span><div class="body"><b>阶段4 · 自动复刻闭环（移植 + 验证 + 失败升级）</b><span>复刻员<b>按卡移植</b> ⇄ 检测员<b>按卡验证</b>，逐层验证；失败先分类再按<b>失败升级规则</b>路由（§8）；学到的只写暂存（候选 + 机器初判），不立即入库。真值入回归集。（§5–§9 引擎）</span></div></div>
+        <div class="phase"><span class="badge machine">机</span><div class="body"><b>阶段5 · 自动回归 + 状态面板</b><span><code>regress</code> 重跑全套真值别退步；<code>gen-status</code> 刷新面板（含各 lane 分布、候选清单）。</span></div></div>
+        <div class="phase"><span class="badge human">人</span><div class="body"><b>阶段6 · 人工清单逐条验收</b><span><code>human</code> / <code>semi-auto</code> 的卡逐条签收（<code>blocked</code> 进资料问题清单催补、<code>skip</code> 排除）；人手工解法 / 解释 / 验证流程全程记录进暂存。全绿过质量门。（§10）</span></div></div>
+        <div class="phase"><span class="badge human">人</span><div class="body"><b>阶段7 · 产品化交付</b><span>接口文档 / 示例 / 迁移指南 / 打包 / 版本发布。过商品门。（§12）</span></div></div>
+        <div class="phase"><span class="badge human">人</span><div class="body"><b>阶段8 · 知识库收割（<u>可选</u>，做完产品后的选择行为）</b><span>对着 <code>gen-status</code> 的候选清单，人<b>自行挑哪些 <code>kb-promote</code> 入库</b>（可新增 / 可 <code>kb-edit</code> 改已有）；用错过的就地改正；否决的记「人工否决」。<b>不做也能交付。</b>（§9）</span></div></div>
+      </div>
+
+      <div class="callout rule">
+        <span class="lbl">✓ 人机分工总则</span>
+        <b>人负责「定义对错」和「最终拍板」，机器负责「在对错之间高速干活」。</b>
+        质量门 = 自动全已验证 + 人工清单全绿；商品门 = 文档 / 示例 / 打包 / 版本齐。<br>
+        <b>知识库更新不在这两道门里</b> —— 它是做完产品后的<b>可选收割</b>，不卡交付；但「记录」（候选 / 人工解释 / 验证流程 / 用错追溯）全程都做，给收割留料。
+      </div>
+    </section>
+
+    <!-- 17 -->
+    <section id="s17">
+      <h2><span class="num">17</span> 总流程图（人机接力全景）</h2>
+      <p class="lead">一页看全：人在两端「定义对错 + 拍板」，机器在中间「高速复刻自验」；记录全程做，知识库收割放最后、且可选。</p>
+
+      <div class="fc">
+        <div class="step"><div class="t"><span class="who b">人+机</span>阶段0 · 立项前置</div><div class="d">人填<b>移植任务说明</b>（6 类）→ <code>port-doctor</code> 校验环境 + 源材料；<b>资料有硬问题 ↺ 打回补充、循环到没问题</b></div></div>
+        <div class="arrow">↓</div>
+        <div class="step"><div class="t"><span class="who b">人+机</span>阶段1 · 小样本打通</div><div class="d">挑一个代表性模块，手动跑通 <code>capture-unity</code>→<code>capture-laya</code>→<code>compare</code> 一圈；<b>跑不通先解卡点，别急着造工具</b></div></div>
+        <div class="arrow">↓</div>
+        <div class="step"><div class="t"><span class="who b">人+机</span>阶段2 · 剖析拆任务 + 生成卡</div><div class="d"><code>code-scan</code> + 剖析员 → <b>移植用例卡</b>（每模块一张：翻译什么 / 依赖 / 输出 / 验证层 / 观察字段 / lane）</div></div>
+        <div class="arrow">↓</div>
+        <div class="step"><div class="t"><span class="who h">人</span>阶段3 · 人确认卡 + 尺子</div><div class="d">逐卡确认<b>范围 / 降级(lane) / 跳过</b> + 签收每层验收判据与白名单</div></div>
+        <div class="arrow">↓ 按 lane 分流：auto / semi-auto → 自动侧；human → 人工侧；<b>blocked 挂起等补、skip 跳过</b> ↓</div>
+
+        <div class="branch">
+          <div>
+            <div class="lane-lbl">自动通道</div>
+            <div class="step"><div class="t"><span class="who m">机</span>阶段4 · 复刻自验闭环</div><div class="d">按卡：查库 → 写 Laya → 双端采集 → <code>compare</code> 裁决 →<br>通过 ✓ ／ 失败按<b>升级规则</b>路由（真分叉 ↺ 复刻员，连续失败 → 升级人工）</div></div>
+            <div class="arrow">↓ 全套通过</div>
+            <div class="step"><div class="t"><span class="who m">机</span>阶段5 · 自动回归 + 面板</div><div class="d"><code>regress</code> 别退步；<code>gen-status</code> 刷新（各 lane 分布 + 候选清单）</div></div>
+          </div>
+          <div>
+            <div class="lane-lbl">人工通道</div>
+            <div class="step"><div class="t"><span class="who h">人</span>阶段6 · 人工清单逐条验收</div><div class="d"><code>human</code> / <code>semi-auto</code> 的卡逐条签收；解法、解释、验证流程全程记录</div></div>
+          </div>
+        </div>
+
+        <div class="arrow">↓ 两路合流 ↓</div>
+        <div class="step gate">质量门：自动全「已验证」 + 人工清单全绿</div>
+        <div class="arrow">↓</div>
+        <div class="step"><div class="t"><span class="who h">人</span>阶段7 · 产品化交付</div><div class="d">接口文档 / 示例 / 迁移指南 / 打包 / 发版 → 商品门</div></div>
+        <div class="arrow">↓</div>
+        <div class="step"><div class="t"><span class="who opt">可选</span>阶段8 · 知识库收割</div><div class="d">做完产品后，人挑候选 <code>kb-promote</code> 入库 / <code>kb-edit</code> 改已有 / 否决留痕 —— 不做也能交付，做了下个项目受益</div></div>
+
+        <div class="rail">
+          <b>⟂ 侧轨（全程并行，始终做）：记录 → 暂存区 <code>knowledge/_candidates/</code></b><br>
+          机器候选（带机器初判：已对真值 / 容差余量 / 置信度）· 人工解释 · 自己验证的流程 · 用错追溯（用了哪条知识 → 错在哪 → 怎么改）
+          <span style="color:var(--amber)">　⟶ 直到阶段8 才（可选）收割入库</span>
+        </div>
+      </div>
+
+      <div class="callout insight">
+        <span class="lbl">★ 一句话收口</span>
+开局先填任务说明、自检环境、<b>小样本打通</b>定可行边界，剖析拆任务生成移植用例卡，按类型分层验证 —— 能自动的全自动、测不到的列表人工逐条签；一个技能编排多个智能体，智能体调带文档的确定性工具与会进化的知识库，复刻与检测成环、回归与溯源护底，量大上工作流；人在前端定义「什么算完美」，机器在中间高速复刻自验，人在后端逐条签收并产品化，知识库收割留到最后、做不做都不卡交付 —— <b>同一把尺子，人机接力，从图纸到货架，越用越稳。</b>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="footer">
+  Unity → LayaAir 移植「技能」设计蓝图 · 定稿·第二版 · 沉淀于 2026-06-08 · 着手设计技能时的「宪法 + 路线图」
+</div>
+
+</body>
+</html>

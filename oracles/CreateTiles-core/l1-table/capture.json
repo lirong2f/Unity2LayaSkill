@@ -1,0 +1,3 @@
+{
+  "probe": "dotnet 真值表重生成,见 gen/ 说明:gen/Program.cs(C# 原公式【原样抄入】自 CreateTiles.cs:19-97,dotnet new console 即可重采)→ oracle.json;gen/laya-run.cjs(tsc 5.4.5 →commonjs + 最小 Laya 全局桩)采移植后 Init → laya.json。输入清单 gen/inputs.json(3 组参数=3 帧)。本表为 L1 公式级真值,非 Unity 运行时采集;L2 真实引擎双端采集另行进行。"
+}

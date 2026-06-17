@@ -1,0 +1,19 @@
+{
+  "targetType": "CreateTiles",
+  "objectPath": "GameManager",
+  "fields": [
+    "startPosRows",
+    "startPosColumn",
+    "oddNumber",
+    "oddNumberColumn",
+    "static:Vars.numberOfTiles",
+    "static:UnityEngine.Camera.main.orthographicSize",
+    "static:UnityEngine.Camera.main.transform.position"
+  ],
+  "frames": 2,
+  "tick": "Update",
+  "scene": "Color Blocks/Scene/Game.unity",
+  "determinism": { "fixedDelta": 0.0166667, "seed": 12345 },
+  "invoke": { "method": "Init", "args": ["20", "10"] },
+  "attachIfMissing": true
+}

@@ -1,0 +1,19 @@
+{
+  "probe": "dotnet真值表重生成,见 gen.csx 说明",
+  "card": "TileColor-core",
+  "layer": "L1",
+  "generatedAt": "2026-06-12",
+  "oracle": "dotnet console(见 gen/gen.csx):原样抄入 TileColor.cs:12-22 调色板 if/else 链,输入 index=0..4,float32 分量以 (double) 强转序列化",
+  "laya": "tsc(es2017/commonjs/experimentalDecorators)编译 src/ColorBlocks/TileColor.ts+Vars.ts 后,node + 最小 Laya 垫片(Script/Color/regClass 身份等价物)直调 TileColor.colorForIndex(0..4),见 gen/run-l1.cjs",
+  "invariantCheck": "附加区间不变量(卡 criteria 2):Vars.color∈{3,4,5} 各 100000 次 new TileColor().onStart() 采样,全部满足 整数 ∧ 0<=tileColor<Vars.color ∧ color 字段与 colorForIndex(tileColor) 完全一致(a==1);观测 distinctValues 恰为 [0..n-1],上界从未命中 → Random.Range int 上界排除语义复刻成立",
+  "invariantResult": {
+    "ok": true,
+    "samplesPerSetting": 100000,
+    "settings": [
+      { "varsColor": 3, "min": 0, "max": 2, "distinctValues": [0, 1, 2] },
+      { "varsColor": 4, "min": 0, "max": 3, "distinctValues": [0, 1, 2, 3] },
+      { "varsColor": 5, "min": 0, "max": 4, "distinctValues": [0, 1, 2, 3, 4] }
+    ],
+    "violations": []
+  }
+}

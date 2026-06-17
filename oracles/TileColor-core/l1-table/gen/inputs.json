@@ -1,0 +1,11 @@
+{
+  "card": "TileColor-core",
+  "entry": "static colorForIndex(index)",
+  "inputs": [0, 1, 2, 3, 4],
+  "rationale": "卡 criteria:L1 枚举 index=0..4(0..3 命中固定四色,4 走 else 紫色分支)",
+  "regenerate": {
+    "oracle": "复制 gen.csx 内容为 Program.cs → %TEMP% 下 dotnet new console → dotnet run > oracle.json(stdout 即帧数组)",
+    "laya": "npx tsc --outDir <tmp> --target es2017 --module commonjs --moduleResolution node --ignoreDeprecations 6.0 --experimentalDecorators --skipLibCheck src/ColorBlocks/TileColor.ts engine/types/LayaAir.d.ts;再把 run-l1.cjs 放同目录 node 执行,stdout 的 .frames 即 laya.json,.invariant 写入 capture.json",
+    "compare": "node tools/compare/compare.mjs --unity oracle.json --laya laya.json --config compare-config.json"
+  }
+}

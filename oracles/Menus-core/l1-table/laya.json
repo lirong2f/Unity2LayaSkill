@@ -1,0 +1,158 @@
+[
+ {
+  "frame": 0,
+  "fields": {
+   "static:Vars.mode": 0,
+   "static:Vars.score": 0,
+   "static:Vars.currentMenu": 0,
+   "static:Vars.pause": 0,
+   "static:Vars.restart": 0,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ },
+ {
+  "frame": 1,
+  "fields": {
+   "static:Vars.mode": 0,
+   "static:Vars.score": 0,
+   "static:Vars.currentMenu": 1,
+   "static:Vars.pause": 0,
+   "static:Vars.restart": 0,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ },
+ {
+  "frame": 2,
+  "fields": {
+   "static:Vars.mode": 1,
+   "static:Vars.score": 0,
+   "static:Vars.currentMenu": 1,
+   "static:Vars.pause": 0,
+   "static:Vars.restart": 0,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ },
+ {
+  "frame": 3,
+  "fields": {
+   "static:Vars.mode": 1,
+   "static:Vars.score": 0,
+   "static:Vars.currentMenu": 1,
+   "static:Vars.pause": 0,
+   "static:Vars.restart": 0,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ },
+ {
+  "frame": 4,
+  "fields": {
+   "static:Vars.mode": 1,
+   "static:Vars.score": 0,
+   "static:Vars.currentMenu": 1,
+   "static:Vars.pause": 1,
+   "static:Vars.restart": 0,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 0
+  }
+ },
+ {
+  "frame": 5,
+  "fields": {
+   "static:Vars.mode": 1,
+   "static:Vars.score": 0,
+   "static:Vars.currentMenu": 1,
+   "static:Vars.pause": 0,
+   "static:Vars.restart": 0,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ },
+ {
+  "frame": 6,
+  "fields": {
+   "static:Vars.mode": 1,
+   "static:Vars.score": 0,
+   "static:Vars.currentMenu": 2,
+   "static:Vars.pause": 0,
+   "static:Vars.restart": 0,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ },
+ {
+  "frame": 7,
+  "fields": {
+   "static:Vars.mode": 1,
+   "static:Vars.score": 99,
+   "static:Vars.currentMenu": 2,
+   "static:Vars.pause": 1,
+   "static:Vars.restart": 0,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ },
+ {
+  "frame": 8,
+  "fields": {
+   "static:Vars.mode": 1,
+   "static:Vars.score": 0,
+   "static:Vars.currentMenu": 2,
+   "static:Vars.pause": 0,
+   "static:Vars.restart": 1,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ },
+ {
+  "frame": 9,
+  "fields": {
+   "static:Vars.mode": 1,
+   "static:Vars.score": 0,
+   "static:Vars.currentMenu": 0,
+   "static:Vars.pause": 0,
+   "static:Vars.restart": 1,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ },
+ {
+  "frame": 10,
+  "fields": {
+   "static:Vars.mode": 1,
+   "static:Vars.score": 55,
+   "static:Vars.currentMenu": 0,
+   "static:Vars.pause": 1,
+   "static:Vars.restart": 0,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ },
+ {
+  "frame": 11,
+  "fields": {
+   "static:Vars.mode": 1,
+   "static:Vars.score": 0,
+   "static:Vars.currentMenu": 0,
+   "static:Vars.pause": 0,
+   "static:Vars.restart": 1,
+   "static:Vars.numberOfRows": 20,
+   "static:Vars.numberOfColumns": 10,
+   "timeFactor": 1
+  }
+ }
+]

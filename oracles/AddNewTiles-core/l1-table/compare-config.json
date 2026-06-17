@@ -1,0 +1,14 @@
+{
+  "epsilon": 1e-9,
+  "frameAlign": { "maxShift": 0 },
+  "fields": {
+    "caseId": { "type": "scalar", "epsilon": 1e-9 },
+    "kind": { "type": "scalar", "epsilon": 1e-9 },
+    "seq": { "type": "scalar", "epsilon": 1e-9 },
+    "columnIndex": { "type": "scalar", "epsilon": 1e-9 },
+    "x": { "type": "scalar", "epsilon": 1e-9 },
+    "y": { "type": "scalar", "epsilon": 1e-9 }
+  },
+  "whitelist": [],
+  "note": "L1 真值表:全部字段为整数(C# int 公式),epsilon=1e-9 即精确相等;x/y 是 Unity 语义逻辑坐标(两端同一约定,无坐标系转换),maxShift=0 禁止错帧对齐。"
+}

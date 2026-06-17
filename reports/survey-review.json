@@ -1,0 +1,223 @@
+{
+  "issues": [
+    {
+      "cardId": "arrange-columns",
+      "problem": "observeFields 含 \"AvailableMoves.hasAvailableMove\",路径形式不合法:hasAvailableMove 是 AvailableMoves.cs 中的非静态私有实例字段(bool hasAvailableMove = false),而本卡探针目标类 ArrangeColumns 没有任何字段(更没有名为 AvailableMoves 的字段),链式 a.b 规则要求 a 是真实字段;它也不是静态量,static: 形式同样不适用。按现有探针语法该字段不可采集,且与 availablemoves-core 卡用裸名 hasAvailableMove 的约定不一致。",
+      "fix": "改为裸字段名 \"hasAvailableMove\" 并在 probe-config 中把探针同时挂到 GameManager 上的 AvailableMoves 组件(reproSteps 已要求 GameManager 同挂 ArrangeColumns+AvailableMoves,双组件目标即可);若采集器不支持多组件目标,则把该观测项移交 availablemoves-core 卡的采集结果做交叉断言,本卡 observeFields 仅保留 static:Vars.numberOfTiles。"
+    },
+    {
+      "cardId": "destroy-particle-core",
+      "problem": "sourceFile 写的是相对路径 \"Assets/Color Blocks/Scripts/DestroyParticle.cs\",是 24 张卡中唯一不带 E:/unityProject/projectColorBlock/ 前缀的,采集/溯源工具按绝对路径解析时会找不到源文件(observeFields 本身 gameObject.activeInHierarchy 为继承链可接受,与他卡 transform.* 用法一致)。",
+      "fix": "sourceFile 改为绝对路径 \"E:/unityProject/projectColorBlock/Assets/Color Blocks/Scripts/DestroyParticle.cs\",与其余卡片保持一致。"
+    },
+    {
+      "cardId": "AddNewTiles-interaction",
+      "problem": "codeType=B 与 verifyLayers=[L0,L3,L4] 组合违反矩阵:B 行 L1/L2 为 ✅必跑(本卡全缺),L4 为 —(B 不适用)。卡的实质内容(0.25s 延迟触发、场景实例化壳、人工目测视觉签收)是交互/视觉壳,不是有状态逻辑组件。",
+      "fix": "codeType 改为 F。F 行(L0✅/L2○/L3○/L4✅)恰好覆盖本卡 [L0,L3,L4],且 L3 配方明文允许『F 可脚本部分』走 Playwright 脚本化;lane=semi-auto 作为 F 默认 human 的有据上调保留,notes 中已有的降级理由顺势改写为『F 默认 human、因 L3 可脚本化升 semi-auto』。"
+    },
+    {
+      "cardId": "sound",
+      "problem": "codeType=B 与 verifyLayers=[L0,L2,L3,L4] 双重违反矩阵:B 行 L4 为 —(不适用,但卡有『人耳确认无叠音』L4 判据),且 B 行 L1 为 ✅必跑(卡未列且全类无可单测纯值)。该类是音效根的生命周期胶水(持久化+单例去重),按性质属音频域。",
+      "fix": "codeType 改为 F:F 行 L0✅/L2○/L3○/L4✅ 与本卡四层完全吻合,L1 为 — 也解释了缺 L1;lane=semi-auto 作为 F 默认 human 的上调(去重/持久化可 L2/L3 脚本断言)在 notes 注明。若坚持保留 B,则必须删 L4(『无叠音』人耳项移入 Menus-ui / NearbyTilesWithSameColor-interaction 的清单或全局 L4 清单)并补 L1 缺席理由。"
+    },
+    {
+      "cardId": "TimeModeTimer-ui",
+      "problem": "verifyLayers=[L4] 缺 L0,违反矩阵铁律『L0 静态/结构 全类型必跑』(F 行 L0 为 ✅);且卡声明了 publicApi(gameOverMenu/onUpdate),没有 L0 这些签名永远不会被核对,与全组其它 human 卡([L0,L4])也不一致。",
+      "fix": "verifyLayers 改为 [L0, L4],L0 按配方跑 tsc 编译 + publicApi 签名对齐 + ported-from 溯源注释检查。"
+    },
+    {
+      "cardId": "availablemoves-core",
+      "problem": "auto 卡的 Unity 真值采集路径踩注入空引用而 notes 未给护栏:reproSteps 要求『先 invoke CreateTiles.Init(20,10) 铺板』,以及分支3 会再调 Init(20+level,10+level)——batchmode 下 CreateTiles.tilesLeftIndicatiorSlider=null,Init 在 CreateTiles.cs:66 抛 NRE(bottomCollider/四 border 不会创建,分支3 的 Destroy(Find(border*)) 与『重建棋盘』期望在 Unity 侧观测不到),AvailableMoves.cs:45-46 的 GameManager/LevelClearSound 查找也需桩对象;CreateTiles-core 卡写明了 Slider 桩保命方案,本卡却只字未提。另外 notes『统一 seed=12345 才能两端同板』跨引擎不成立(Unity Random 与 JS Math.random 序列无法对齐),与 TileColor-core 自己的『两端 RNG 不可逐帧对齐、必须解耦随机』结论矛盾。",
+      "fix": "notes/reproSteps 补采集护栏:invoke Init 前由探针动态 new 挂 Slider 的 GameObject 赋给 tilesLeftIndicatiorSlider,并预建 GameManager(挂 CreateTiles/Menus)与 LevelClearSound(挂 AudioSource)桩节点;L2 同板方案从『统一 seed』改为 harness 首帧后显式覆写各 tile 的 tileColor 固定布局(与 arrange-columns 卡做法对齐),Laya 端复刻同一布局脚本。"
+    },
+    {
+      "cardId": "NearbyTilesWithSameColor-core",
+      "problem": "judge=per-frame 与卡内 notes 自认的确定性语义差冲突:Unity Destroy 帧末才触发 OnDestroy 级联、Laya destroy 立即生效,消除链中间帧(combo/numberOfTiles 递变序)两端必然错位,这不是『可能脆弱』而是已知必偏——矩阵为此预置了 judge 换挡,不应发 per-frame 等 L2 失败后再现场降级(违背『预写死、不临场设计』原则)。notes 中『锁 seed=12345』同样跨引擎不可行。",
+      "fix": "judge 预先定为 short-window:点击帧前严格逐帧 + Invoke(Move) 落定后 N 帧(约第 15 帧后)比对 score/combo/numberOfTiles/canDestoryTiles/position.y 稳态,销毁级联中间帧明确排除在比对窗外并写入 compare-config;颜色布局一律由 harness 显式覆写 tileColor(删去 seed 对齐备选)。"
+    },
+    {
+      "cardId": "arrange-columns",
+      "problem": "两处观测/契约接口不闭环:(1) L1 判据测纯函数 compactColumns(...),但 publicApi 只有 MoveColumns(): void,L0 的『签名与 publicApi 对齐』检查覆盖不到 L1 的入口;(2) observeFields 'AvailableMoves.hasAvailableMove' 用兄弟组件类型名作前缀,不在已声明的观测字段语法内(私有字段/链式 a.b/static:Vars.xxx)——hasAvailableMove 是 AvailableMoves 的私有字段,不是 ArrangeColumns 的成员链。",
+      "fix": "(1) 把 compactColumns(cols:{x:number,childCount:number}[]) 签名补进 publicApi(标注 test-export);(2) 确认探针支持『组件限定字段』语法,否则改为在同一 GameManager 上对 AvailableMoves 组件加第二个探针目标采 hasAvailableMove,Laya 端同法,卡上写明双探针配置。"
+    },
+    {
+      "cardId": "score-core",
+      "problem": "L1 判据『对 combo∈{1,2,3,5} 验证加分值 = combo*combo』在本卡 auto 范围内无观测载体:Score.cs 里 combo² 只出现在 line 22 的 TextMesh 拼串(局部变量 scoreTxt,已划入 score-ui 人工卡),真正的加分 score += combo*combo 在 NearbyTilesWithSameColor.cs:65,属另一张卡的契约。照此措辞移植者可能在 Score.ts 里实现加分造成双重计分,且该 L1 无两端可比字段。",
+      "fix": "L1 判据改写为显示串纯函数:Score.ts 导出 formatScore(combo): string,断言 === '+' + combo*combo(对 combo∈{1,2,3,5}),publicApi 补该签名;notes 加一句跨卡边界:分数累加唯一归属 NearbyTilesWithSameColor-core,Score 只读不写 score/combo。"
+    },
+    {
+      "cardId": "Menus-ui",
+      "problem": "纯逻辑混入 human 浪费人工:criteria 第 4 条『Replay/BackToMainMenu 后旧棋盘节点零残留』(ClearTheScene 按 tag 批量销毁)是场景树节点计数断言,Laya 端完全可脚本化自动验证,不需要人眼;F 行 L3 为 ○(允许),当前卡只配了 [L0,L4]。",
+      "fix": "verifyLayers 加 L3(F 可脚本部分):Playwright 驱动 Replay/BackToMainMenu 后断言 tile/column/border/score/bottomCollider 对应容器 numChildren==0,零残留项从人工清单移到 L3 脚本判据;L4 保留面板显隐矩阵、动画、音效等真感知项。"
+    },
+    {
+      "cardId": "destroy-particle-core",
+      "problem": "命名与字段卫生不合卡规:notes 明确『不拆分』单卡,但 id 带 -core 后缀(规则是仅拆分时加 -core/-ui 后缀),会让汇总面板误判存在配对的 -ui 卡;sourceFile 用相对路径 'Assets/Color Blocks/Scripts/DestroyParticle.cs',全组其余卡均为 E:/ 绝对路径,采集脚本按路径找源文件时会失配。",
+      "fix": "id 改为 destroy-particle;sourceFile 改为 E:/unityProject/projectColorBlock/Assets/Color Blocks/Scripts/DestroyParticle.cs。其余路由(C/auto/[L0,L2,L3]/per-frame)合规,保持不动。"
+    },
+    {
+      "cardId": "sound",
+      "problem": "reproSteps 前提与源码事实矛盾,卡不可按步执行:本游戏只有一个场景(Assets/Color Blocks/Scene/Game.unity),全工程无任何 SceneManager.LoadScene 调用(Menus.cs 仅 import 未使用),菜单↔对局是同场景内 UI 面板显隐切换。步骤2『菜单→游戏场景→返回菜单,往返切换 2 次(返回菜单会再次实例化一个新的 Sound 根,触发去重路径)』在原版与 1:1 复刻的 Laya 版中都不会发生——不会有第二个 Sound 实例诞生,去重路径(Sound.cs:8-10)永远走不到;criteria 第2条『跨 2 次场景往返后仍存活』同样无法按字面勾选。",
+      "fix": "改写 reproSteps:去重路径用合成方式触发——在调试控制台/L3 脚本中手动再实例化一个挂 Sound 脚本的根节点(Laya 侧 addChild 第二个同脚本节点),断言次帧新节点被销毁、首实例存活且计数==1;『场景往返』改为『菜单↔对局 UI 面板切换 2 次』表述(验证首实例在 UI 切换与 ClearTheScene 后仍存活、音效子节点仍可按名查找);若 Laya demo 实际采用 Scene.open 多场景结构,则额外补一步真实场景切换用例并在 notes 注明与 Unity 原版单场景的结构差异。criteria 第2条同步改为『UI 往返切换 2 次后首实例仍存活』。"
+    },
+    {
+      "cardId": "availablemoves-interaction",
+      "problem": "reproSteps 步骤4『另开一局把 tile 全部消空』在 20x10 随机配色棋盘上手工几乎不可达成(过关分支 AvailableMoves.cs:32-47 要求场上 0 个 tile),该步骤没有像步骤1那样给出调试兜底入口,导致 criteria 第4条(LevelClearSound + 新板 (20+level)x(10+level))实际无法勾选。",
+      "fix": "为步骤4补调试入口:调试面板设 Vars.color=1(全部 tile 同色)后 invoke CreateTiles.Init(4,2) 之类的小板,点击 2-3 次即可清空全板触发过关分支;或直接提供『清空全板』调试命令。同时在 expected 注明新板尺寸应为 (20+level)x(10+level)(level 已自增后的值)。"
+    },
+    {
+      "cardId": "CreateTiles-ui",
+      "problem": "reproSteps 步骤5『重开一局选更大棋盘(如 AvailableMoves 升级路径 Init(21,11))』不可执行且表述误导:游戏内没有任何『选棋盘尺寸』菜单,Init(21,11) 的唯一游戏内路径是清空整个 20x10 棋盘触发升级(手工不可行);criteria 第3条还依赖『Unity 参考截图』但全卡未交代截图如何取得(Unity 编辑器内同样无法手工到达 21x11 局面)。",
+      "fix": "步骤5改为调试入口:Laya 侧直接 invoke CreateTiles.Init(21,11)(及 Init(30,10) 验相机分支);并在 reproSteps 增加前置步骤『Unity 编辑器内用同样的调试调用 Init(21,11) 截取参考图』,使 criteria 第3条的对照基准可获得。"
+    },
+    {
+      "cardId": "PlayButtonOptions-core",
+      "problem": "两处:(1) criteria 第5条要求『L2 逐帧比对 verdict=pass(120帧)』,但 reproSteps 只采 20+20+2=42 帧,采集长度自相矛盾,执行脚本无所适从;(2) criteria 共 5 条,超出人工/半自动卡 2-4 条的规则上限。",
+      "fix": "统一采集长度:reproSteps 改为单次连续 capture 120 帧覆盖『展开(≈15帧)→静置→收起(≈15帧)→playClose→静置』全序列,或把 criteria 第5条改为与 reproSteps 一致的 42 帧;同时压缩 criteria 至 4 条(建议把第1条『纯切换』并入第2/3条的展开收起断言中)。"
+    },
+    {
+      "cardId": "TimeModeTimer-ui",
+      "problem": "两处:(1) criteria 第1条『二次清场无报错』与本卡 notes『移植保留单次调用即可』直接矛盾——若 Laya 实现按 notes 只调一次 ClearTheScene,该判据无对象可验;(2) criteria 共 6 条,超出 2-4 条上限。",
+      "fix": "二选一并保持一致:要么实现端保留源码的两次 ClearTheScene 调用(TimeModeTimer.cs:21,25)并保留该判据,要么删掉『二次清场无报错』改为在 -core/L0 注释中说明幂等差异。同时合并 criteria 至 4 条(建议:条3+条4 两行文本合为一条;条1 清场与条2 面板弹出合为一条)。"
+    },
+    {
+      "cardId": "PlayButtonOptions-ui",
+      "problem": "两处:(1) reproSteps 步骤3『展开状态下触发 playClose()(如点击返回/关闭入口)』未指明具体哪个 UI 元素接线了 playClose,人工无法照做;(2) criteria 共 6 条,超出 2-4 条上限。",
+      "fix": "查 Game.unity 中 playClose 的实际 onClick 绑定按钮并在步骤3写明具体按钮名(若场景未接线则明示改用调试入口 invoke playClose());criteria 合并至 4 条(建议:条3+条4 合为『1.05 终态与 alpha 钳位观感』,条5+条6 合为『playClose 即时隐藏且不可再点中』)。"
+    },
+    {
+      "cardId": "TileColor-core",
+      "problem": "publicApi 不足以支撑自身 criteria:第1条要求『钉死 tileColor=0..4 比对 color.r/g/b』,但 publicApi 只有 tileColor/color/onStart(),而 onStart() 第一行就重新 Random.Range 覆写索引(TileColor.cs:11),两端都无法通过现有 API 钉死索引后取得调色板映射输出——L1 枚举配方照现卡做不出来。",
+      "fix": "publicApi 增加纯映射函数 `static colorForIndex(index: number): {r,g,b}`(onStart 内部改为调用它),L1 枚举 0..4 直接调该函数,Unity 侧真值用源码字面常量(TileColor.cs:12-22)生成真值表;notes 中『invoke 显式钉死索引』改为『调用映射纯函数』。"
+    },
+    {
+      "cardId": "score-core",
+      "problem": "publicApi 不足以支撑自身 criteria:第3条要求『对 combo∈{1,2,3,5} 验证加分值 = combo*combo(纯函数真值比对)』,但 combo² 只出现在私有 InstantiateScoreGameObject 的文本拼接里(Score.cs:22),且该私有路径已被本卡 notes 整体划给 -ui 人工卡;publicApi 仅有 ShowScore(x,y)(只缓存坐标),复刻员照卡实现后 L1 第3条无可调用对象。",
+      "fix": "publicApi 增加纯函数 `static scoreText(combo: number): string`(返回 \"+\" + combo*combo,InstantiateScoreGameObject 内部调用它),criteria 第3条改为对该函数做真值比对;同时该函数可被 score-ui 卡复用为文本契约。"
+    },
+    {
+      "cardId": "arrange-columns",
+      "problem": "publicApi 不完整:L1 criteria 明确依赖纯函数 compactColumns(cols:{x:number,childCount:number}[]) 跑 6 组真值,但 publicApi 只列了 MoveColumns(): void——复刻员照 publicApi 实现不会暴露该函数,L0 签名对齐也管不到它,L1 配方落空。",
+      "fix": "publicApi 增加 `static compactColumns(cols: {x: number, childCount: number}[]): number[]`(返回存活列 x 序列,MoveCol 内部复用),与 AddNewTiles-core 列 computeRefillPlacements 的做法保持一致。"
+    },
+    {
+      "cardId": "NearbyTilesWithSameColor-core",
+      "problem": "publicApi 不完整:卡的 what 把『OnDestroy 内 combo++ / numberOfTiles-- / 递归 CheckNearbyTiles』列为核心链一环(notes 还强调 Vars.restart==1 守卫),但 publicApi 只有 CheckNearbyTiles/MoveTileDown/onMouseDown,没有销毁钩子条目——其它卡(destroy-particle、MenuTransitionAnimation、TimeModeTimer)都把生命周期钩子写进了 publicApi,复刻员照本卡 publicApi 做会漏掉整条 OnDestroy 级联,L0 签名检查也覆盖不到。",
+      "fix": "publicApi 增加 `onDestroy(): void  // 对应 Unity OnDestroy:Vars.restart==1 守卫→combo++/numberOfTiles--/滑条推进/递归 CheckNearbyTiles`。"
+    },
+    {
+      "cardId": "availablemoves-core",
+      "problem": "分支3(升级开新关)的 Unity 侧采集按现卡 notes 跑不通:无 tile 时 Moves() 会依次执行 GameObject.Find(\"GameManager\").GetComponent<CreateTiles>().Init(...)(动态挂载下 tilesLeftIndicatiorSlider==null,Init 第66行 NRE)和 GameObject.Find(\"LevelClearSound\").Play()(采集场景无该对象,第46行 NRE);notes 只交代了 GameOverMenu 为 null 的分支2问题,未交代分支3所需桩对象,criteria『分支1/3用例 compare pass』的真值采集会被异常打断或缺帧。",
+      "fix": "notes/采集脚手架补三项前置:1) 探针场景须有名为 GameManager 的对象并挂 CreateTiles+AvailableMoves;2) 给 CreateTiles.tilesLeftIndicatiorSlider 动态赋一个挂 Slider 的桩对象(复用 CreateTiles-core 卡的保命做法);3) 创建名为 LevelClearSound 的桩对象并挂 AudioSource(静音即可)。否则分支3只验 Vars.level/color/canDestoryTiles 在 NRE 前已写入的值并显式声明容忍异常。"
+    },
+    {
+      "cardId": "Menus-core",
+      "problem": "两处:(1) criteria 共 6 条,超出 2-4 条上限;(2) reproSteps 的 Laya demo 场景前置『含 Menus 及面板占位节点』过于含糊——步骤6/7 的 Replay/BackToMainMenu 链路实际还触达 ScoreText 文本节点(Menus.cs:99/117)、名为 GameManager 且挂 CreateTiles 的节点(StartTheGame 调 Init)、timer 节点上的 TimeModeTimer 组件,缺任一项脚本即中断,人照卡搭场景会漏。",
+      "fix": "criteria 合并至 4 条(建议:条1+条4 合为『各入口的 mode/score/currentMenu 路由断言』,条3 暂停对偶并入条5 复位断言,保留条2 与人工复核条);reproSteps 前置改为明确清单:GameManager(挂 Menus+CreateTiles)、ScoreText、timer(挂 TimeModeTimer)、pauseMenu/GameOverMenu/transitionAnimation/mainMenuUI/gameplayUI 占位节点。"
+    },
+    {
+      "cardId": "AddNewTiles-interaction",
+      "problem": "criteria 共 5 条,超出人工/半自动卡 2-4 条的规则上限。",
+      "fix": "合并至 4 条:把第3条『抽查 3 列日志坐标与 computeRefillPlacements 逐项相等』并入第1条的『各列 numChildren==numberOfRows+level』成一条『子块数+坐标双核对』,其余保留。"
+    },
+    {
+      "cardId": "Menus-ui",
+      "problem": "criteria 共 5 条,超出 2-4 条上限。",
+      "fix": "合并至 4 条:把第5条『按钮音效逐个可闻;Web 端 ExitTheGame 静默』拆并——音效并入第1条入口检查(每次点击伴随一次按钮音),ExitTheGame 静默并入第4条清场/导航条。"
+    },
+    {
+      "cardId": "MenuTransitionAnimation-ui",
+      "problem": "criteria 共 5 条,超出 2-4 条上限。",
+      "fix": "合并至 4 条:第2条『全屏覆盖/zOrder 置顶』与第4条『淡出完成后隐藏且不拦截点击』合为一条『黑幕覆盖与退场完整性』。"
+    },
+    {
+      "cardId": "NearbyTilesWithSameColor-interaction",
+      "problem": "criteria 共 6 条,超出 2-4 条上限。",
+      "fix": "合并至 4 条:第2条粒子与第3条音效合为『消除视听反馈(粒子颜色一致+脱父播完+音效不叠播)』;第4条 SCORE 文本与第5条滑条合为『UI 数值视觉同步』;保留第1条热区与第6条 pause 零响应。"
+    },
+    {
+      "cardId": "score-ui",
+      "problem": "criteria 共 5 条,超出 2-4 条上限;另外 reproSteps 步骤2『记下当时 combo 值』对人工不友好——Vars.combo 是内部状态且 0.25s 后即被 Move() 清零,人没有直接读数途径。",
+      "fix": "criteria 合并至 4 条(第1条内容与第2条时机合为『文本内容与 0.1s 时机』);reproSteps 把『记下 combo 值』改为可操作表述:『数清本次点击连锁销毁的方块数 N(combo 即等于 N),期望文本为 +N²』,或指明从调试面板读 Vars.combo。"
+    },
+    {
+      "cardId": "destroy-particle-core",
+      "problem": "sourceFile 是相对路径 \"Assets/Color Blocks/Scripts/DestroyParticle.cs\",与其余 23 张卡的绝对路径(E:/unityProject/...)不一致,读取 sourceFile 的真值抽取/溯源工具会解析失败。",
+      "fix": "改为 E:/unityProject/projectColorBlock/Assets/Color Blocks/Scripts/DestroyParticle.cs,与全卡组统一。"
+    }
+  ],
+  "risks": [
+    "FindGameObjectsWithTag 返回顺序 Unity 未保证,源码用数组下标当列号算 x 坐标,实际依赖创建顺序碰巧一致——契约已固定为列名索引序;若 Unity 真值采集复现乱序,属源版隐患而非移植缺陷,需在比对前按列名归一化",
+    "Unity Invoke(0.25f) 与 Laya.timer.once(250) 的触发帧在不同帧率/timeScale 下可能差 1 帧,时序判据须放 ±1 帧容差",
+    "batchmode 下经 CreateTiles.Init 搭场景会因 Slider 注入字段为 null 在第 66 行抛 NRE(列已建完,可容忍或用脚手架直接造列),脚手架方案需在采集前确认",
+    "时间模式下 NewTiles、MoveTileDown、MoveColumns 三者均为 0.25s 延迟,连锁消除时存在帧级竞争时序,L3 脚本须固定点击节奏,否则补块数瞬时读数可能抖动",
+    "行为怪癖:补块不增加 Vars.numberOfTiles(剩余指示器不计入补块),移植端若被顺手修复会导致时间模式过关判定行为偏离原版",
+    "FindGameObjectsWithTag 返回顺序无官方保证,位移逻辑按数组序执行:L1 真值表按创建序钉死,若 Unity 运行时在多空列场景返回异序,真值与真机行为可能偏差——L2 探针场景额外跑一组单空列用例兜底,多空列异序属源码自身未定义行为,按创建序钉死并在移植注释中声明",
+    "Unity Destroy 帧末延迟 vs Laya 即时销毁:循环中对待销毁列的 position 写入在 Unity 不抛错,Laya 若即时 destroy 会访问已销毁节点——实现必须循环后统一销毁,代码评审需专门盯这一点",
+    "Invoke 堆叠语义:若上游 NearbyTilesWithSameColor 在 0.25s 内连续两次触发 MoveColumns,Unity 会执行两次 MoveCol;Laya timer.once 忘记 coverBefore=false 会静默丢一次,且该场景仅在极快连击下出现,常规回归难暴露",
+    "L2 仅证明时序链路不证明位移数值,位移正确性完全压在 L1 真值表与 L3 Laya 侧解析断言上;若 L1 真值手推出错(尤其 j 从 i 自身起跳、含已销毁列也被左移的怪异语义)会两侧同错——建议真值表附 Unity 真机一次性人工核对记录",
+    "探针场景需保证 Moves() 走 hasAvailableMove=true 分支:tile 需 Collider2D(layer 0,匹配 OverlapCircle layerMask=1)且首帧后覆写 TileColor.tileColor 构造相邻同色对,否则进入 game-over 分支(Find(\"GameOverSound\") 为 null)或升级分支(CreateTiles 注入字段 null)在 0.5~1s 后抛 NPE 污染采集",
+    "采集窗口风险:core 卡若采集超过 ~30 帧(0.5s),Unity 侧 game-over 分支的 Invoke 回调会因 GameOverMenu=null 抛 NRE 污染采集 —— 必须限定 2 帧或只构造分支1/3用例。",
+    "随机性风险:棋盘颜色来自 TileColor.Start 的 Random.Range(0, Vars.color),两端必须统一 seed(12345)且 tile 实例化顺序一致,否则 L2 比对的板面本身就不同;若 Laya 侧无法复现 Unity Random 序列,需在探针里改用注入固定颜色矩阵的方式铺板。",
+    "物理查询替代风险:Laya 侧用网格索引替代 Physics2D.OverlapCircle 时,若 tile 下落/整理动画期间位置非整数,取整查邻可能与 Unity 物理查询在过渡帧不一致 —— Moves() 仅在 ArrangeColumns 整理完成后调用,需保证调用时机同样在位置稳定之后。",
+    "定时器语义差:Unity Invoke 随宿主销毁自动取消,Laya.timer.once 不会;重开局/清场路径若不显式 clearTimer,可能出现迟到的 GameOver 面板弹出(幽灵回调)。",
+    "ShowGameOverMenu 还调用 Menus.ClearTheScene(),与 Menus 卡存在行为耦合;若 Menus 卡延期,interaction 卡的『面板出现时已清场』判据需暂缓签收。",
+    "动态挂载 NRE 截断:tilesLeftIndicatiorSlider 为 null 时 Init 在第 66 行抛 NRE,bottomCollider/四 border 不会创建;Unity 探针必须在 invoke 前动态赋假 Slider,否则需从 observeFields 移除 instance.* 两项并放弃 border 自动比对(降级仅 L1 公式断言)",
+    "C# 整除语义:numberOfRows/2、(numberOfRows-1)/2 在 TS 是浮点除,奇数行列不 Math.floor 会导致 orthographicSize/startPos 全错,且 20x10 默认参数测不出来——必须用 Init(21,11)/Init(30,10) 参数组才能暴露",
+    "坐标系翻转:Unity Y 向上、Laya Y 向下,tile/border/bottomCollider 的 y 翻转若与 ArrangeColumns/DownToFreePlace 等下落逻辑卡不一致,会出现整体镜像;建议逻辑层统一存 Unity 语义坐标、渲染层一次性换算",
+    "跨卡命名契约:tag=column/border 与节点名 bottomCollider/columnN 被 Menus、AddNewTiles、ArrangeColumns、AvailableMoves、NearbyTilesWithSameColor 五个脚本按名/按 tag 检索,Laya 无 tag 系统,替代方案(name 前缀或自定义属性)必须全插件统一,否则其它卡的查找静默返回空",
+    "Camera.main 在 Laya 2D 无直接对应:若移植成 stage 缩放而非保留数值状态对象,L2 的 static:UnityEngine.Camera.main.* 观测将无法 1:1 对齐,需在实现约定中固定为可比对的纯数值字段",
+    "tileSprite 为源码死字段(声明未使用),保留或删除需评审拍板,避免移植者误把它接到 tile 渲染上造成与 Resources tile 预制体外观双源冲突",
+    "销毁边界 off-by-one:Unity 在帧末统一执行延迟 Destroy,Laya destroy() 立即生效,销毁帧号可能差 1 帧;per-frame 比对必须给销毁帧 ±1 帧容差,否则稳定误报。",
+    "时间语义:Unity 的 1f 延迟受 Time.timeScale 影响;Laya 侧若误用真实时间(setTimeout)会在暂停/变速时行为分叉,需用帧累计 deltaTime 或 Laya.timer 并对齐 scale。",
+    "Start 触发时机依赖激活顺序:explosion 初始 inactive、解父后 SetActive(true) 才开始计时;L2 采集 harness 若在错误时机激活节点,会把计时起点采偏,L3 必须走真实消除流程兜底。",
+    "探针读取已销毁对象:销毁后 gameObject.activeInHierarchy 读取会缺失/抛错,需确认两端探针对『目标消失』的记录方式一致(缺失帧 vs null 值),否则 compare 在销毁后帧段产生噪声。",
+    "Laya 侧若后续引入粒子对象池(常见优化),destroy 改回收而计时器未重置会导致复用粒子提前消失——卡 notes 已要求重置计时。",
+    "Unity 真值采集依赖「NPE 前的部分执行」(StandardMode/TimeMode 的 mode/score 写在 SetActive 之前),该手法脆弱:若探针对未捕获异常零容忍,这两个观测点也会失效,届时 core 卡 Unity 侧真值全部退化为源码常量对照,需要在 reproSteps 中接受这一降级。",
+    "Time.timeScale=0 的暂停语义在 Laya 无一一对应(timer.scale 不冻结物理与自驱循环),若 GameOverChecker/TimeModeTimer 等其它卡各自实现暂停判断,暂停一致性需跨卡联测(L3 场景),单卡验证可能漏。",
+    "PlayerPrefs→LocalStorage 的类型差异(int vs string)与缺省值行为(无键返回 0)若处理不当,最高分文本会显示 NaN;属 ui 卡人工项,自动层捕不到。",
+    "transitionAnimation 在 Unity 由 Animator 动画事件回调 StartTheGame/Replay/BackToMainMenu(回调路由依赖 Vars.currentMenu),Laya 复刻为补间+回调时,动画时长差异会改变状态切换时序;core 卡按「调用后立即断言」验证,刻意绕开了动画时长,需在 ui 人工项确认过场期间无可交互空窗。",
+    "ClearTheScene 由 tag 改为容器约定后,若其它卡(CreateTiles/Score 等)生成节点未挂入约定容器,清场会漏删,产生跨卡实现耦合,需在实现期统一节点挂载约定。",
+    "浮点阈值漂移:C# float 累加 0.05f 与 TS double 累加在 color>=1 / color<=0 边界可能差 ±1 个步进帧(淡出末尾残差约 1e-7 最危险);缓解:TS 每次累加后 Math.fround 镜像 float32,若仍有单帧漂移再考虑 judge 降 short-window。",
+    "auto 采集若忘记置 Vars.currentMenu=-1,Unity batchmode 会在第 20 步进帧因 GameObject.Find(\"GameManager\") 为 null 抛 NPE,且该帧第 40 行 alpha 写入被异常跳过,造成与 Laya 端单帧分歧 —— 采集脚本必须前置该设置。",
+    "动态挂载宿主若未 AddComponent<Image>,Start 后 transitionImage 为 null,每个步进帧 NPE,整个 capture 报废;探针 mount 步骤需显式建 Image。",
+    "淡入淡出速度是帧率依赖的(deltaTime≈0.0167>0.01 使步进门每帧都开):双端必须同 fixedDelta=0.0166667 锁步,否则 per-frame 必败;真机帧率不同时长会变,这是原版 quirk,不是移植 bug。",
+    "Laya 节点 active=false 后再激活会重走 onEnable(timeScale 重置),与 Unity OnEnable 语义对齐需在 L3 场景里实际验证一次再激活路径。",
+    "Laya.timer.delta 为毫秒且受 timeScale 影响的具体口径与 Unity Time.deltaTime 不完全同构,换算(/1000)及暂停恢复路径需在 L2 首轮采集时重点核对前 5 帧。",
+    "Unity Destroy 帧末延迟 vs Laya 立即销毁:级联消除的逐帧中间态可能帧错位,per-frame 对比可能误报,需预备 short-window/落定终态对比降级方案(终值 score/combo/numberOfTiles 与销毁顺序无关,可作兜底判据)",
+    "采集场景缺少 ScoreText/GameManager/ExplosionSound 同名对象时,Move()/OnMouseDown()/Start() 会 NPE 打断计分链——harness 必须先创建桩对象(ScoreText 须带 Text 组件),否则 auto 卡假失败",
+    "TileColor.Start 的 Random.Range 着色不锁种子则两端棋盘颜色布局不同,L2/L3 对比全废;须 seed=12345 或 harness 固定颜色矩阵",
+    "Physics2D.OverlapCircle→Laya 网格查询的等价性依赖每步同步更新占位(Unity autoSyncTransforms 隐式行为),若 Laya 实现批量延迟更新会导致下落格数不一致",
+    "Invoke(0.25f)→timer.once(250) 在 fixedDelta 锁步下的触发帧若两端取整策略不同(第15 vs 16帧),per-frame 会在该帧首次发散,需对齐定时器取整语义",
+    "PlayerPrefs→localStorage 的缺省值与类型转换(GetInt 缺省 0 vs localStorage 返回 null)差异需在移植时显式处理,否则最高分逻辑首跑即错",
+    "帧率语义:增量是每帧 +0.07 而非 deltaTime 制,Unity/Laya 若帧率不一致动画时长不同;比对与人验都必须锁 60fps(fixedDelta=0.0166667)",
+    "浮点精度:C# float(float32)累加与 JS double 漂移,15 帧后约 1e-7 量级,1e-4 容差可吸收,但若 Laya 实现不用 Math.fround,长期往复开合可能积累差异",
+    "行为怪癖易被误修:展开终值 scale=1.05(源码条件 scale<1f 导致过冲)、收起末帧 scale 可短暂为负,移植者或评审可能当 bug 钳位掉,导致逐帧比对失败或观感不一致",
+    "L2 真值为解析推导而非 Unity 实采(动态挂载 null 所致),若源码语义理解有偏(如 Update 与 SetActive 的同帧次序),解析真值本身可能错——靠 -ui 卡 L4 并排对照兜底",
+    "音效依赖 GameObject.Find('ButtonClickSound') 按名查找,Laya 场景若命名/结构不等价会静默无声,只能靠人验发现",
+    "auto 可观测面薄:core 卡只能覆盖坐标缓存、守卫读取与 combo² 公式,主行为(文本生成)全靠 L4 人工,自动绿不代表整类行为对齐。",
+    "时序竞态语义:Invoke 0.1s 延迟后才读 Vars.combo,期间 NearbyTilesWithSameColor.cs:64-67 可能将 combo 清零使文本不显示;Laya.timer.once(100) 与 Unity Invoke 的触发帧粒度差一帧即可能翻转该竞态结果,需在 L4 多连击场景反复对照。",
+    "坐标换算差异:ScreenToWorldPoint(x,y,z=9) 依赖 Unity 主相机投影,Laya 2D 坐标系换算若实现不当会造成落点系统性偏移,只能人工对照发现。",
+    "跨卡清理契约:tag \"score\" 被 Menus.cs:143 用于清场,Laya 无 tag 机制,若 Score 与 Menus 两张卡各自选了不同的等效方案(命名前缀 vs 注册数组)会导致重开局文本残留。",
+    "Unity Invoke 受 Time.timeScale 影响(暂停菜单可能设 timeScale=0),Laya 侧若用不受 scale 影响的计时方式,暂停期间行为会偏离原版。",
+    "DontDestroyOnLoad 仅对场景根对象生效:batchmode 动态挂载若挂在非根节点下,gameObject.scene.name 不会迁移到 DontDestroyOnLoad,L2 观测会假阴性 —— 采集脚本必须建根 GameObject 挂载。",
+    "销毁时序语义差:Unity Destroy 延迟到帧末,Laya node.destroy() 立即生效;去重发生帧的逐帧对比可能首帧不一致,judge 需容忍第 1 帧、以第 2 帧稳态判定。",
+    "Laya 持久化映射方案(音效根直挂 Laya.stage)若后续游戏场景以 closeOther 方式打开,需实测确认 stage 直挂节点不被一并关闭,否则跨场景音效全失。",
+    "下游契约风险:Menus/PlayButtonOptions/NearbyTilesWithSameColor/AvailableMoves 按名字 Find 音效子节点(ButtonClickSound/ExplosionSound/GameOverSound/LevelClearSound),移植后名字或层级一变,这些卡的音效行为全部断裂 —— 本卡 criteria 已含可寻址性检查。",
+    "实例计数断言在 Laya 侧依赖自建计数手段(static 守卫或遍历 stage),无现成 FindObjectsOfType 等价物,L3 脚本需自带遍历实现。",
+    "两端 RNG 序列无法对齐:若复刻者直接逐帧比随机 tileColor 会必然失败,必须按卡走 invoke 钉死索引 + 区间不变量两条路",
+    "batchmode 动态挂载若漏加 SpriteRenderer,Unity 侧 Start() 在 GetComponent 处 NPE,采集整卡报废 —— 探针脚本须 AddComponent<SpriteRenderer>",
+    "tileColor==3/4 分支在默认 Vars.color=3 下不可达,若不在采集前抬高 Vars.color,橙/紫两档映射成为验证盲区",
+    "Laya 3.3 Sprite 无原生乘法 tint,若用 ColorFilter 矩阵实现,色值换算(0..1 vs 0..255)或滤镜叠加顺序出错会导致观感偏色,只能靠 -ui 人工卡兜底",
+    "颜色分组与消除逻辑共享 tileColor 字段:若移植时把颜色判定改成比 color 值而非 tileColor 索引,浮点容差可能引发同色不消的边缘 bug(下游 NearbyTilesWithSameColor/AvailableMoves 卡需复用同一索引契约)",
+    "Unity 采集端 NPE 风险:动态挂载的宿主若无 Text 组件,Update 第 19 行 timerText.text 立即空引用,整段 120 帧采集报废 —— 探针必须先 AddComponent<Text>() 再启用脚本(timerText 走 GetComponent 获取,非注入字段,动态加可行)",
+    "到期分支在 Unity 侧无法自动采集(gameOverMenu 注入字段为 null 必 NPE),L3 只能在 Laya 端单边脚本化验证『无报错+自隐藏』,没有 Unity 真值对照,残余风险由 -ui 人工卡兜底",
+    "deltaTime 单位差异(Unity 秒 / Laya 毫秒)若漏除 1000,倒计时会快 1000 倍,但逐帧对比第 1 帧即暴露,风险可控",
+    "(int) 强转与 Math.floor 在负值处不同:到期帧 timer 可为微负值,用错会闪现 -1;core 卡已用 timerText.text 字段把该语义纳入自动对比",
+    "源码重复调用 ClearTheScene() 两次(21/25 行):已确认幂等,移植归一为单次;若后续上游改动使其带副作用,此简化需复查",
+    "字段名 canDestoryTiles 是源码拼写错误(Destory),移植或 IDE 重构时若被自动改名为 canDestroyTiles,会同时破坏使用方引用和两端采集字段对齐——必须逐字保留并在代码注释标注。",
+    "RestartVariables() 的部分重置语义(不重置 currentMenu/mode/numberOfTiles/restart)容易被移植者当作疏漏\"补全\",会直接破坏 Menus 重开局时保留游戏模式的行为;criteria 已显式把\"保留 4 字段\"列为必过项。",
+    "Laya/浏览器环境无 Unity 编辑器 domain reload:页面不刷新连跑多局时静态值依赖 RestartVariables 与 Menus 流程清理,若后续卡(Menus/CreateTiles)的调用顺序复刻有偏差,残留状态会以 Vars 字段值偏差的形式在本卡的回归对比中显形——届时应定位到调用方而非本卡。",
+    "Vars 是几乎所有其它卡的依赖根(其它卡 dependsOn 应包含 Vars),本卡若延后落地会阻塞全链路 auto 验证,建议最先移植。"
+  ]
+}

@@ -1,0 +1,34 @@
+# porting-task.yaml —— 唯一前置输入,填一次,全程当事实依据(§3)
+# 规则:有最好,没有就如实填 null —— 自检会降级而非罢工;「说有却没有」才是硬问题(打回)
+
+target: "整个插件 Color Blocks(Assets/Color Blocks/Scripts 下 14 个脚本)"   # ① 移植什么
+
+unity:                  # ② Unity 源材料在哪
+  project: "E:/unityProject/projectColorBlock"
+  src: "E:/unityProject/projectColorBlock/Assets/Color Blocks/Scripts"
+  version: "6000.3.17f1"
+  editorPath: "D:/work/UnityEngine/Unity6.3"      # 与工程版本一致(6000.3.17f1)
+  docs: ["E:/unityProject/projectColorBlock/Assets/Color Blocks/Color Blocks Documentation.pdf"]
+
+laya:                   # ③ LayaAir 目标在哪
+  project: "D:/work/LayaAirGameProject/ColorBlock"
+  outDir: "src/ColorBlocks"   # 用户已起头:Vars.ts 在此(保留其风格:可追溯注释+保留原拼写)
+  version: "3.3.11"                                # 读自 ColorBlock.laya
+  engineSrc: "D:/work/LayaAirGameProject/ColorBlock/engine/types/LayaAir.d.ts"
+  idePath: "E:/LayaAir3.3/LayaAirIDE/LayaAirIDE.exe"   # L2 运行时批构建用(CLI 参数第三批实测)
+
+scope: "with-deps"      # ④ 范围:插件内部互相引用多(Vars/Score 等),自动带上依赖
+
+verify:                 # ⑤ 怎么验证
+  unityScene: "Color Blocks/Scene/Game.unity"      # 相对 Assets/
+  entry: null
+  refMedia: []                                     # 待补:原版录屏/截图(E2 视觉项对照物)
+  autoTest: null
+  manual: ["整体玩法手感", "粒子销毁特效(DestroyParticle)", "菜单过渡动画", "音效"]
+
+done:                   # ⑥ 什么算完成(验收门)
+  - "编译通过"
+  - "Demo 跑通"
+  - "行为一致(自动卡全 passed)"
+  - "人工清单通过"
+  - "可打包交付"

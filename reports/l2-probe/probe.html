@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Laya L2 引擎可用性探针</title></head>
+<body>
+<!-- 加载真实 Laya 引擎(用户项目 release/web 的构建产物,绝对 file:// 路径) -->
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.core.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.webgl_2D.js"></script>
+<script>
+window.__probe = function () {
+  const r = { steps: [], errors: [] };
+  const T = (name, fn) => { try { r.steps.push([name, fn()]); } catch (e) { r.errors.push([name, String(e).slice(0,160)]); r.steps.push([name, 'THREW']); } };
+
+  T('typeof Laya', () => typeof Laya);
+  T('Laya.version', () => Laya.version || '(no version field)');
+  T('typeof Laya.Script', () => typeof Laya.Script);
+  T('typeof Laya.Sprite', () => typeof Laya.Sprite);
+  T('typeof Laya.Timer', () => typeof Laya.Timer);
+  T('typeof Laya.Color', () => typeof Laya.Color);
+  T('typeof Laya.Vector3', () => typeof Laya.Vector3);
+  T('typeof Laya.Node', () => typeof Laya.Node);
+  T('Laya.stage 存在', () => typeof Laya.stage);
+  T('Laya.timer 存在', () => typeof Laya.timer);
+
+  // 关键1:Laya.timer.delta 读 + 写
+  T('timer.delta 初值', () => Laya.timer && Laya.timer.delta);
+  T('timer.delta 可写?', () => { Laya.timer.delta = 16.6667; return Laya.timer.delta; });
+  T('timer.scale 可写?', () => { Laya.timer.scale = 1; return Laya.timer.scale; });
+
+  // 关键2:new Laya.Color(纯数值类,应无渲染依赖)
+  T('new Laya.Color(0,0,0,1)', () => { const c = new Laya.Color(0,0,0,1); return [c.r,c.g,c.b,c.a]; });
+
+  // 关键3:new Laya.Script(核心问题——能否裸实例化组件基类)
+  T('new Laya.Script()', () => { const s = new Laya.Script(); return s ? 'ok:' + (typeof s.onUpdate) : 'null'; });
+
+  // 关键4:new Laya.Sprite(可能需要 WebGL context)
+  T('new Laya.Sprite()', () => { const s = new Laya.Sprite(); s.alpha = 0.5; return 'ok alpha=' + s.alpha; });
+
+  // 关键5:Sprite 作为 Script.owner + active 属性
+  T('Sprite.active 可写', () => { const s = new Laya.Sprite(); s.active = false; return s.active; });
+  T('Sprite.addChild/numChildren', () => { const p = new Laya.Sprite(), c = new Laya.Sprite(); p.addChild(c); return p.numChildren; });
+  T('Sprite.name + getChildAt', () => { const p = new Laya.Sprite(), c = new Laya.Sprite(); c.name='X'; p.addChild(c); return p.getChildAt(0).name; });
+
+  return r;
+};
+</script>
+</body></html>

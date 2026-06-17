@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>L2 采集:TimeModeTimer</title></head>
+<body>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.core.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.d3.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.webgl_2D.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.webgl_3D.js"></script>
+<script src="file:///D:/work/LayaAirGameProject/ColorBlock/release/web/libs/laya.ui2.js"></script>
+<script type="module">
+import { TimeModeTimer } from './build/TimeModeTimer.js';
+const config = {
+  "resolution": { "designWidth": 1334, "designHeight": 750, "scaleMode": "fixedheight", "alignV": "top", "alignH": "left", "screenMode": "none", "backgroundColor": "#888888" },
+  "2D": { "FPS": 60, "isAntialias": true, "useRetinalCanvas": false, "isAlpha": false, "defaultFont": "Arial", "defaultFontSize": 20 },
+  "3D": { "enableDynamicBatch": true, "defaultPhysicsMemory": 16, "pixelRatio": 1, "enableMultiLight": true, "maxLightCount": 32, "lightClusterCount": { "x": 12, "y": 12, "z": 12 }, "maxMorphTargetCount": 32 },
+  "UI": { "alwaysIncludeDefaultSkin": true, "horizontalScrollBar": "internal/UI/ScrollBarH.lh", "verticalScrollBar": "internal/UI/ScrollBarV.lh", "popupMenu": "internal/UI/PopupMenu.lh", "tooltipsWidget": "internal/UI/Tooltips.lh", "defaultTooltipsShowDelay": 100, "defaultComboBoxVisibleItemCount": 20 },
+};
+try {
+  if (Laya.PlayerConfig) Object.assign(Laya.PlayerConfig, config);
+  if (Laya.Config) Object.assign(Laya.Config, config["2D"]);
+  if (Laya.Config3D) { Object.assign(Laya.Config3D, config["3D"]); const v3 = Laya.Config3D.lightClusterCount; if (v3) Laya.Config3D.lightClusterCount = new Laya.Vector3(v3.x, v3.y, v3.z); }
+  if (Laya.UIConfig2) Object.assign(Laya.UIConfig2, config["UI"]);
+  await Laya.init(750, 1334);
+
+  window.__runCapture = async (cfg) => {
+    const fixedDelta = (cfg.determinism && cfg.determinism.fixedDelta) || 0.0166667;
+    const frames = cfg.frames || 120;
+    const owner = new Laya.Text();           // TimeModeTimer 挂在倒计时 Text 节点上,owner 即该 Text
+    Laya.stage.addChild(owner);
+    const script = owner.addComponent(TimeModeTimer);
+    if (script.onEnable) script.onEnable();   // timer=61, timerText=owner
+    const out = [];
+    let time = 0;
+    for (let i = 0; i < frames; i++) {
+      Laya.timer.scale = 1;
+      Laya.timer.delta = fixedDelta * 1000;
+      script.onUpdate();
+      time += fixedDelta;
+      out.push({ frame: i, time, fields: { timer: script.timer } });  // 两端共采的核心时序字段(timerText.text 仅 Laya 端可采,不入对比)
+    }
+    return out;
+  };
+  window.__ready = true;
+} catch (e) {
+  window.__initError = String(e && e.stack ? e.stack : e).slice(0, 400);
+}
+</script>
+</body></html>

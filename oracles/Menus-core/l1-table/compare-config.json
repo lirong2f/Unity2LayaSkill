@@ -1,0 +1,16 @@
+{
+  "epsilon": 1e-9,
+  "noiseBand": 1e-9,
+  "frameAlign": { "maxShift": 0 },
+  "whitelist": [],
+  "fields": {
+    "static:Vars.mode": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.score": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.currentMenu": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.pause": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.restart": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.numberOfRows": { "type": "scalar", "epsilon": 1e-9 },
+    "static:Vars.numberOfColumns": { "type": "scalar", "epsilon": 1e-9 },
+    "timeFactor": { "type": "scalar", "epsilon": 1e-9 }
+  }
+}

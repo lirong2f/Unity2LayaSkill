@@ -1,0 +1,567 @@
+{
+  "meta": {
+    "captureTool": "capture-unity@1.1.0",
+    "upstreamCommit": null,
+    "upstreamFingerprint": "5c6bd4c96e200636",
+    "determinism": {
+      "fixedDelta": 0.0166667,
+      "seed": 12345
+    },
+    "tick": "Update",
+    "targetType": "MenuTransitionAnimation",
+    "fields": [
+      "color",
+      "timer",
+      "up"
+    ],
+    "unityVersion": "6000.3.17f1",
+    "capturedAt": "2026-06-16T13:28:54.164Z",
+    "probe": {
+      "attachedDynamically": true,
+      "invokeError": null,
+      "driveError": "NullReferenceException: Object reference not set to an instance of an object"
+    }
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "time": 0.0166667,
+      "fields": {
+        "color": 0.05,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 1,
+      "time": 0.0333334,
+      "fields": {
+        "color": 0.1,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 2,
+      "time": 0.0500000976,
+      "fields": {
+        "color": 0.15,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 3,
+      "time": 0.0666668,
+      "fields": {
+        "color": 0.2,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 4,
+      "time": 0.08333349,
+      "fields": {
+        "color": 0.25,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 5,
+      "time": 0.100000188,
+      "fields": {
+        "color": 0.3,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 6,
+      "time": 0.116666883,
+      "fields": {
+        "color": 0.350000024,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 7,
+      "time": 0.133333579,
+      "fields": {
+        "color": 0.400000036,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 8,
+      "time": 0.150000274,
+      "fields": {
+        "color": 0.450000048,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 9,
+      "time": 0.16666697,
+      "fields": {
+        "color": 0.50000006,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 10,
+      "time": 0.183333665,
+      "fields": {
+        "color": 0.5500001,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 11,
+      "time": 0.200000361,
+      "fields": {
+        "color": 0.6000001,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 12,
+      "time": 0.216667056,
+      "fields": {
+        "color": 0.6500001,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 13,
+      "time": 0.233333752,
+      "fields": {
+        "color": 0.7000001,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 14,
+      "time": 0.250000447,
+      "fields": {
+        "color": 0.7500001,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 15,
+      "time": 0.266667157,
+      "fields": {
+        "color": 0.800000131,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 16,
+      "time": 0.283333868,
+      "fields": {
+        "color": 0.850000143,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 17,
+      "time": 0.300000578,
+      "fields": {
+        "color": 0.900000155,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 18,
+      "time": 0.3166673,
+      "fields": {
+        "color": 0.950000167,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 19,
+      "time": 0.333334,
+      "fields": {
+        "color": 1.00000012,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 20,
+      "time": 0.3500007,
+      "fields": {
+        "color": 0.9500001,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 21,
+      "time": 0.36666742,
+      "fields": {
+        "color": 0.9000001,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 22,
+      "time": 0.38333413,
+      "fields": {
+        "color": 0.8500001,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 23,
+      "time": 0.40000084,
+      "fields": {
+        "color": 0.8000001,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 24,
+      "time": 0.416667551,
+      "fields": {
+        "color": 0.75000006,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 25,
+      "time": 0.433334261,
+      "fields": {
+        "color": 0.700000048,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 26,
+      "time": 0.450000972,
+      "fields": {
+        "color": 0.650000036,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 27,
+      "time": 0.466667682,
+      "fields": {
+        "color": 0.6,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 28,
+      "time": 0.4833344,
+      "fields": {
+        "color": 0.55,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 29,
+      "time": 0.5000011,
+      "fields": {
+        "color": 0.5,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 30,
+      "time": 0.5166678,
+      "fields": {
+        "color": 0.45,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 31,
+      "time": 0.5333345,
+      "fields": {
+        "color": 0.399999976,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 32,
+      "time": 0.5500012,
+      "fields": {
+        "color": 0.349999964,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 33,
+      "time": 0.5666679,
+      "fields": {
+        "color": 0.299999952,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 34,
+      "time": 0.5833346,
+      "fields": {
+        "color": 0.249999955,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 35,
+      "time": 0.600001335,
+      "fields": {
+        "color": 0.199999958,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 36,
+      "time": 0.616668046,
+      "fields": {
+        "color": 0.149999961,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 37,
+      "time": 0.633334756,
+      "fields": {
+        "color": 0.0999999642,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 38,
+      "time": 0.650001466,
+      "fields": {
+        "color": 0.0499999635,
+        "timer": 0,
+        "up": false
+      }
+    },
+    {
+      "frame": 39,
+      "time": 0.6666682,
+      "fields": {
+        "color": -3.7252903e-8,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 40,
+      "time": 0.6833349,
+      "fields": {
+        "color": 0.0499999635,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 41,
+      "time": 0.7000016,
+      "fields": {
+        "color": 0.0999999642,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 42,
+      "time": 0.7166683,
+      "fields": {
+        "color": 0.149999961,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 43,
+      "time": 0.733335,
+      "fields": {
+        "color": 0.199999958,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 44,
+      "time": 0.7500017,
+      "fields": {
+        "color": 0.249999955,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 45,
+      "time": 0.766668439,
+      "fields": {
+        "color": 0.299999952,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 46,
+      "time": 0.783335149,
+      "fields": {
+        "color": 0.349999964,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 47,
+      "time": 0.80000186,
+      "fields": {
+        "color": 0.399999976,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 48,
+      "time": 0.81666857,
+      "fields": {
+        "color": 0.45,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 49,
+      "time": 0.8333353,
+      "fields": {
+        "color": 0.5,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 50,
+      "time": 0.850002,
+      "fields": {
+        "color": 0.55,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 51,
+      "time": 0.8666687,
+      "fields": {
+        "color": 0.6,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 52,
+      "time": 0.8833354,
+      "fields": {
+        "color": 0.650000036,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 53,
+      "time": 0.9000021,
+      "fields": {
+        "color": 0.700000048,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 54,
+      "time": 0.916668832,
+      "fields": {
+        "color": 0.75000006,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 55,
+      "time": 0.933335543,
+      "fields": {
+        "color": 0.8000001,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 56,
+      "time": 0.950002253,
+      "fields": {
+        "color": 0.8500001,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 57,
+      "time": 0.966668963,
+      "fields": {
+        "color": 0.9000001,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 58,
+      "time": 0.9833357,
+      "fields": {
+        "color": 0.9500001,
+        "timer": 0,
+        "up": true
+      }
+    },
+    {
+      "frame": 59,
+      "time": 1.00000238,
+      "fields": {
+        "color": 1.00000012,
+        "timer": 0,
+        "up": false
+      }
+    }
+  ]
+}

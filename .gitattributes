@@ -1,0 +1,9 @@
+# 统一文本文件行尾为 LF(跨平台一致,消除 Windows CRLF 警告)
+* text=auto eol=lf
+
+# 二进制文件不做行尾/编码转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary

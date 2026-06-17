@@ -1,0 +1,1 @@
+{"card":"NearbyTilesWithSameColor-core","layer":"L3-unity-oracle","afterClick":{"combo":3,"numberOfTiles":22,"canDestoryTiles":false},"note":"score 不采(在 Move 物理死循环里),靠 L1 scoreDelta(combo) 他证","log":"初始 numberOfTiles=25 | 点击后[消除联动稳态] combo=3 numberOfTiles=22 canDestory=False(score 不在此采:它在 Move 的物理死循环里,靠 L1 scoreDelta 他证) | "}

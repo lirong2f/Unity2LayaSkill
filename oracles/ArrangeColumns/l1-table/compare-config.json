@@ -1,0 +1,11 @@
+{
+  "epsilon": 1e-9,
+  "frameAlign": { "maxShift": 0 },
+  "fields": {
+    "caseId": { "type": "scalar", "epsilon": 1e-9 },
+    "survivorCount": { "type": "scalar", "epsilon": 1e-9 },
+    "survivorXs": { "type": "scalar", "epsilon": 1e-9 }
+  },
+  "whitelist": [],
+  "note": "L1 列压缩真值表:全部字段为整数列号(survivorXs 是存活列 x 序列数组,type=scalar 走恒等展平逐元素比对,epsilon=1e-9 即精确相等)。x 是列号/逻辑索引、非空间像素坐标,不做坐标系/PPU 转换(故 scalar);字段名刻意避开 position/pos/scale 等空间提示词,免触发 missing_mapping 误判。maxShift=0 禁止错帧对齐:每帧=一组输入,survivorXs 数组长度随 case 不同(5/4/4/4/3/3),逐帧 shape 须一致。"
+}

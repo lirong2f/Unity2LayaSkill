@@ -1,0 +1,381 @@
+{
+ "cases": [
+  {
+   "caseId": 0,
+   "label": "empty-click",
+   "mode": 0,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 1,
+     "color": 1
+    }
+   ],
+   "clickX": 5,
+   "clickY": 5
+  },
+  {
+   "caseId": 1,
+   "label": "isolated-no-nbr",
+   "mode": 1,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "color": 2
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "color": 3
+    }
+   ],
+   "clickX": 0,
+   "clickY": 0
+  },
+  {
+   "caseId": 2,
+   "label": "pair-horizontal",
+   "mode": 2,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "color": 1
+    }
+   ],
+   "clickX": 0,
+   "clickY": 0
+  },
+  {
+   "caseId": 3,
+   "label": "pair-vertical",
+   "mode": -1,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "color": 1
+    }
+   ],
+   "clickX": 0,
+   "clickY": 1
+  },
+  {
+   "caseId": 4,
+   "label": "L-shape",
+   "mode": 0,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 1,
+     "color": 1
+    }
+   ],
+   "clickX": 0,
+   "clickY": 0
+  },
+  {
+   "caseId": 5,
+   "label": "square-2x2",
+   "mode": 1,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 1,
+     "color": 1
+    }
+   ],
+   "clickX": 1,
+   "clickY": 1
+  },
+  {
+   "caseId": 6,
+   "label": "whole-column",
+   "mode": 0,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "color": 1
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "color": 1
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "color": 1
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "color": 1
+    }
+   ],
+   "clickX": 0,
+   "clickY": 2
+  },
+  {
+   "caseId": 7,
+   "label": "color-barrier",
+   "mode": 1,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 2,
+     "y": 0,
+     "color": 2
+    },
+    {
+     "x": 3,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 4,
+     "y": 0,
+     "color": 1
+    }
+   ],
+   "clickX": 0,
+   "clickY": 0
+  },
+  {
+   "caseId": 8,
+   "label": "diagonal-only",
+   "mode": 2,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 1,
+     "color": 1
+    }
+   ],
+   "clickX": 0,
+   "clickY": 0
+  },
+  {
+   "caseId": 9,
+   "label": "plus-cross",
+   "mode": 0,
+   "tiles": [
+    {
+     "x": 1,
+     "y": 1,
+     "color": 1
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "color": 1
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 2,
+     "color": 1
+    }
+   ],
+   "clickX": 1,
+   "clickY": 1
+  },
+  {
+   "caseId": 10,
+   "label": "two-separate",
+   "mode": 1,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 4,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 5,
+     "y": 0,
+     "color": 1
+    }
+   ],
+   "clickX": 0,
+   "clickY": 0
+  },
+  {
+   "caseId": 11,
+   "label": "big-blob-8",
+   "mode": 0,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 2,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 1,
+     "color": 1
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "color": 1
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 2,
+     "color": 1
+    }
+   ],
+   "clickX": 0,
+   "clickY": 0
+  },
+  {
+   "caseId": 12,
+   "label": "mixed-flood-stop",
+   "mode": -1,
+   "tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "color": 1
+    },
+    {
+     "x": 1,
+     "y": 1,
+     "color": 1
+    },
+    {
+     "x": 2,
+     "y": 0,
+     "color": 2
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "color": 2
+    }
+   ],
+   "clickX": 0,
+   "clickY": 0
+  }
+ ]
+}

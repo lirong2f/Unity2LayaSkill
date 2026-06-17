@@ -1,0 +1,13 @@
+{
+  "epsilon": 1e-9,
+  "frameAlign": { "maxShift": 0 },
+  "fields": {
+    "caseId": { "type": "scalar", "epsilon": 1e-9 },
+    "elimCount": { "type": "scalar", "epsilon": 1e-9 },
+    "scoreDelta": { "type": "scalar", "epsilon": 1e-9 },
+    "cellList": { "type": "scalar", "epsilon": 1e-9 },
+    "bestKey": { "type": "scalar", "epsilon": 1e-9 }
+  },
+  "whitelist": [],
+  "note": "L1 消除核心真值表:全部字段整数/精确字符串,type=scalar、epsilon=1e-9(精确相等)。elimCount=被消除 tile 数(=combo 增量),scoreDelta=combo*combo,cellList=被消除格按 (x,y) 字典序排序后 'x,y' 以 ';' 连接的字符串(compare flat() 将字符串转 charCode 数组逐位精确比对;两端先同序再比 → 泛洪/销毁顺序不影响集合),bestKey=bestScoreKey(mode) 串(null 序列化为字面 'null')。字段名刻意避开 compare.mjs 的 SPATIAL_HINT 正则(position/pos/scale/bound/...):x,y 是逻辑格坐标的内部串行片段、非空间向量字段,不做坐标系/PPU 转换,故 scalar(cand-compare-index-array-scalar-field 同法)。maxShift=0:每帧=一组输入,严格逐帧对齐。"
+}

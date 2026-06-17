@@ -1,0 +1,11 @@
+{
+  "card": "NearbyTilesWithSameColor-core",
+  "layer": "L3 集成(他证)",
+  "field": "消除主链点击 (1,2) 后聚合状态",
+  "expected_derived": { "combo": 3, "numberOfTiles": 22 },
+  "laya_ported":      { "combo": 3, "numberOfTiles": 22 },
+  "unity_oracle":     { "combo": 3, "numberOfTiles": 22 },
+  "verdict": "三方一致 → L3 核心消除联动从自证升级为他证",
+  "score_note": "score=9 不在此采(Unity 原版 Move 物理下落死循环),靠 L1 scoreDelta(3)=9(dotnet 跑 C# 原码)他证",
+  "method": "Unity 侧程序化重建同布局,采集在 Move(0.25s)死循环触发前的消除联动稳态;耗时1分30秒"
+}

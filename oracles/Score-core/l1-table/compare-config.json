@@ -1,0 +1,10 @@
+{
+  "epsilon": 1e-9,
+  "noiseBand": 1e-9,
+  "frameAlign": { "maxShift": 0 },
+  "whitelist": [],
+  "fields": {
+    "comboIn": { "type": "scalar" },
+    "scoreText": { "type": "scalar" }
+  }
+}

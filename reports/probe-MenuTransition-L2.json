@@ -1,0 +1,14 @@
+{
+  "targetType": "MenuTransitionAnimation",
+  "objectPath": "GameManager",
+  "fields": ["color", "timer", "up"],
+  "frames": 60,
+  "tick": "Update",
+  "scene": "Color Blocks/Scene/Game.unity",
+  "driveMethod": "Update",
+  "determinism": { "fixedDelta": 0.0166667, "seed": 12345 },
+  "attachIfMissing": true,
+  "presets": [
+    { "targetType": "Vars", "field": "currentMenu", "value": "-1", "valueType": "int" }
+  ]
+}

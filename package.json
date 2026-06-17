@@ -1,0 +1,25 @@
+{
+  "name": "unity2layaskill",
+  "version": "1.0.0",
+  "description": "把 Unity(C#)插件按**行为**一比一复刻到 LayaAir(TypeScript)的移植体系:一个总指挥技能 `/port` + 4 个智能体工种 + 18 个带文档的命令行工具 + 会进化的知识库。",
+  "main": "index.js",
+  "scripts": {
+    "test": "node tools/gate/gate.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lirong2f/Unity2LayaSkill.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/lirong2f/Unity2LayaSkill/issues"
+  },
+  "homepage": "https://github.com/lirong2f/Unity2LayaSkill#readme",
+  "dependencies": {
+    "playwright": "^1.60.0",
+    "typescript": "^6.0.3"
+  }
+}

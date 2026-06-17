@@ -1,0 +1,9 @@
+{
+  "tool": "compare@1.0.0",
+  "verdict": "pass",
+  "framesCompared": 2,
+  "epsilon": 0.0001,
+  "alignShift": 0,
+  "whitelistedHits": 0,
+  "next": "真值入回归集(oracles/);候选经 kb-stage 进暂存,条目升 verified 待 kb-promote 人工门"
+}

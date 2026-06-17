@@ -1,0 +1,851 @@
+{
+  "tool": "code-scan@1.0.0",
+  "src": "E:\\unityProject\\projectColorBlock\\Assets\\Color Blocks\\Scripts",
+  "scannedFiles": 14,
+  "typesFound": 14,
+  "note": "这是原始信号+分类建议(机器);最终 port-manifest.json 由剖析员拍板生成(灰色地带拆分/补 observeFields/定 judge)",
+  "types": [
+    {
+      "file": "AddNewTiles.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "AddNewTiles",
+      "fullName": "AddNewTiles",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": false,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": true,
+        "usesUnityEngine": true
+      },
+      "publicApi": [
+        "void NewTiles()"
+      ],
+      "dependsOn": [
+        "Vars"
+      ]
+    },
+    {
+      "file": "ArrangeColumns.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "ArrangeColumns",
+      "fullName": "ArrangeColumns",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": false,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": true,
+        "usesUnityEngine": true
+      },
+      "publicApi": [
+        "void MoveColumns()"
+      ],
+      "dependsOn": [
+        "AvailableMoves"
+      ]
+    },
+    {
+      "file": "AvailableMoves.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "AvailableMoves",
+      "fullName": "AvailableMoves",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": true,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": true,
+        "usesUnityEngine": true
+      },
+      "publicApi": [
+        "void Moves()"
+      ],
+      "dependsOn": [
+        "CreateTiles",
+        "Menus",
+        "TileColor",
+        "Vars"
+      ]
+    },
+    {
+      "file": "CreateTiles.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "CreateTiles",
+      "fullName": "CreateTiles",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": false,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": true,
+        "usesUnityEngine": true
+      },
+      "publicApi": [
+        "void Init(int numberOfRows, int numberOfColumns)"
+      ],
+      "dependsOn": [
+        "Vars"
+      ]
+    },
+    {
+      "file": "DestroyParticle.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "DestroyParticle",
+      "fullName": "DestroyParticle",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [
+        "Start"
+      ],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": false,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": false,
+        "usesUnityEngine": true
+      },
+      "publicApi": [],
+      "dependsOn": []
+    },
+    {
+      "file": "MenuTransitionAnimation.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "MenuTransitionAnimation",
+      "fullName": "MenuTransitionAnimation",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [
+        "Start",
+        "OnEnable",
+        "Update"
+      ],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": false,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": true,
+        "transform": false,
+        "usesUnityEngine": true
+      },
+      "publicApi": [],
+      "dependsOn": [
+        "Menus",
+        "Vars"
+      ]
+    },
+    {
+      "file": "Menus.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "Menus",
+      "fullName": "Menus",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [
+        "Start"
+      ],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": true,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": true,
+        "usesUnityEngine": true
+      },
+      "publicApi": [
+        "void StandardMode()",
+        "void TimeMode()",
+        "void StartTheGame()",
+        "void ShowHighScoreMenu()",
+        "void HideHighScoreMenu()",
+        "void ShowPauseMenu()",
+        "void HidePauseMenu()",
+        "void ReplayTransition()",
+        "void Replay()",
+        "void BackToMainMenuTransition()",
+        "void BackToMainMenu()",
+        "void ExitTheGame()",
+        "void ClearTheScene()"
+      ],
+      "dependsOn": [
+        "CreateTiles",
+        "TimeModeTimer",
+        "Vars"
+      ]
+    },
+    {
+      "file": "NearbyTilesWithSameColor.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "NearbyTilesWithSameColor",
+      "fullName": "NearbyTilesWithSameColor",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [
+        "Start",
+        "OnDestroy"
+      ],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": true,
+        "meshCpu": false,
+        "physics": false,
+        "audio": true,
+        "input": true,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": true,
+        "usesUnityEngine": true
+      },
+      "publicApi": [
+        "void CheckNearbyTiles()",
+        "void MoveTileDown()"
+      ],
+      "dependsOn": [
+        "AddNewTiles",
+        "ArrangeColumns",
+        "Score",
+        "TileColor",
+        "Vars"
+      ]
+    },
+    {
+      "file": "PlayButtonOptions.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "PlayButtonOptions",
+      "fullName": "PlayButtonOptions",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [
+        "Start",
+        "Update"
+      ],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": true,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": true,
+        "transform": true,
+        "usesUnityEngine": true
+      },
+      "publicApi": [
+        "void onPlayClick()",
+        "void playClose()"
+      ],
+      "dependsOn": []
+    },
+    {
+      "file": "Score.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "Score",
+      "fullName": "Score",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": false,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": true,
+        "usesUnityEngine": true
+      },
+      "publicApi": [
+        "void ShowScore(float x, float y)"
+      ],
+      "dependsOn": [
+        "Vars"
+      ]
+    },
+    {
+      "file": "Sound.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "Sound",
+      "fullName": "Sound",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [
+        "Awake"
+      ],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": false,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": false,
+        "usesUnityEngine": true
+      },
+      "publicApi": [
+        "void Awake()"
+      ],
+      "dependsOn": []
+    },
+    {
+      "file": "TileColor.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "TileColor",
+      "fullName": "TileColor",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [
+        "Start"
+      ],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": false,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": false,
+        "usesUnityEngine": true
+      },
+      "publicApi": [],
+      "dependsOn": [
+        "Vars"
+      ]
+    },
+    {
+      "file": "TimeModeTimer.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "TimeModeTimer",
+      "fullName": "TimeModeTimer",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [
+        "OnEnable",
+        "Update"
+      ],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": false,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": true,
+        "transform": true,
+        "usesUnityEngine": true
+      },
+      "publicApi": [],
+      "dependsOn": [
+        "Menus",
+        "Vars"
+      ]
+    },
+    {
+      "file": "Vars.cs",
+      "namespace": "",
+      "kind": "class",
+      "name": "Vars",
+      "fullName": "Vars",
+      "bases": [
+        "MonoBehaviour"
+      ],
+      "isMonoBehaviour": true,
+      "lifecycle": [],
+      "hasCoroutine": false,
+      "signals": {
+        "editor": false,
+        "renderGpu": false,
+        "meshCpu": false,
+        "physics": false,
+        "audio": false,
+        "input": false,
+        "network": false,
+        "coroutine": false,
+        "frame": false,
+        "transform": false,
+        "usesUnityEngine": true
+      },
+      "publicApi": [
+        "void RestartVariables()"
+      ],
+      "dependsOn": []
+    }
+  ],
+  "suggestedCards": [
+    {
+      "id": "AddNewTiles",
+      "what": "AddNewTiles",
+      "dependsOn": [
+        "Vars"
+      ],
+      "output": "src/AddNewTiles.ts",
+      "codeTypeSuggestion": "B",
+      "suggestionWhy": "有状态引擎组件(不碰渲染)",
+      "publicApi": [
+        "void NewTiles()"
+      ],
+      "lifecycle": [],
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "auto",
+      "state": "queued",
+      "sourceFile": "AddNewTiles.cs"
+    },
+    {
+      "id": "ArrangeColumns",
+      "what": "ArrangeColumns",
+      "dependsOn": [
+        "AvailableMoves"
+      ],
+      "output": "src/ArrangeColumns.ts",
+      "codeTypeSuggestion": "B",
+      "suggestionWhy": "有状态引擎组件(不碰渲染)",
+      "publicApi": [
+        "void MoveColumns()"
+      ],
+      "lifecycle": [],
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "auto",
+      "state": "queued",
+      "sourceFile": "ArrangeColumns.cs"
+    },
+    {
+      "id": "AvailableMoves",
+      "what": "AvailableMoves",
+      "dependsOn": [
+        "CreateTiles",
+        "Menus",
+        "TileColor",
+        "Vars"
+      ],
+      "output": "src/AvailableMoves.ts",
+      "codeTypeSuggestion": "F",
+      "suggestionWhy": "音频/输入交互",
+      "publicApi": [
+        "void Moves()"
+      ],
+      "lifecycle": [],
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "human",
+      "state": "queued",
+      "sourceFile": "AvailableMoves.cs"
+    },
+    {
+      "id": "CreateTiles",
+      "what": "CreateTiles",
+      "dependsOn": [
+        "Vars"
+      ],
+      "output": "src/CreateTiles.ts",
+      "codeTypeSuggestion": "B",
+      "suggestionWhy": "有状态引擎组件(不碰渲染)",
+      "publicApi": [
+        "void Init(int numberOfRows, int numberOfColumns)"
+      ],
+      "lifecycle": [],
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "auto",
+      "state": "queued",
+      "sourceFile": "CreateTiles.cs"
+    },
+    {
+      "id": "DestroyParticle",
+      "what": "DestroyParticle",
+      "dependsOn": [],
+      "output": "src/DestroyParticle.ts",
+      "codeTypeSuggestion": "B",
+      "suggestionWhy": "有状态引擎组件(不碰渲染)",
+      "publicApi": [],
+      "lifecycle": [
+        "Start"
+      ],
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "auto",
+      "state": "queued",
+      "sourceFile": "DestroyParticle.cs"
+    },
+    {
+      "id": "MenuTransitionAnimation",
+      "what": "MenuTransitionAnimation",
+      "dependsOn": [
+        "Menus",
+        "Vars"
+      ],
+      "output": "src/MenuTransitionAnimation.ts",
+      "codeTypeSuggestion": "C",
+      "suggestionWhy": "帧驱动/协程时序",
+      "publicApi": [],
+      "lifecycle": [
+        "Start",
+        "OnEnable",
+        "Update"
+      ],
+      "verifyLayers": [
+        "L0",
+        "L2",
+        "L3"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "auto",
+      "state": "queued",
+      "sourceFile": "MenuTransitionAnimation.cs"
+    },
+    {
+      "id": "Menus",
+      "what": "Menus",
+      "dependsOn": [
+        "CreateTiles",
+        "TimeModeTimer",
+        "Vars"
+      ],
+      "output": "src/Menus.ts",
+      "codeTypeSuggestion": "F",
+      "suggestionWhy": "音频/输入交互",
+      "publicApi": [
+        "void StandardMode()",
+        "void TimeMode()",
+        "void StartTheGame()",
+        "void ShowHighScoreMenu()",
+        "void HideHighScoreMenu()",
+        "void ShowPauseMenu()",
+        "void HidePauseMenu()",
+        "void ReplayTransition()",
+        "void Replay()",
+        "void BackToMainMenuTransition()",
+        "void BackToMainMenu()",
+        "void ExitTheGame()",
+        "void ClearTheScene()"
+      ],
+      "lifecycle": [
+        "Start"
+      ],
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "human",
+      "state": "queued",
+      "sourceFile": "Menus.cs"
+    },
+    {
+      "id": "NearbyTilesWithSameColor",
+      "what": "NearbyTilesWithSameColor",
+      "dependsOn": [
+        "AddNewTiles",
+        "ArrangeColumns",
+        "Score",
+        "TileColor",
+        "Vars"
+      ],
+      "output": "src/NearbyTilesWithSameColor.ts",
+      "codeTypeSuggestion": "F",
+      "suggestionWhy": "音频/输入交互",
+      "publicApi": [
+        "void CheckNearbyTiles()",
+        "void MoveTileDown()"
+      ],
+      "lifecycle": [
+        "Start",
+        "OnDestroy"
+      ],
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "human",
+      "state": "queued",
+      "sourceFile": "NearbyTilesWithSameColor.cs"
+    },
+    {
+      "id": "PlayButtonOptions",
+      "what": "PlayButtonOptions",
+      "dependsOn": [],
+      "output": "src/PlayButtonOptions.ts",
+      "codeTypeSuggestion": "F",
+      "suggestionWhy": "音频/输入交互",
+      "publicApi": [
+        "void onPlayClick()",
+        "void playClose()"
+      ],
+      "lifecycle": [
+        "Start",
+        "Update"
+      ],
+      "verifyLayers": [
+        "L0",
+        "L4"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "human",
+      "state": "queued",
+      "sourceFile": "PlayButtonOptions.cs"
+    },
+    {
+      "id": "Score",
+      "what": "Score",
+      "dependsOn": [
+        "Vars"
+      ],
+      "output": "src/Score.ts",
+      "codeTypeSuggestion": "B",
+      "suggestionWhy": "有状态引擎组件(不碰渲染)",
+      "publicApi": [
+        "void ShowScore(float x, float y)"
+      ],
+      "lifecycle": [],
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "auto",
+      "state": "queued",
+      "sourceFile": "Score.cs"
+    },
+    {
+      "id": "Sound",
+      "what": "Sound",
+      "dependsOn": [],
+      "output": "src/Sound.ts",
+      "codeTypeSuggestion": "B",
+      "suggestionWhy": "有状态引擎组件(不碰渲染)",
+      "publicApi": [
+        "void Awake()"
+      ],
+      "lifecycle": [
+        "Awake"
+      ],
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "auto",
+      "state": "queued",
+      "sourceFile": "Sound.cs"
+    },
+    {
+      "id": "TileColor",
+      "what": "TileColor",
+      "dependsOn": [
+        "Vars"
+      ],
+      "output": "src/TileColor.ts",
+      "codeTypeSuggestion": "B",
+      "suggestionWhy": "有状态引擎组件(不碰渲染)",
+      "publicApi": [],
+      "lifecycle": [
+        "Start"
+      ],
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "auto",
+      "state": "queued",
+      "sourceFile": "TileColor.cs"
+    },
+    {
+      "id": "TimeModeTimer",
+      "what": "TimeModeTimer",
+      "dependsOn": [
+        "Menus",
+        "Vars"
+      ],
+      "output": "src/TimeModeTimer.ts",
+      "codeTypeSuggestion": "C",
+      "suggestionWhy": "帧驱动/协程时序",
+      "publicApi": [],
+      "lifecycle": [
+        "OnEnable",
+        "Update"
+      ],
+      "verifyLayers": [
+        "L0",
+        "L2",
+        "L3"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "auto",
+      "state": "queued",
+      "sourceFile": "TimeModeTimer.cs"
+    },
+    {
+      "id": "Vars",
+      "what": "Vars",
+      "dependsOn": [],
+      "output": "src/Vars.ts",
+      "codeTypeSuggestion": "B",
+      "suggestionWhy": "有状态引擎组件(不碰渲染)",
+      "publicApi": [
+        "void RestartVariables()"
+      ],
+      "lifecycle": [],
+      "verifyLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "observeFields": [],
+      "judge": "per-frame",
+      "lane": "auto",
+      "state": "queued",
+      "sourceFile": "Vars.cs"
+    }
+  ]
+}

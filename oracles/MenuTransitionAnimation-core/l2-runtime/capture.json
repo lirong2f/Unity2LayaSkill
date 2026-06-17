@@ -1,0 +1,5 @@
+{
+  "layer": "L2",
+  "note": "L2 真实运行时双端采集快照。Unity侧:capture-unity --probe probe-MenuTransition-L2.json(driveMethod=Update 主动驱动+presets Vars.currentMenu=-1)。Laya侧:reports/l2-probe/l2-capture.html(真实 laya.core.js 引擎 headless + 固定步长)经 Playwright。regress 默认模式对本快照重跑 compare 验对比配置稳定;全量重采见 reports/l2-probe/。",
+  "fields": ["color", "timer", "up"]
+}

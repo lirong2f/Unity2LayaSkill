@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "captureTool": "capture-unity@1.1.0",
+    "upstreamCommit": null,
+    "upstreamFingerprint": "5c6bd4c96e200636",
+    "determinism": {
+      "fixedDelta": 0.0166667,
+      "seed": 12345
+    },
+    "tick": "Update",
+    "targetType": "CreateTiles",
+    "fields": [
+      "startPosRows",
+      "startPosColumn",
+      "oddNumber",
+      "oddNumberColumn",
+      "static:Vars.numberOfTiles",
+      "static:UnityEngine.Camera.main.orthographicSize",
+      "static:UnityEngine.Camera.main.transform.position"
+    ],
+    "unityVersion": "6000.3.17f1",
+    "capturedAt": "2026-06-11T09:43:15.500Z",
+    "probe": {
+      "attachedDynamically": true,
+      "invokeError": "NullReferenceException: Object reference not set to an instance of an object"
+    }
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "time": 0.0166667,
+      "fields": {
+        "startPosRows": 10,
+        "startPosColumn": 5,
+        "oddNumber": 0,
+        "oddNumberColumn": 0,
+        "static:Vars.numberOfTiles": 200,
+        "static:UnityEngine.Camera.main.orthographicSize": 11,
+        "static:UnityEngine.Camera.main.transform.position": [
+          -0.5,
+          0,
+          -10
+        ]
+      }
+    },
+    {
+      "frame": 1,
+      "time": 0.0333334,
+      "fields": {
+        "startPosRows": 10,
+        "startPosColumn": 5,
+        "oddNumber": 0,
+        "oddNumberColumn": 0,
+        "static:Vars.numberOfTiles": 200,
+        "static:UnityEngine.Camera.main.orthographicSize": 11,
+        "static:UnityEngine.Camera.main.transform.position": [
+          -0.5,
+          0,
+          -10
+        ]
+      }
+    }
+  ]
+}

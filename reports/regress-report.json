@@ -1,0 +1,100 @@
+{
+  "tool": "regress@1.0.0",
+  "ranAt": "2026-06-17T11:34:41.151Z",
+  "total": 13,
+  "passed": 13,
+  "failed": 0,
+  "results": [
+    {
+      "module": "AddNewTiles-core",
+      "case": "l1-table",
+      "dir": "oracles\\AddNewTiles-core\\l1-table",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "ArrangeColumns",
+      "case": "l1-table",
+      "dir": "oracles\\ArrangeColumns\\l1-table",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "AvailableMoves-core",
+      "case": "l1-table",
+      "dir": "oracles\\AvailableMoves-core\\l1-table",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "CreateTiles",
+      "case": "board-20x10",
+      "dir": "oracles\\CreateTiles\\board-20x10",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "CreateTiles-core",
+      "case": "l1-table",
+      "dir": "oracles\\CreateTiles-core\\l1-table",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "Menus-core",
+      "case": "l1-table",
+      "dir": "oracles\\Menus-core\\l1-table",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "MenuTransitionAnimation-core",
+      "case": "l2-runtime",
+      "dir": "oracles\\MenuTransitionAnimation-core\\l2-runtime",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "NearbyTilesWithSameColor-core",
+      "case": "l1-table",
+      "dir": "oracles\\NearbyTilesWithSameColor-core\\l1-table",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "Score-core",
+      "case": "l1-table",
+      "dir": "oracles\\Score-core\\l1-table",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "TileColor-core",
+      "case": "l1-table",
+      "dir": "oracles\\TileColor-core\\l1-table",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "TimeModeTimer-core",
+      "case": "l1-table",
+      "dir": "oracles\\TimeModeTimer-core\\l1-table",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "TimeModeTimer-core",
+      "case": "l2-runtime",
+      "dir": "oracles\\TimeModeTimer-core\\l2-runtime",
+      "verdict": "pass",
+      "exit": 0
+    },
+    {
+      "module": "Vars",
+      "case": "l1-table",
+      "dir": "oracles\\Vars\\l1-table",
+      "verdict": "pass",
+      "exit": 0
+    }
+  ]
+}
